@@ -70,8 +70,113 @@ func test_a_combatant_is_dying_at_zero_hit_points_and_not_before() -> void:
 	assert_true(combatant.is_dying())
 
 
+func test_a_death_roll_counts_a_success_or_a_failure() -> void:
+	# Constitution is 13, so a 13 is the last success and a 14 the first failure.
+	var combatant: Combatant = _dying()
+	assert_eq(combatant.death_roll(_dice_showing(13)), SkillCheck.Outcome.SUCCESS)
+	assert_eq([combatant.death_successes, combatant.death_failures], [1, 0])
+	assert_eq(combatant.death_roll(_dice_showing(14)), SkillCheck.Outcome.FAILURE)
+	assert_eq([combatant.death_successes, combatant.death_failures], [1, 1])
+	assert_true(combatant.is_dying())
+
+
+func test_a_death_roll_rolls_one_die() -> void:
+	var dice: Dice = _dice_showing(13)
+	var twin: Dice = _dice_showing(13)
+	_dying().death_roll(dice)
+	twin.roll(20)
+	assert_eq(dice.roll(20), twin.roll(20))
+
+
+func test_a_one_counts_two_successes_and_a_twenty_two_failures() -> void:
+	var combatant: Combatant = _dying()
+	combatant.death_roll(_dice_showing(1))
+	assert_eq([combatant.death_successes, combatant.death_failures], [2, 0])
+	combatant.death_roll(_dice_showing(20))
+	assert_eq([combatant.death_successes, combatant.death_failures], [2, 2])
+
+
+func test_three_successes_return_the_combatant_at_one_hit_point() -> void:
+	var combatant: Combatant = _dying()
+	combatant.death_roll(_dice_showing(14))
+	for _i: int in 2:
+		combatant.death_roll(_dice_showing(13))
+	assert_true(combatant.is_dying())
+	combatant.death_roll(_dice_showing(13))
+	_assert_revived(combatant)
+
+
+func test_a_critical_past_the_third_success_still_revives() -> void:
+	var combatant: Combatant = _dying()
+	for _i: int in 2:
+		combatant.death_roll(_dice_showing(1))
+	_assert_revived(combatant)
+
+
+func test_three_failures_kill() -> void:
+	var combatant: Combatant = _dying()
+	for _i: int in 2:
+		combatant.death_roll(_dice_showing(14))
+	assert_false(combatant.is_dead())
+	combatant.death_roll(_dice_showing(14))
+	_assert_dead(combatant)
+
+
+func test_a_fumble_past_the_third_failure_counts_three() -> void:
+	var combatant: Combatant = _dying()
+	for _i: int in 2:
+		combatant.death_roll(_dice_showing(20))
+	_assert_dead(combatant)
+
+
+func test_an_allys_save_returns_the_combatant_and_clears_the_counts() -> void:
+	var combatant: Combatant = _dying()
+	combatant.death_roll(_dice_showing(13))
+	combatant.death_roll(_dice_showing(14))
+	combatant.save_by_ally()
+	_assert_revived(combatant)
+
+
+func test_a_revived_combatant_who_falls_again_starts_from_no_counts() -> void:
+	var combatant: Combatant = _dying()
+	combatant.death_roll(_dice_showing(20))
+	combatant.save_by_ally()
+	combatant.take_damage(1)
+	assert_true(combatant.is_dying())
+	assert_eq([combatant.death_successes, combatant.death_failures], [0, 0])
+
+
 func _combatant(max_hit_points: int, armour: int) -> Combatant:
 	return Combatant.new(max_hit_points, armour, _attributes(), {}, Weapon.new(SWORDS, 1, 8, 12))
+
+
+func _dying() -> Combatant:
+	var combatant: Combatant = _combatant(10, 0)
+	combatant.take_damage(10)
+	return combatant
+
+
+## A Dice whose next d20 shows [param face]; a twin with the same seed finds it.
+func _dice_showing(face: int) -> Dice:
+	for rng_seed: int in 1000:
+		if Dice.new(rng_seed).roll(20) == face:
+			return Dice.new(rng_seed)
+	fail_test("no seed rolls a %d" % face)
+	return Dice.new(0)
+
+
+func _assert_revived(combatant: Combatant) -> void:
+	assert_eq(combatant.hit_points, 1)
+	assert_false(combatant.is_dying())
+	assert_false(combatant.is_dead())
+	assert_eq([combatant.death_successes, combatant.death_failures], [0, 0])
+
+
+func _assert_dead(combatant: Combatant) -> void:
+	assert_true(combatant.is_dead())
+	assert_false(combatant.is_dying())
+	assert_eq(combatant.hit_points, 0)
+	assert_eq(combatant.death_failures, 3)
 
 
 func _attributes() -> Dictionary[Combatant.Attribute, int]:
