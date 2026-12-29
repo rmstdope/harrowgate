@@ -552,7 +552,10 @@ Why: in the combat prototype a timed parry was extremely hard to hit. Holding it
 attack for the defence, which is a choice the player can make without fast reflexes, and paying
 only for a hit that was stopped keeps the hold from wearing gear down for nothing.
 
-### D75. The combat prototype's numbers are the slice's starting values
+### D81. The combat prototype's numbers are the slice's starting values
+
+This entry was first recorded as D75, a number that a decision about castings had already
+taken. It is D81 since 2026-12-29; D75 means the casting decision only.
 
 The grey-box combat prototype is closed: the navigator played it with mouse and keyboard and
 with a controller and found it good enough to build on. The values in

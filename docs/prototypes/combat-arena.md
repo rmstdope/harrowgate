@@ -1,6 +1,6 @@
 # Grey-box combat arena
 
-The first of the two experiments in D51: capsules on a floor, no art. It is closed [D75]: its
+The first of the two experiments in D51: capsules on a floor, no art. It is closed [D81]: its
 findings are at the end of this file, and what it left open is in `../open-questions.md`. Its
 code is not kept code, but it stays playable.
 
@@ -127,4 +127,4 @@ Everything planned for the prototype is in, and every roll is made by the rules 
 - The timed parry, with a window of 0.3 seconds, was extremely hard to hit (the navigator, with
   a controller). It became a held parry that costs durability only when it stops a hit [D74].
 - Otherwise the prototype is good enough to build on (the navigator, after playing with mouse
-  and keyboard and with a controller). Its numbers are the slice's starting values [D75].
+  and keyboard and with a controller). Its numbers are the slice's starting values [D81].

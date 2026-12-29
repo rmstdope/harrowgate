@@ -3,16 +3,16 @@
 Things not yet decided, grouped by what unblocks them. When one is settled it moves to
 `decisions.md`.
 
-## Left open by the grey-box combat prototype [D51, D75]
+## Left open by the grey-box combat prototype [D51, D81]
 
-The prototype is closed and its numbers are the slice's starting values [D75]. It did not answer
+The prototype is closed and its numbers are the slice's starting values [D81]. It did not answer
 these:
 
 - Whether the held parry [D74] is too strong, and whether it should stop only hits from the front.
 - Whether damage taken while dying does anything [D20, D65].
 - Which condition a re-roll from exerting gives [D30].
 - Whether the condition penalty [D66] feels right.
-- Every timing, once there is real art and animation [D75].
+- Every timing, once there is real art and animation [D81].
 
 ## Answered by the asset pipeline trial [D51]
 
