@@ -45,7 +45,7 @@ func test_three_bad_death_rolls_kill_and_the_arena_starts_over() -> void:
 		hero.death_roll()
 	assert_signal_emitted(hero, "died")
 	# The hero's death restores the whole party and removes the pack.
-	assert_eq(hero.hit_points, ArenaTuning.HERO_HIT_POINTS)
+	assert_eq(hero.hit_points, hero.max_hit_points)
 	assert_true(companion.is_up())
 	await wait_physics_frames(2)
 	assert_eq(enemies.get_child_count(), 0)
@@ -103,7 +103,7 @@ func test_save_starts_over_when_the_guard_is_hit() -> void:
 func test_hit_outside_a_window_lands() -> void:
 	var hero: ArenaHero = await _hero_alone()
 	assert_eq(hero.receive_hit(3), ArenaPartyMember.HitResult.LANDED)
-	assert_eq(hero.hit_points, ArenaTuning.HERO_HIT_POINTS - 3 + ArenaTuning.HERO_ARMOUR)
+	assert_eq(hero.hit_points, hero.max_hit_points - 3 + hero.armour)
 
 
 func test_parry_rolls_against_the_weapon_skill_and_wears_the_weapon() -> void:
@@ -136,7 +136,7 @@ func test_failed_dodge_lets_the_hit_land() -> void:
 			landed += 1
 		hero.restore()
 	assert_gt(landed, 30)
-	assert_eq(hero.durability, ArenaTuning.HERO_WEAPON_DURABILITY)
+	assert_eq(hero.durability, hero.definition.weapon.durability)
 
 
 func test_critical_cannot_be_defended() -> void:
@@ -144,7 +144,7 @@ func test_critical_cannot_be_defended() -> void:
 	hero.weapon_skill = 19
 	hero.begin_parry()
 	assert_eq(hero.receive_hit(3, true), ArenaPartyMember.HitResult.LANDED)
-	assert_eq(hero.durability, ArenaTuning.HERO_WEAPON_DURABILITY)
+	assert_eq(hero.durability, hero.definition.weapon.durability)
 
 
 func test_worn_out_weapon_cannot_parry() -> void:
@@ -187,7 +187,7 @@ func test_exerting_rerolls_a_failed_parry_and_gives_a_condition() -> void:
 	hero.begin_parry()
 	hero.receive_hit(1)
 	assert_eq(hero.conditions.size(), 1)
-	assert_eq(hero.durability, ArenaTuning.HERO_WEAPON_DURABILITY - 1)
+	assert_eq(hero.durability, hero.definition.weapon.durability - 1)
 
 
 func test_failed_roll_is_not_rerolled_without_exerting() -> void:
@@ -218,7 +218,7 @@ func test_member_with_every_condition_cannot_exert() -> void:
 		hero.begin_dodge(Vector3.ZERO)
 		hero.receive_hit(0)
 	assert_eq(hero.conditions.size(), 6)
-	assert_eq(hero.hit_points, ArenaTuning.HERO_HIT_POINTS)
+	assert_eq(hero.hit_points, hero.max_hit_points)
 	hero.restore()
 	assert_eq(hero.conditions.size(), 0)
 

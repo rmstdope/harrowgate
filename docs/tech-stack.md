@@ -48,7 +48,9 @@ Planned paths, not yet created: `src/game/` (scenes and their scripts),
 
 - `tools/check.sh` also formats, lints and tests `prototypes/`, so a prototype breaks the build
   when the rules core changes under it.
-- The project's main scene is the combat arena until a real game scene exists.
+- The project's main scene is the combat arena until a real game scene exists. It builds its
+  combatants from `data/combatants/`; its timings, reach, speeds and camera are in its
+  `tuning.gd` [D73].
 - gdtoolkit is pinned to 4.8.0 and run through `uvx`; there is no 4.7 release of it.
 - CI downloads the Godot 4.7.2 Linux build and caches it.
 - `Dice` in `src/rules/dice.gd` is the rules core's only source of randomness and is created

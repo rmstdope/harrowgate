@@ -3,6 +3,8 @@ extends ArenaPartyMember
 ## A party member that decides for itself [D41]: it saves a dying ally first, fights the nearest
 ## enemy second, and otherwise stays near the hero. It does not parry or dodge yet.
 
+const COMPANION: CombatantDefinition = preload("res://data/combatants/placeholder_companion.tres")
+
 var hero: ArenaPartyMember
 
 var _foe: ArenaEnemy
@@ -11,12 +13,9 @@ var _saving: bool = false
 
 
 func _init() -> void:
+	super(COMPANION)
 	title = "Companion"
 	body_color = Color(0.3, 0.65, 0.4)
-	max_hit_points = ArenaTuning.COMPANION_HIT_POINTS
-	hit_points = ArenaTuning.COMPANION_HIT_POINTS
-	weapon_skill = ArenaTuning.COMPANION_WEAPON_SKILL
-	constitution = ArenaTuning.COMPANION_CONSTITUTION
 
 
 func _wanted_direction() -> Vector3:

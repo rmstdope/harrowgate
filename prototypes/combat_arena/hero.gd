@@ -12,6 +12,7 @@ var _lock_marker: MeshInstance3D
 
 
 func _init() -> void:
+	super()
 	title = "Hero"
 
 

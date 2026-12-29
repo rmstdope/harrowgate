@@ -119,7 +119,7 @@ func test_telegraphed_attack_hits_a_hero_in_its_area() -> void:
 	monster.facing = Vector3.FORWARD
 	monster.begin_attack()
 	monster.land_attack()
-	assert_lt(hero.hit_points, ArenaTuning.HERO_HIT_POINTS)
+	assert_lt(hero.hit_points, hero.max_hit_points)
 
 
 func test_telegraphed_attack_misses_a_hero_who_left_its_area() -> void:
@@ -133,7 +133,7 @@ func test_telegraphed_attack_misses_a_hero_who_left_its_area() -> void:
 	monster.begin_attack()
 	hero.global_position += Vector3(4.0, 0.0, 0.0)
 	monster.land_attack()
-	assert_eq(hero.hit_points, ArenaTuning.HERO_HIT_POINTS)
+	assert_eq(hero.hit_points, hero.max_hit_points)
 
 
 func test_gamepad_locks_on_to_a_near_enemy_and_not_a_far_one() -> void:

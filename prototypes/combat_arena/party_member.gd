@@ -14,6 +14,7 @@ signal died
 enum State { READY, WINDUP, RECOVERY, PARRY, DODGE, DEFENCE_RECOVERY, DYING, DEAD }
 enum HitResult { LANDED, PARRIED, DODGED }
 
+const HERO: CombatantDefinition = preload("res://data/combatants/placeholder_hero.tres")
 ## The skill that attacks and parries roll against.
 const WEAPON: StringName = &"weapon"
 const RADIUS: float = 0.5
@@ -41,8 +42,10 @@ var enemies: Node3D
 var party: Node3D
 ## Unit vector on the ground plane that the member aims along.
 var facing: Vector3 = Vector3.FORWARD
+## What the member is built from [D73].
+var definition: CombatantDefinition
 ## The member as the rules core knows it. Everything below it reads and writes this.
-var combatant: Combatant = starting_combatant()
+var combatant: Combatant
 var max_hit_points: int:
 	get:
 		return combatant.max_hit_points
@@ -109,6 +112,11 @@ var _material: StandardMaterial3D
 var _body: MeshInstance3D
 var _weapon: MeshInstance3D
 var _status: Label3D
+
+
+func _init(content: CombatantDefinition = HERO) -> void:
+	definition = content
+	combatant = definition.build()
 
 
 func _ready() -> void:
@@ -311,17 +319,15 @@ func die() -> void:
 	died.emit()
 
 
-## Back to full hit points, with a whole weapon, no conditions, and ready to act.
+## Back to full hit points, with whole gear, no conditions, and ready to act.
 func restore() -> void:
-	var weapon: Weapon = combatant.weapon
 	combatant = Combatant.new(
 		combatant.max_hit_points,
 		combatant.armour,
 		combatant.attributes,
 		combatant.skills,
-		Weapon.new(
-			WEAPON, weapon.damage_count, weapon.damage_sides, ArenaTuning.HERO_WEAPON_DURABILITY
-		)
+		definition.weapon.build(),
+		definition.shield.build() if definition.shield != null else null
 	)
 	_stand_up()
 	changed.emit()
@@ -333,26 +339,6 @@ func condition_names() -> PackedStringArray:
 	for attribute: Combatant.Attribute in conditions:
 		names.append(ATTRIBUTE_NAMES[attribute])
 	return names
-
-
-## A hero as the tuning describes one. Weapon skill is based on strength and evade on agility.
-static func starting_combatant() -> Combatant:
-	var attributes: Dictionary[Combatant.Attribute, int] = {}
-	for index: int in Combatant.Attribute.size():
-		attributes[index as Combatant.Attribute] = ArenaTuning.HERO_CONSTITUTION
-	var skills: Dictionary[StringName, Skill] = {
-		WEAPON: Skill.new(Combatant.Attribute.STRENGTH, ArenaTuning.HERO_WEAPON_SKILL),
-		Combatant.EVADE: Skill.new(Combatant.Attribute.AGILITY, ArenaTuning.HERO_EVADE_SKILL),
-	}
-	var weapon: Weapon = Weapon.new(
-		WEAPON,
-		ArenaTuning.HERO_DAMAGE_COUNT,
-		ArenaTuning.HERO_DAMAGE_SIDES,
-		ArenaTuning.HERO_WEAPON_DURABILITY
-	)
-	return Combatant.new(
-		ArenaTuning.HERO_HIT_POINTS, ArenaTuning.HERO_ARMOUR, attributes, skills, weapon
-	)
 
 
 ## The direction the member wants to move in, at most one long. Decided by the subclass.
