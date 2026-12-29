@@ -9,6 +9,8 @@ Things not yet decided, grouped by what unblocks them. When one is settled it mo
 - Parry and dodge window lengths and recovery times.
 - The death-roll timer, and how long an ally's save takes [D65].
 - The length of the fumble recovery [D63].
+- Whether damage taken while dying does anything [D20, D65].
+- Which condition a re-roll from exerting gives [D30].
 - How the exert button feels, and whether the condition penalty [D66] feels right.
 - Camera height, angle and follow behaviour.
 - Soft lock-on rules for gamepad.

@@ -437,3 +437,18 @@ and the worse result counts. More than one condition on the same roll changes no
 
 Why: it needs no arithmetic on screen and keeps skill values readable. Whether it feels right
 is a question for the prototype.
+
+### D67. A parry wears the shield first, and a broken shield is passed over
+
+A parry costs one point of durability, from the shield. A shield at zero is ignored: the weapon
+parries and pays. A parry is refused only when neither has durability left.
+
+Why: a broken shield should not take away the parry of a sound weapon.
+
+### D68. Death rolls ignore conditions, and an exerted re-roll is not burdened by its own cost
+
+A death roll is not a skill roll, so no condition makes it take the worse of two dice. The
+condition a re-roll from exerting costs counts from the next roll, not on the re-roll.
+
+Why: D66 speaks of skills, and a death roll rolls the attribute itself. A cost that burdened the
+re-roll it paid for would make exerting worthless whenever it named the roll's own attribute.

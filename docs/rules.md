@@ -28,6 +28,10 @@ roll means the hit lands. A short recovery follows either [D18].
 | Parry   | Weapon skill  | Weapon or shield durability  |
 | Dodge   | Evade skill   | None beyond the recovery     |
 
+A hit takes one parry or dodge at most, since a failed one lets the hit land [D18]. A parry costs one point of durability whatever the roll,
+from the shield, or from the weapon when there is no shield or the shield is at zero. With nothing
+left to pay it there is no parry [D67].
+
 Each armour has a flat value, taken off the damage of every hit. A hit can be reduced to zero
 [D64].
 
@@ -82,10 +86,12 @@ gives a stronger casting. A fumble causes a random mishap. Three schools [D29].
 ## Conditions and exerting
 
 Six conditions, one per attribute, lasting until rested off. A character with a condition rolls
-two d20 for any skill based on that attribute, and the worse result counts [D66].
+two d20 for any skill based on that attribute, and the worse result counts [D66]. A death roll is
+not a skill roll, so no condition touches it [D68].
 Enemy effects such as fear and poison apply these same conditions. While the exert button is
 held, failed attack, parry, dodge and spell rolls are re-rolled automatically, and each re-roll
-gives the character a condition [D30].
+gives the character a condition [D30]. A fumble is a failed roll. A roll is re-rolled once, and
+the condition it costs counts from the next roll [D68]. A character with all six cannot exert.
 
 ## Gear
 

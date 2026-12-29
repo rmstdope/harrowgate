@@ -1,0 +1,120 @@
+class_name Combatant
+extends RefCounted
+## One fighter: a hero, a companion, an enemy or a monster.
+
+enum Attribute { STRENGTH, CONSTITUTION, AGILITY, INTELLIGENCE, WILLPOWER, CHARISMA }
+
+## The skill a dodge rolls against.
+const EVADE: StringName = &"evade"
+## How many death rolls must succeed to live, or fail to die.
+const DEATH_ROLLS_NEEDED: int = 3
+
+var max_hit_points: int
+var hit_points: int
+## Death rolls counted since the combatant fell; both are 0 again once it is back up.
+var death_successes: int
+var death_failures: int
+## Taken off the damage of every hit.
+var armour: int
+var attributes: Dictionary[Attribute, int]
+var skills: Dictionary[StringName, Skill]
+var weapon: Weapon
+## Null when no shield is carried.
+var shield: Shield
+
+## The attributes whose condition the combatant has.
+var _conditions: Dictionary[Attribute, bool] = {}
+
+
+## Starts at full hit points. The two tables are copied.
+func _init(
+	starting_hit_points: int,
+	armour_value: int,
+	attribute_values: Dictionary[Attribute, int],
+	skill_values: Dictionary[StringName, Skill],
+	held_weapon: Weapon,
+	held_shield: Shield = null
+) -> void:
+	assert(attribute_values.size() == Attribute.size(), "All six attributes need a value.")
+	max_hit_points = starting_hit_points
+	hit_points = starting_hit_points
+	armour = armour_value
+	attributes = attribute_values.duplicate()
+	skills = skill_values.duplicate()
+	weapon = held_weapon
+	shield = held_shield
+
+
+func skill_value(skill: StringName) -> int:
+	return _skill(skill).value
+
+
+func skill_attribute(skill: StringName) -> Attribute:
+	return _skill(skill).attribute
+
+
+## A condition is named by the attribute whose skills it worsens.
+func has_condition(attribute: Attribute) -> bool:
+	return _conditions.has(attribute)
+
+
+func gain_condition(attribute: Attribute) -> void:
+	assert(not has_condition(attribute), "The combatant already has that condition.")
+	_conditions[attribute] = true
+
+
+## Exerting costs a condition, so one with all of them has nothing left to pay with.
+func can_exert() -> bool:
+	return _conditions.size() < Attribute.size()
+
+
+## Takes one hit of [param damage], less armour, and returns the hit points lost.
+func take_damage(damage: int) -> int:
+	var lost: int = clampi(damage - armour, 0, hit_points)
+	hit_points -= lost
+	return lost
+
+
+func is_dying() -> bool:
+	return hit_points == 0 and not is_dead()
+
+
+func is_dead() -> bool:
+	return death_failures == DEATH_ROLLS_NEEDED
+
+
+## One death roll, against constitution. A critical counts two successes and a fumble two
+## failures. When to roll is the caller's to decide.
+func death_roll(dice: Dice) -> SkillCheck.Outcome:
+	assert(is_dying(), "Only a dying combatant makes death rolls.")
+	var outcome: SkillCheck.Outcome = SkillCheck.roll(attributes[Attribute.CONSTITUTION], dice)
+	match outcome:
+		SkillCheck.Outcome.CRITICAL:
+			death_successes += 2
+		SkillCheck.Outcome.SUCCESS:
+			death_successes += 1
+		SkillCheck.Outcome.FAILURE:
+			death_failures += 1
+		SkillCheck.Outcome.FUMBLE:
+			death_failures += 2
+	death_failures = mini(death_failures, DEATH_ROLLS_NEEDED)
+	if death_successes >= DEATH_ROLLS_NEEDED:
+		_revive()
+	return outcome
+
+
+## Ends dying without a roll. Whether an ally earned the save is the caller's to judge.
+func save_by_ally() -> void:
+	assert(is_dying(), "Only a dying combatant can be saved.")
+	_revive()
+
+
+func _skill(skill: StringName) -> Skill:
+	assert(skills.has(skill), "No value for the skill %s." % skill)
+	return skills[skill]
+
+
+func _revive() -> void:
+	hit_points = 1
+	death_successes = 0
+	death_failures = 0
