@@ -30,6 +30,7 @@ playable scene exists, that a player can play it from start to finish with eithe
 | `audio/`      | Generated audio, written by Content Studio                                  |
 | `tests/unit/` | GUT unit tests, files named `test_*.gd`                                     |
 | `tools/`      | Development scripts                                                         |
+| `prototypes/` | Experiments whose output is an answer, not kept code. See `docs/prototypes/` |
 | `addons/gut/` | GUT, vendored. Do not edit it.                                              |
 | `docs/`       | All documentation                                                           |
 
