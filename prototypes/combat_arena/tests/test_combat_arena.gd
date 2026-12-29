@@ -10,23 +10,6 @@ func after_each() -> void:
 			Input.action_release(action)
 
 
-func test_stand_in_attack_follows_the_roll() -> void:
-	for rng_seed: int in 300:
-		var result: StandInRules.AttackResult = StandInRules.attack(Dice.new(rng_seed), 12, 1, 8, 1)
-		if result.roll == 1:
-			assert_eq(result.outcome, StandInRules.Outcome.CRITICAL)
-			assert_between(result.damage, 1, 15)
-		elif result.roll == 20:
-			assert_eq(result.outcome, StandInRules.Outcome.FUMBLE)
-			assert_eq(result.damage, 0)
-		elif result.roll <= 12:
-			assert_eq(result.outcome, StandInRules.Outcome.SUCCESS)
-			assert_between(result.damage, 0, 7)
-		else:
-			assert_eq(result.outcome, StandInRules.Outcome.FAILURE)
-			assert_eq(result.damage, 0)
-
-
 func test_arena_starts_with_a_hero_and_a_pack() -> void:
 	var arena: Node3D = add_child_autofree(ARENA.instantiate())
 	await wait_physics_frames(2)

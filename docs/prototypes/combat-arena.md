@@ -39,7 +39,6 @@ open in the editor.
 | `companion.gd`       | The companion's own decisions                                     |
 | `enemy.gd`           | The humanoid and the monster: chase, attack, take hits and die    |
 | `arena_input.gd`     | The input actions for both kinds of input                         |
-| `stand_in_rules.gd`  | A stand-in for the rules core, until epic `hg-gpq` delivers it    |
 | `tests/`             | Smoke tests, run by `tools/check.sh`                              |
 
 ## What it has so far
@@ -54,7 +53,7 @@ open in the editor.
   - A humanoid stops, winds up (it turns pale) and strikes along the way it was facing. If the
     hero is still in reach, it rolls against its weapon skill.
   - A monster stops and shows a red area on the floor that fills up. When it is full, whoever
-    stands in it is hit, with no roll.
+    stands in it is hit, with no roll. The damage is rolled for each member hit.
 - Hit points and armour for the party [D64].
 - A companion that decides for itself [D41]: it saves a dying ally first, fights the nearest
   enemy second, and otherwise stays near the hero. It does not parry or dodge.
@@ -79,9 +78,10 @@ open in the editor.
 
 - Conditions and exert [D30, D66]. While exert is held, "Exerting" shows over the hero, and a
   failed attack, parry or dodge roll is re-rolled once. Each re-roll gives the hero a condition
-  they do not have yet. A member with a condition rolls the worse of two dice on that
-  attribute's rolls: strength for attacks and parries, agility for dodges, constitution for
-  death rolls. Conditions are listed at the top of the screen and go when the party is restored.
+  they do not have yet, which counts from the next roll [D68]. A member with a condition rolls
+  the worse of two dice on that attribute's rolls: strength for attacks and parries, agility for
+  dodges. Death rolls ignore conditions [D68]. Conditions are listed at the top of the screen
+  and go when the party is restored.
 - Soft lock-on for the gamepad [D33]. With the right stick at rest, the hero faces the nearest
   enemy within 5 metres and within a wide arc of the way the hero moves or faces. With the stick
   held, only an enemy within a narrow arc of the stick is locked on to. A yellow disc marks the
@@ -99,16 +99,16 @@ These were needed to build the prototype and are for the navigator to confirm or
   the dying is not decided.
 - A dead companion stays dead until the party is restored.
 - If everyone is dying, the death rolls go on; nothing starts over until the hero is dead.
-- The condition an exerted re-roll gives is picked by the dice from those the member does not
-  have. The re-roll itself is made with the conditions the member had before it.
+- The condition an exerted re-roll gives is picked by a die from those the member does not
+  have.
 - Which attribute each skill is based on: weapon skill on strength, evade on agility.
 - Death rolls cannot be exerted. The companion never exerts [D41].
 
 ## What it does not have yet
 
-Everything planned for the prototype is in. Still standing in for the real thing:
+Everything planned for the prototype is in, and every roll is made by the rules core in
+`src/rules/`. Not part of this prototype:
 
-- The rules: `stand_in_rules.gd` makes the rolls until epic `hg-gpq` delivers the rules core.
 - Companion orders and stances [D41], abilities and spells, and rests are not part of this
   prototype.
 

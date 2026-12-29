@@ -36,8 +36,6 @@ const DEFENCE_CANCELS_RECOVERY: bool = true
 
 # Dying [D20, D65].
 const DEATH_ROLL_INTERVAL: float = 4.0
-## Successes needed to pull through, and failures needed to die.
-const DEATH_ROLLS_NEEDED: int = 3
 ## How long an ally must stand guard without being hit, and how close.
 const SAVE_TIME: float = 2.5
 const SAVE_REACH: float = 1.6

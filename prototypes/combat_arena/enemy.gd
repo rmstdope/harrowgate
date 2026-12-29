@@ -12,8 +12,11 @@ var kind: Kind = Kind.HUMANOID
 ## The node whose children are the party's members.
 var party: Node3D
 var dice: Dice
-var hit_points: int = ArenaTuning.HUMANOID_HIT_POINTS
-var armour: int = ArenaTuning.HUMANOID_ARMOUR
+## The enemy as the rules core knows it.
+var combatant: Combatant = _humanoid_combatant()
+var hit_points: int:
+	get:
+		return combatant.hit_points
 var radius: float = 0.5
 var height: float = 1.8
 var facing: Vector3 = Vector3.FORWARD
@@ -35,8 +38,10 @@ static func humanoid() -> ArenaEnemy:
 static func monster() -> ArenaEnemy:
 	var enemy: ArenaEnemy = ArenaEnemy.new()
 	enemy.kind = Kind.MONSTER
-	enemy.hit_points = ArenaTuning.MONSTER_HIT_POINTS
-	enemy.armour = ArenaTuning.MONSTER_ARMOUR
+	# A monster's attack lands without a roll, so it holds no weapon and no skills.
+	enemy.combatant = Combatant.new(
+		ArenaTuning.MONSTER_HIT_POINTS, ArenaTuning.MONSTER_ARMOUR, _attributes(), {}, null
+	)
 	enemy.radius = 0.9
 	enemy.height = 2.6
 	enemy._color = Color(0.5, 0.25, 0.6)
@@ -152,10 +157,10 @@ func target() -> ArenaPartyMember:
 	return nearest
 
 
-func take_damage(amount: int) -> void:
-	if amount <= 0:
+## Shows what a hit that took [param taken] hit points did, and removes an enemy it killed.
+func after_hit(taken: int) -> void:
+	if taken <= 0:
 		return
-	hit_points = maxi(hit_points - amount, 0)
 	_show_hit_points()
 	if hit_points == 0:
 		queue_free()
@@ -164,6 +169,28 @@ func take_damage(amount: int) -> void:
 	_material.albedo_color = Color.WHITE
 	var tween: Tween = create_tween()
 	tween.tween_property(_material, "albedo_color", back_to, 0.2)
+
+
+static func _humanoid_combatant() -> Combatant:
+	var weapon_skill: StringName = ArenaPartyMember.WEAPON
+	var skills: Dictionary[StringName, Skill] = {
+		weapon_skill: Skill.new(Combatant.Attribute.STRENGTH, ArenaTuning.HUMANOID_WEAPON_SKILL),
+	}
+	# Enemies do not parry, so the durability is never spent.
+	var weapon: Weapon = Weapon.new(
+		weapon_skill, ArenaTuning.HUMANOID_DAMAGE_COUNT, ArenaTuning.HUMANOID_DAMAGE_SIDES, 1
+	)
+	return Combatant.new(
+		ArenaTuning.HUMANOID_HIT_POINTS, ArenaTuning.HUMANOID_ARMOUR, _attributes(), skills, weapon
+	)
+
+
+## Enemies make no attribute rolls here, so every attribute is an even 10.
+static func _attributes() -> Dictionary[Combatant.Attribute, int]:
+	var attributes: Dictionary[Combatant.Attribute, int] = {}
+	for index: int in Combatant.Attribute.size():
+		attributes[index as Combatant.Attribute] = 10
+	return attributes
 
 
 func _chase() -> void:
@@ -200,22 +227,14 @@ func _strike_with_a_roll() -> void:
 		return
 	if facing.angle_to(offset) > deg_to_rad(ArenaTuning.HUMANOID_ARC) / 2.0:
 		return
-	var result: StandInRules.AttackResult = StandInRules.attack(
-		dice,
-		ArenaTuning.HUMANOID_WEAPON_SKILL,
-		ArenaTuning.HUMANOID_DAMAGE_COUNT,
-		ArenaTuning.HUMANOID_DAMAGE_SIDES,
-		prey.armour
-	)
-	match result.outcome:
-		StandInRules.Outcome.CRITICAL:
-			prey.receive_hit(result.damage, true)
-		StandInRules.Outcome.SUCCESS:
-			prey.receive_hit(result.damage)
-		StandInRules.Outcome.FAILURE:
+	var attack: Attack = Attack.roll(combatant, prey.combatant, dice)
+	match attack.outcome:
+		SkillCheck.Outcome.CRITICAL, SkillCheck.Outcome.SUCCESS:
+			prey.receive(attack.hit)
+		SkillCheck.Outcome.FAILURE:
 			var over: Vector3 = prey.global_position + Vector3.UP * (ArenaPartyMember.HEIGHT + 0.8)
 			FloatingText.spawn(party.get_parent() as Node3D, over, "Missed", Color(0.7, 0.7, 0.7))
-		StandInRules.Outcome.FUMBLE:
+		SkillCheck.Outcome.FUMBLE:
 			_state_left = ArenaTuning.HUMANOID_FUMBLE_RECOVERY
 			var above: Vector3 = global_position + Vector3.UP * (height + 0.8)
 			FloatingText.spawn(party.get_parent() as Node3D, above, "Fumble", Color(0.9, 0.6, 0.2))
@@ -223,14 +242,18 @@ func _strike_with_a_roll() -> void:
 
 func _strike_the_area() -> void:
 	var centre: Vector3 = global_position + facing * ArenaTuning.MONSTER_AREA_AHEAD
-	var rolled: int = dice.roll_sum(
-		ArenaTuning.MONSTER_DAMAGE_COUNT, ArenaTuning.MONSTER_DAMAGE_SIDES
-	)
 	for member: ArenaPartyMember in _members_up():
 		var offset: Vector3 = member.global_position - centre
 		offset.y = 0.0
 		if offset.length() <= ArenaTuning.MONSTER_AREA_RADIUS:
-			member.receive_hit(maxi(rolled - member.armour, 0))
+			member.receive(
+				Hit.telegraphed(
+					member.combatant,
+					ArenaTuning.MONSTER_DAMAGE_COUNT,
+					ArenaTuning.MONSTER_DAMAGE_SIDES,
+					dice
+				)
+			)
 
 
 func _members_up() -> Array[ArenaPartyMember]:

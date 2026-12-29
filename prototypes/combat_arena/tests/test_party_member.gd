@@ -86,12 +86,13 @@ func test_save_starts_over_when_the_guard_is_hit() -> void:
 func test_hit_outside_a_window_lands() -> void:
 	var hero: ArenaHero = await _hero_alone()
 	assert_eq(hero.receive_hit(3), ArenaPartyMember.HitResult.LANDED)
-	assert_eq(hero.hit_points, ArenaTuning.HERO_HIT_POINTS - 3)
+	assert_eq(hero.hit_points, ArenaTuning.HERO_HIT_POINTS - 3 + ArenaTuning.HERO_ARMOUR)
 
 
 func test_parry_rolls_against_the_weapon_skill_and_wears_the_weapon() -> void:
 	var hero: ArenaHero = await _hero_alone()
 	hero.weapon_skill = 19
+	hero.armour = 0
 	hero.durability = 40
 	var parried: int = 0
 	for _try: int in 40:
@@ -148,12 +149,17 @@ func test_dodge_hops_and_then_leaves_the_hero_spent_for_a_moment() -> void:
 	assert_eq(hero.state, ArenaPartyMember.State.READY)
 
 
-func test_condition_roll_takes_the_worse_of_two_dice() -> void:
-	for rng_seed: int in 100:
+func test_condition_makes_a_dodge_the_worse_of_two_dice() -> void:
+	var hero: ArenaHero = await _hero_alone()
+	hero.evade_skill = 10
+	hero.combatant.gain_condition(Combatant.Attribute.AGILITY)
+	for rng_seed: int in 60:
 		var plain: Dice = Dice.new(rng_seed)
-		var expected: int = maxi(plain.roll(20), plain.roll(20))
-		var check: StandInRules.CheckResult = StandInRules.check(Dice.new(rng_seed), 10, true)
-		assert_eq(check.roll, expected)
+		var face: int = maxi(plain.roll(20), plain.roll(20))
+		hero.dice = Dice.new(rng_seed)
+		hero.begin_dodge(Vector3.ZERO)
+		var dodged: bool = hero.receive_hit(0) == ArenaPartyMember.HitResult.DODGED
+		assert_eq(dodged, face <= 10 and face != 20)
 
 
 func test_exerting_rerolls_a_failed_parry_and_gives_a_condition() -> void:

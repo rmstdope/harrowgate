@@ -13,9 +13,9 @@ signal died
 
 enum State { READY, WINDUP, RECOVERY, PARRY, DODGE, DEFENCE_RECOVERY, DYING, DEAD }
 enum HitResult { LANDED, PARRIED, DODGED }
-## The six attributes. Each has one condition, named after it until the navigator names them.
-enum Attribute { STRENGTH, CONSTITUTION, AGILITY, INTELLIGENCE, WILLPOWER, CHARISMA }
 
+## The skill that attacks and parries roll against.
+const WEAPON: StringName = &"weapon"
 const RADIUS: float = 0.5
 const HEIGHT: float = 1.8
 const FUMBLE_COLOR: Color = Color(0.9, 0.6, 0.2)
@@ -26,6 +26,7 @@ const DYING_COLOR: Color = Color(0.55, 0.55, 0.55)
 const DEAD_COLOR: Color = Color(0.12, 0.12, 0.12)
 const GOOD_TEXT: Color = Color(0.5, 1.0, 0.6)
 const BAD_TEXT: Color = Color(0.9, 0.15, 0.1)
+## Each attribute has one condition, named after it until the navigator names them.
 const ATTRIBUTE_NAMES: PackedStringArray = [
 	"strength", "constitution", "agility", "intelligence", "willpower", "charisma"
 ]
@@ -40,21 +41,57 @@ var enemies: Node3D
 var party: Node3D
 ## Unit vector on the ground plane that the member aims along.
 var facing: Vector3 = Vector3.FORWARD
-var max_hit_points: int = ArenaTuning.HERO_HIT_POINTS
-var hit_points: int = ArenaTuning.HERO_HIT_POINTS
-var armour: int = ArenaTuning.HERO_ARMOUR
-var weapon_skill: int = ArenaTuning.HERO_WEAPON_SKILL
-var evade_skill: int = ArenaTuning.HERO_EVADE_SKILL
-var constitution: int = ArenaTuning.HERO_CONSTITUTION
-var durability: int = ArenaTuning.HERO_WEAPON_DURABILITY
+## The member as the rules core knows it. Everything below it reads and writes this.
+var combatant: Combatant = starting_combatant()
+var max_hit_points: int:
+	get:
+		return combatant.max_hit_points
+	set(value):
+		combatant.max_hit_points = value
+var hit_points: int:
+	get:
+		return combatant.hit_points
+	set(value):
+		combatant.hit_points = value
+var armour: int:
+	get:
+		return combatant.armour
+	set(value):
+		combatant.armour = value
+var weapon_skill: int:
+	get:
+		return combatant.skill_value(WEAPON)
+	set(value):
+		combatant.skills[WEAPON].value = value
+var evade_skill: int:
+	get:
+		return combatant.skill_value(Combatant.EVADE)
+	set(value):
+		combatant.skills[Combatant.EVADE].value = value
+var constitution: int:
+	get:
+		return combatant.attributes[Combatant.Attribute.CONSTITUTION]
+	set(value):
+		combatant.attributes[Combatant.Attribute.CONSTITUTION] = value
+var durability: int:
+	get:
+		return combatant.weapon.durability
+	set(value):
+		combatant.weapon.durability = value
+## The attributes whose condition the member has.
+var conditions: Array[Combatant.Attribute]:
+	get:
+		return _held_conditions()
+var death_successes: int:
+	get:
+		return combatant.death_successes
+var death_failures: int:
+	get:
+		return combatant.death_failures
 var state: State = State.READY
 ## While true, a failed attack, parry or dodge roll is re-rolled once, and the re-roll gives a
 ## condition [D30].
 var exerting: bool = false
-## The attributes whose condition the member has.
-var conditions: Array[Attribute] = []
-var death_successes: int = 0
-var death_failures: int = 0
 ## Seconds an ally has stood guard over this dying member without being hit.
 var save_progress: float = 0.0
 ## Counts the hits that have landed, so a guarding ally can be seen to have been hit.
@@ -66,6 +103,8 @@ var _dodge_direction: Vector3 = Vector3.ZERO
 var _death_roll_left: float = 0.0
 var _saver: ArenaPartyMember
 var _saver_hits: int = 0
+## Picks the condition an exerted re-roll costs, apart from the dice that make the rolls.
+var _exert_dice: Dice = Dice.new(1)
 var _material: StandardMaterial3D
 var _body: MeshInstance3D
 var _weapon: MeshInstance3D
@@ -143,33 +182,33 @@ func begin_attack() -> void:
 
 
 ## Resolves one attack against the nearest enemy in reach. Returns null when nothing is in reach.
-func strike() -> StandInRules.AttackResult:
+func strike() -> Attack:
 	var target: ArenaEnemy = _target_in_reach()
 	if target == null:
 		return null
-	var to_hit: StandInRules.CheckResult = _roll(weapon_skill, Attribute.STRENGTH, true)
-	var result: StandInRules.AttackResult = StandInRules.attack_with(
-		to_hit, dice, ArenaTuning.HERO_DAMAGE_COUNT, ArenaTuning.HERO_DAMAGE_SIDES, target.armour
-	)
+	var choice: int = _exert_choice()
+	var attack: Attack = Attack.roll(combatant, target.combatant, dice, choice)
+	var rolled: String = _rolled_text(attack.face, weapon_skill, attack.exerted, choice)
+	var taken: int = attack.hit.apply() if attack.hit != null else 0
 	var above: Vector3 = target.global_position + Vector3.UP * (target.height + 0.8)
 	var parent: Node3D = _world()
 	var outcome: String = ""
-	match result.outcome:
-		StandInRules.Outcome.CRITICAL:
-			outcome = "critical, %d damage" % result.damage
-			FloatingText.spawn(parent, above, "Critical %d" % result.damage, Color(1.0, 0.85, 0.2))
-		StandInRules.Outcome.SUCCESS:
-			outcome = "hit, %d damage" % result.damage
-			FloatingText.spawn(parent, above, str(result.damage), Color.WHITE)
-		StandInRules.Outcome.FAILURE:
+	match attack.outcome:
+		SkillCheck.Outcome.CRITICAL:
+			outcome = "critical, %d damage" % taken
+			FloatingText.spawn(parent, above, "Critical %d" % taken, Color(1.0, 0.85, 0.2))
+		SkillCheck.Outcome.SUCCESS:
+			outcome = "hit, %d damage" % taken
+			FloatingText.spawn(parent, above, str(taken), Color.WHITE)
+		SkillCheck.Outcome.FAILURE:
 			outcome = "miss"
 			FloatingText.spawn(parent, above, "Miss", Color(0.7, 0.7, 0.7))
-		StandInRules.Outcome.FUMBLE:
+		SkillCheck.Outcome.FUMBLE:
 			outcome = "fumble"
 			_say("Fumble", FUMBLE_COLOR)
-	target.take_damage(result.damage)
-	_report("attack, %s: %s" % [_rolled_text(to_hit, weapon_skill), outcome])
-	return result
+	target.after_hit(taken)
+	_report("attack, %s: %s" % [rolled, outcome])
+	return attack
 
 
 ## Opens the parry window. Does nothing when the weapon is worn out.
@@ -188,51 +227,51 @@ func begin_dodge(direction: Vector3) -> void:
 	_enter(State.DODGE, ArenaTuning.DODGE_WINDOW)
 
 
-## An enemy's hit reaches the hero, with armour already taken off [param damage]. If a parry or
-## dodge window is open, the defence is rolled; a failed roll means the hit lands [D18]. A
-## critical cannot be defended [D62].
+## A hit of [param damage], before armour, reaches the member. See [method receive].
 func receive_hit(damage: int, critical: bool = false) -> HitResult:
+	return receive(Hit.new(combatant, damage, not critical))
+
+
+## An enemy's hit reaches the member. If a parry or dodge window is open, the defence is rolled;
+## a failed roll means the hit lands [D18]. A critical cannot be defended [D62].
+func receive(hit: Hit) -> HitResult:
 	if not is_up():
 		return HitResult.LANDED
-	var prefix: String = "Critical " if critical else ""
-	var defending: bool = state == State.PARRY or state == State.DODGE
-	if defending and critical:
-		prefix = "Cannot be defended "
-	elif defending and (state == State.DODGE or durability > 0):
-		var parrying: bool = state == State.PARRY
-		var skill: int = weapon_skill if parrying else evade_skill
-		var attribute: Attribute = Attribute.STRENGTH if parrying else Attribute.AGILITY
-		var check: StandInRules.CheckResult = _roll(skill, attribute, true)
+	var prefix: String = "" if hit.can_be_defended else "Critical "
+	var parrying: bool = state == State.PARRY
+	var defence: Defence = null
+	var choice: int = SkillRoll.NOT_EXERTING
+	if parrying or state == State.DODGE:
+		choice = _exert_choice()
 		if parrying:
-			durability -= 1
-			changed.emit()
-		var defence: String = "Parry" if parrying else "Dodge"
-		var report: String = "%s, %s: " % [defence.to_lower(), _rolled_text(check, skill)]
-		if check.succeeded():
+			defence = Defence.parry(hit, dice, choice)
+		else:
+			defence = Defence.dodge(hit, dice, choice)
+		if not hit.can_be_defended:
+			prefix = "Cannot be defended "
+	if defence != null:
+		var skill: int = weapon_skill if parrying else evade_skill
+		var title_of: String = "Parry" if parrying else "Dodge"
+		var rolled: String = _rolled_text(defence.face, skill, defence.exerted, choice)
+		var report: String = "%s, %s: " % [title_of.to_lower(), rolled]
+		changed.emit()
+		if defence.stopped_the_hit():
 			_say("Parried" if parrying else "Dodged", GOOD_TEXT)
 			_report(report + "success")
 			return HitResult.PARRIED if parrying else HitResult.DODGED
 		_report(report + "failure, the hit lands")
-		prefix = defence + " failed "
-	_say("%s-%d" % [prefix, damage], BAD_TEXT)
+		prefix = title_of + " failed "
+	var lost: int = hit.apply()
+	_say("%s-%d" % [prefix, lost], BAD_TEXT)
 	hits_taken += 1
-	take_damage(damage)
+	_after_damage(lost)
 	return HitResult.LANDED
 
 
-## Takes damage that armour has already been taken off. At zero hit points the member is dying.
+## Takes [param amount] of damage, less armour. At zero hit points the member is dying.
 func take_damage(amount: int) -> void:
-	if amount <= 0 or not is_up():
-		return
-	hit_points = maxi(hit_points - amount, 0)
-	if hit_points == 0:
-		_start_dying()
-		changed.emit()
-		return
-	changed.emit()
-	_material.albedo_color = Color.WHITE
-	var tween: Tween = create_tween()
-	tween.tween_property(_material, "albedo_color", _state_color(), 0.2)
+	if is_up():
+		_after_damage(combatant.take_damage(amount))
 
 
 ## Makes one death roll against constitution. A critical counts as two successes and a fumble
@@ -241,37 +280,27 @@ func take_damage(amount: int) -> void:
 func death_roll() -> void:
 	if state != State.DYING:
 		return
-	var check: StandInRules.CheckResult = _roll(constitution, Attribute.CONSTITUTION, false)
 	var outcome: String = ""
-	match check.outcome:
-		StandInRules.Outcome.CRITICAL:
-			death_successes += 2
+	var good: bool = false
+	match combatant.death_roll(dice):
+		SkillCheck.Outcome.CRITICAL:
 			outcome = "critical, two successes"
-		StandInRules.Outcome.SUCCESS:
-			death_successes += 1
+			good = true
+		SkillCheck.Outcome.SUCCESS:
 			outcome = "success"
-		StandInRules.Outcome.FAILURE:
-			death_failures += 1
+			good = true
+		SkillCheck.Outcome.FAILURE:
 			outcome = "failure"
-		StandInRules.Outcome.FUMBLE:
-			death_failures += 2
+		SkillCheck.Outcome.FUMBLE:
 			outcome = "fumble, two failures"
-	_report("death roll, %s: %s" % [_rolled_text(check, constitution), outcome])
-	if death_successes >= ArenaTuning.DEATH_ROLLS_NEEDED:
-		revive("Pulled through")
-	elif death_failures >= ArenaTuning.DEATH_ROLLS_NEEDED:
+	_report("death roll against %d: %s" % [constitution, outcome])
+	if combatant.is_dead():
 		die()
+	elif not combatant.is_dying():
+		_get_up("Pulled through")
 	else:
-		_say("Death roll: %s" % outcome, GOOD_TEXT if check.succeeded() else BAD_TEXT)
+		_say("Death roll: %s" % outcome, GOOD_TEXT if good else BAD_TEXT)
 		_show_status()
-
-
-## Ends dying: the member is up again at 1 hit point.
-func revive(why: String) -> void:
-	hit_points = 1
-	_stand_up()
-	_say(why, GOOD_TEXT)
-	changed.emit()
 
 
 func die() -> void:
@@ -284,11 +313,46 @@ func die() -> void:
 
 ## Back to full hit points, with a whole weapon, no conditions, and ready to act.
 func restore() -> void:
-	conditions.clear()
-	hit_points = max_hit_points
-	durability = ArenaTuning.HERO_WEAPON_DURABILITY
+	var weapon: Weapon = combatant.weapon
+	combatant = Combatant.new(
+		combatant.max_hit_points,
+		combatant.armour,
+		combatant.attributes,
+		combatant.skills,
+		Weapon.new(
+			WEAPON, weapon.damage_count, weapon.damage_sides, ArenaTuning.HERO_WEAPON_DURABILITY
+		)
+	)
 	_stand_up()
 	changed.emit()
+
+
+## The names of the member's conditions, for display.
+func condition_names() -> PackedStringArray:
+	var names: PackedStringArray = []
+	for attribute: Combatant.Attribute in conditions:
+		names.append(ATTRIBUTE_NAMES[attribute])
+	return names
+
+
+## A hero as the tuning describes one. Weapon skill is based on strength and evade on agility.
+static func starting_combatant() -> Combatant:
+	var attributes: Dictionary[Combatant.Attribute, int] = {}
+	for index: int in Combatant.Attribute.size():
+		attributes[index as Combatant.Attribute] = ArenaTuning.HERO_CONSTITUTION
+	var skills: Dictionary[StringName, Skill] = {
+		WEAPON: Skill.new(Combatant.Attribute.STRENGTH, ArenaTuning.HERO_WEAPON_SKILL),
+		Combatant.EVADE: Skill.new(Combatant.Attribute.AGILITY, ArenaTuning.HERO_EVADE_SKILL),
+	}
+	var weapon: Weapon = Weapon.new(
+		WEAPON,
+		ArenaTuning.HERO_DAMAGE_COUNT,
+		ArenaTuning.HERO_DAMAGE_SIDES,
+		ArenaTuning.HERO_WEAPON_DURABILITY
+	)
+	return Combatant.new(
+		ArenaTuning.HERO_HIT_POINTS, ArenaTuning.HERO_ARMOUR, attributes, skills, weapon
+	)
 
 
 ## The direction the member wants to move in, at most one long. Decided by the subclass.
@@ -312,8 +376,6 @@ func _speed() -> float:
 
 func _start_dying() -> void:
 	exerting = false
-	death_successes = 0
-	death_failures = 0
 	save_progress = 0.0
 	_saver = null
 	_death_roll_left = ArenaTuning.DEATH_ROLL_INTERVAL
@@ -327,9 +389,27 @@ func _start_dying() -> void:
 	_show_status()
 
 
+## The member is up again after dying.
+func _get_up(why: String) -> void:
+	_stand_up()
+	_say(why, GOOD_TEXT)
+	changed.emit()
+
+
+## What follows a hit that took [param lost] hit points.
+func _after_damage(lost: int) -> void:
+	if lost <= 0:
+		return
+	changed.emit()
+	if combatant.is_dying():
+		_start_dying()
+		return
+	_material.albedo_color = Color.WHITE
+	var tween: Tween = create_tween()
+	tween.tween_property(_material, "albedo_color", _state_color(), 0.2)
+
+
 func _stand_up() -> void:
-	death_successes = 0
-	death_failures = 0
 	save_progress = 0.0
 	_fumbled = false
 	collision_layer = 1
@@ -353,7 +433,8 @@ func _tick_dying(delta: float) -> void:
 		save_progress += delta
 		if save_progress >= ArenaTuning.SAVE_TIME:
 			_report("saved by %s" % guard.title)
-			revive("Saved")
+			combatant.save_by_ally()
+			_get_up("Saved")
 			return
 	_death_roll_left -= delta
 	if _death_roll_left <= 0.0:
@@ -389,53 +470,34 @@ func _show_status() -> void:
 			_status.text = "Exerting" if exerting else ""
 
 
-## Rolls against [param skill]. A condition on [param attribute] makes it the worse of two dice
-## [D66]. A failed roll is re-rolled once if the member is exerting and [param may_exert], and
-## the re-roll gives a condition the member does not have yet [D30].
-func _roll(skill: int, attribute: Attribute, may_exert: bool) -> StandInRules.CheckResult:
-	var worse: bool = attribute in conditions
-	var check: StandInRules.CheckResult = StandInRules.check(dice, skill, worse)
-	if check.succeeded() or not may_exert or not exerting:
-		return check
-	if conditions.size() >= Attribute.size():
-		return check
-	var first_roll: int = check.roll
-	check = StandInRules.check(dice, skill, worse)
-	check.first_roll = first_roll
-	check.gained = _gain_a_condition()
-	return check
+## The condition a re-roll would cost if the next roll fails: one the member does not have, picked
+## by a die [D30]. Not exerting when the button is up or every condition is held.
+func _exert_choice() -> int:
+	if not exerting or not combatant.can_exert():
+		return SkillRoll.NOT_EXERTING
+	var free: Array[Combatant.Attribute] = []
+	for index: int in Combatant.Attribute.size():
+		if not combatant.has_condition(index as Combatant.Attribute):
+			free.append(index as Combatant.Attribute)
+	return free[_exert_dice.roll(free.size()) - 1]
 
 
-## Gives a condition the member does not have, chosen by the dice. Returns its name.
-func _gain_a_condition() -> String:
-	var free: Array[Attribute] = []
-	for index: int in Attribute.size():
-		var attribute: Attribute = index as Attribute
-		if attribute not in conditions:
-			free.append(attribute)
-	var gained: Attribute = free[dice.roll(free.size()) - 1]
-	conditions.append(gained)
-	var gained_name: String = ATTRIBUTE_NAMES[gained]
-	_say("Exerted: %s condition" % gained_name, FUMBLE_COLOR)
+## The text of a roll, which also announces the condition an exerted re-roll cost.
+func _rolled_text(face: int, skill: int, exerted: bool, choice: int) -> String:
+	if not exerted:
+		return "rolled %d against %d" % [face, skill]
+	var gained: String = ATTRIBUTE_NAMES[choice]
+	_say("Exerted: %s condition" % gained, FUMBLE_COLOR)
 	changed.emit()
-	return gained_name
+	return "exerted for the %s condition and re-rolled %d against %d" % [gained, face, skill]
 
 
-func _rolled_text(check: StandInRules.CheckResult, skill: int) -> String:
-	if check.first_roll == 0:
-		return "rolled %d against %d" % [check.roll, skill]
-	return (
-		"rolled %d against %d, exerted for the %s condition and re-rolled %d"
-		% [check.first_roll, skill, check.gained, check.roll]
-	)
-
-
-## The names of the member's conditions, for display.
-func condition_names() -> PackedStringArray:
-	var names: PackedStringArray = []
-	for attribute: Attribute in conditions:
-		names.append(ATTRIBUTE_NAMES[attribute])
-	return names
+func _held_conditions() -> Array[Combatant.Attribute]:
+	var held: Array[Combatant.Attribute] = []
+	for index: int in Combatant.Attribute.size():
+		if combatant.has_condition(index as Combatant.Attribute):
+			held.append(index as Combatant.Attribute)
+	return held
 
 
 ## Where floating text goes: beside the party node, not inside it.
@@ -456,8 +518,8 @@ func _tick_state(delta: float) -> void:
 		return
 	match state:
 		State.WINDUP:
-			var result: StandInRules.AttackResult = strike()
-			_fumbled = result != null and result.outcome == StandInRules.Outcome.FUMBLE
+			var attack: Attack = strike()
+			_fumbled = attack != null and attack.outcome == SkillCheck.Outcome.FUMBLE
 			var recovery: float = ArenaTuning.ATTACK_RECOVERY
 			if _fumbled:
 				recovery = ArenaTuning.FUMBLE_RECOVERY
