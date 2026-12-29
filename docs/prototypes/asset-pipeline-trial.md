@@ -181,8 +181,53 @@ Not tried: a second humanoid. One mesh says the method can work, not how often i
 joint finder's proportions were tuned on this mesh alone, and a robed or bulky character is the
 real test.
 
-## Steps 5 and 6
+## Step 5: Animation in Godot
 
-Not started: the import to Godot with a shared animation library and bone map, and the lock
-entry. The animation library is a download from outside (the research suggests the Quaternius
-Universal Animation Library, CC0), and its licence is to be checked before it is added.
+The rigged humanoid plays a shared animation library in Godot with no edit made for the
+character. `assets/trial/review/humanoid_warrior_animations.png` shows the library's own
+mannequin above the generated warrior, both frozen at the same moment of idle, walk, jog, sword
+attack, hit, roll, spell and death. To watch them move:
+
+```sh
+godot --path . prototypes/asset_trial/animation_sheet.tscn
+```
+
+The library is the free tier of the Quaternius Universal Animation Library:
+
+| What      | Record                                                                         |
+| --------- | ------------------------------------------------------------------------------ |
+| File      | `assets/trial/animation/ual1_standard.glb`, from `Universal Animation Library[Standard].zip` |
+| Source    | https://quaternius.itch.io/universal-animation-library, downloaded 2026-12-30  |
+| Licence   | CC0 1.0, stated on the page and in the pack's `License.txt`, kept beside the file |
+| Made with | No AI, by the author's statement (see `docs/research/ai-asset-licences.md`)     |
+| SHA-256   | `69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997`             |
+| Contents  | 43 animations on a 65-bone mannequin, without root motion                      |
+
+How it is wired:
+
+- Each of the two files has a bone map to Godot's humanoid profile, set in its import settings
+  under the skeleton's *Retarget* heading: `assets/trial/animation/ual_bone_map.tres` for the
+  library and `generated_humanoid_bone_map.tres` for every character the rigging script makes.
+  The second is the same for all of them, because the script names the bones itself.
+- The generated character also has *Fix Silhouette* on, because it stands in an A-pose.
+- With that, Godot renames both skeletons `GeneralSkeleton`, and the library's animations play
+  on the character as they are. The import settings were written into the `.import` files by
+  hand, so the whole chain runs without opening the editor.
+
+Findings:
+
+- **Retargeting works.** All eight animations read as the same pose on the warrior as on the
+  mannequin, at the game's distance and angle.
+- The warrior stands with its feet wider apart than the mannequin in every pose. Its legs are
+  apart in the generated A-pose and the hip joints sit low (step 4); the cause is one of the
+  two and was not chased further.
+- The hands stay flat and open, since the skeleton has no finger bones. A weapon in the hand
+  will hide most of it; a fist would need the fingers closed in the concept image.
+- Godot drops `_Loop` from an animation's name and marks it as looping: `Walk_Loop` is `Walk`.
+- The free tier has one sword attack, two hits, one death, a roll and a spell cast. It has no
+  parry and no shield animation. The paid tiers and the second library were not looked at.
+
+## Step 6: Lock entry
+
+Not started. The records an asset needs are known from this trial (model, licence, prompt, seed
+and the commands above); the format of the lock and the check that reads it are not designed.
