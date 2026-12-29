@@ -254,6 +254,7 @@ func test_a_fumble_rerolled_by_exerting_causes_no_mishap() -> void:
 		)
 		assert_null(casting.mishap)
 		assert_eq(caster.hit_points, HIT_POINTS)
+		assert_eq(_conditions_of(caster), 1, "only the exert condition")
 
 
 func test_a_rerolled_fumble_causes_one_mishap_after_the_exert_condition() -> void:
@@ -270,6 +271,7 @@ func test_a_rerolled_fumble_causes_one_mishap_after_the_exert_condition() -> voi
 		assert_eq(casting.outcome, SkillCheck.Outcome.FUMBLE)
 		assert_ne(casting.mishap.condition, int(Combatant.Attribute.STRENGTH))
 		assert_true(caster.has_condition(casting.mishap.condition as Combatant.Attribute))
+		assert_eq(_conditions_of(caster), 2, "the exert condition and one mishap")
 
 
 func test_a_mishap_of_a_stronger_casting_rolls_only_the_spells_own_dice() -> void:
@@ -325,6 +327,11 @@ func _damage_after_the_d20(rng_seed: int, dice_count: int) -> int:
 
 func _spell(defendable: bool = true) -> Spell:
 	return Spell.new(SCHOOL, COST, DICE_COUNT, DICE_SIDES, defendable)
+
+
+func _conditions_of(combatant: Combatant) -> int:
+	var held: Array = Combatant.Attribute.values().filter(combatant.has_condition)
+	return held.size()
 
 
 func _mishaps() -> MishapTable:

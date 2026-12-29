@@ -21,7 +21,7 @@ func test_every_definition_under_data_builds() -> void:
 			_check_spell((definition as SpellDefinition).build(), path)
 		elif definition is MishapTableDefinition:
 			var table: MishapTable = (definition as MishapTableDefinition).build()
-			assert_gt(table.entries.size(), 0, path)
+			_check_mishaps(table, path)
 		else:
 			fail_test("%s is not a definition this test knows" % path)
 
@@ -61,6 +61,16 @@ func _check_spell(spell: Spell, path: String) -> void:
 	assert_eq(spell.willpower_cost_per_level, 2, "%s: a level costs 2 [D76]" % path)
 	assert_gt(spell.damage_count, 0, path)
 	assert_gt(spell.damage_sides, 0, path)
+
+
+## A table needs an entry other than a condition, for a caster who has all of them.
+func _check_mishaps(table: MishapTable, path: String) -> void:
+	for kind: Mishap.Kind in table.entries:
+		assert_has(Mishap.Kind.values(), kind, path)
+	assert_true(
+		table.entries.any(func(kind: Mishap.Kind) -> bool: return kind != Mishap.Kind.CONDITION),
+		path
+	)
 
 
 func _check_combatant(definition: CombatantDefinition, path: String) -> void:
