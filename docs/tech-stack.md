@@ -36,14 +36,15 @@ validated by automated tests [D37].
 | Path                       | What it holds                                              |
 | -------------------------- | ---------------------------------------------------------- |
 | `src/rules/`               | The rules core                                             |
+| `data/`                    | Game content as Godot text resources [D73]                 |
 | `tests/unit/`              | GUT unit tests; files are named `test_*.gd`                |
 | `addons/gut/`              | GUT 9.7.1, vendored (MIT)                                  |
 | `tools/check.sh`           | Runs formatting, linting and unit tests                    |
 | `prototypes/combat_arena/` | The grey-box combat prototype [D51]; see `prototypes/combat-arena.md` |
 | `.github/workflows/ci.yml` | Runs `tools/check.sh` on pull requests and pushes to `main` |
 
-Planned paths, not yet created: `src/game/` (scenes and their scripts), `data/` (content
-resources), `assets/` (generated art), `audio/` (Content Studio's output), `tools/blender/`.
+Planned paths, not yet created: `src/game/` (scenes and their scripts),
+`assets/` (generated art), `audio/` (Content Studio's output), `tools/blender/`.
 
 - `tools/check.sh` also formats, lints and tests `prototypes/`, so a prototype breaks the build
   when the rules core changes under it.
