@@ -80,7 +80,8 @@ attribute [D69]. They come back only by resting [D28].
 | Camp rest | Marked safe spots, on the road | All hit points and willpower points [D71]              | One supply |
 | Full rest | Town                           | The same; heals every condition; improves skills [D71] | To be set  |
 
-A breather can be taken once; a camp rest or a full rest makes it available again [D70].
+The party takes a breather together, and each living member rolls their own 1d6. It can be taken
+once; a camp rest or a full rest makes it available again [D70].
 Repairing durability is not part of a rest's rules yet [D71].
 
 ## Magic
