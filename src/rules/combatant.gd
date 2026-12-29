@@ -11,6 +11,8 @@ const DEATH_ROLLS_NEEDED: int = 3
 
 var max_hit_points: int
 var hit_points: int
+## Spent on spells and heroic abilities. Nothing brings them back by itself.
+var willpower_points: int
 ## Death rolls counted since the combatant fell; both are 0 again once it is back up.
 var death_successes: int
 var death_failures: int
@@ -26,7 +28,7 @@ var shield: Shield
 var _conditions: Dictionary[Attribute, bool] = {}
 
 
-## Starts at full hit points. The two tables are copied.
+## Starts at full hit points and willpower points. The two tables are copied.
 func _init(
 	starting_hit_points: int,
 	armour_value: int,
@@ -40,6 +42,7 @@ func _init(
 	hit_points = starting_hit_points
 	armour = armour_value
 	attributes = attribute_values.duplicate()
+	willpower_points = attributes[Attribute.WILLPOWER]
 	skills = skill_values.duplicate()
 	weapon = held_weapon
 	shield = held_shield
@@ -73,6 +76,16 @@ func take_damage(damage: int) -> int:
 	var lost: int = clampi(damage - armour, 0, hit_points)
 	hit_points -= lost
 	return lost
+
+
+## Takes [param points] from the willpower points. A combatant with fewer keeps what it has, and
+## the answer is false.
+func spend_willpower(points: int) -> bool:
+	assert(points >= 0, "A spend cannot give willpower points back.")
+	if points > willpower_points:
+		return false
+	willpower_points -= points
+	return true
 
 
 func is_dying() -> bool:
