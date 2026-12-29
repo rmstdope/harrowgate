@@ -59,7 +59,8 @@ Planned paths, not yet created: `src/game/` (scenes and their scripts),
 - GDScript warnings for untyped declarations are errors in `project.godot`.
 - Git LFS holds the binary files under `assets/` and `audio/`; `.gitattributes` lists the kinds.
   The push hook in `.beads/hooks/pre-push` uploads them, since the hooks folder is beads'. A new
-  clone needs `git lfs install` once on the machine.
+  clone needs `git lfs install` once on the machine. `.lfsconfig` turns off the check for file
+  locks, which are not used.
 
 ## Agent fleet: Cerebro
 
