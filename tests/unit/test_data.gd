@@ -19,6 +19,9 @@ func test_every_definition_under_data_builds() -> void:
 			_check_combatant(definition as CombatantDefinition, path)
 		elif definition is SpellDefinition:
 			_check_spell((definition as SpellDefinition).build(), path)
+		elif definition is MishapTableDefinition:
+			var table: MishapTable = (definition as MishapTableDefinition).build()
+			assert_gt(table.entries.size(), 0, path)
 		else:
 			fail_test("%s is not a definition this test knows" % path)
 
@@ -32,6 +35,7 @@ func _definition_properties() -> PackedStringArray:
 		CombatantDefinition.new(),
 		SkillDefinition.new(),
 		SpellDefinition.new(),
+		MishapTableDefinition.new(),
 	]:
 		for property: Dictionary in definition.get_property_list():
 			names.append(property["name"])

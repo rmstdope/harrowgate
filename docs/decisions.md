@@ -525,3 +525,16 @@ of the same casting and costs no more [D75].
 
 Why: a stronger casting is one choice with a known price, and one die a level keeps the damage in
 the small numbers [D19].
+
+### D77. The placeholder mishaps
+
+A fumbled casting causes one mishap [D29], picked by a die from a table defined as data in
+`data/`, and the casting reports which. Only the roll that counts can cause one. Until the
+navigator writes the real mishaps, the table has two, equally likely: the caster takes the spell's
+own damage dice, not those a higher casting level adds, less armour, with no parry or
+dodge; and the caster gains a condition they do not
+have, picked by a die. A caster with all six conditions cannot get the second, so the die picks
+among the mishaps that can happen.
+
+Why: the two entries give a fumble a cost using only what the rules core already has, and a fumble
+is never without a consequence.

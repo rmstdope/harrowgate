@@ -12,6 +12,8 @@ var outcome: SkillCheck.Outcome
 var hit: Hit
 ## Whether the caster's exerting re-rolled it.
 var exerted: bool
+## What befell the caster. Null unless the casting fumbled.
+var mishap: Mishap
 
 
 func _init(skill_roll: SkillRoll, pending_hit: Hit) -> void:
@@ -23,7 +25,8 @@ func _init(skill_roll: SkillRoll, pending_hit: Hit) -> void:
 
 ## Rolls [param caster]'s skill in the spell's school and, on a success or a critical, the spell's
 ## damage. The willpower cost is taken whatever the outcome, except on a critical. Nothing is
-## taken from [param target] until the hit is applied. [param exert_condition] is the caster's, as
+## taken from [param target] until the hit is applied. A fumble applies one of [param mishaps] to
+## the caster at once. [param exert_condition] is the caster's, as
 ## for [method SkillRoll.roll]; a re-roll is part of the same casting and costs no more willpower.
 ## [param level], 1 to [constant MAX_LEVEL], pays the spell's cost once a level and adds one
 ## damage die for each level above the first. Returns null, with no roll and no cost, for a level
@@ -32,6 +35,7 @@ static func roll(
 	caster: Combatant,
 	spell: Spell,
 	target: Combatant,
+	mishaps: MishapTable,
 	dice: Dice,
 	exert_condition: int = SkillRoll.NOT_EXERTING,
 	level: int = 1
@@ -52,7 +56,10 @@ static func roll(
 		SkillCheck.Outcome.CRITICAL:
 			var damage: int = dice.roll_sum(dice_count * 2, spell.damage_sides)
 			pending_hit = Hit.new(target, damage, false)
-	return Casting.new(skill_roll, pending_hit)
+	var casting: Casting = Casting.new(skill_roll, pending_hit)
+	if skill_roll.outcome == SkillCheck.Outcome.FUMBLE:
+		casting.mishap = mishaps.strike(caster, spell, dice)
+	return casting
 
 
 ## The damage rolled, before armour. Zero on a failure.

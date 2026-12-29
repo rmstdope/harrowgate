@@ -88,7 +88,8 @@ Repairing durability is not part of a rest's rules yet [D71].
 ## Magic
 
 A spell rolls against its school's skill and costs willpower even on a failure. A fumble causes a
-random mishap. Three schools [D29].
+random mishap from a table [D29], for now two placeholders: the spell's own damage to the caster,
+less armour, or a new condition [D77]. Three schools.
 A casting has a level from 1 to 3, at 2 willpower points a level: 2, 4 or 6. Each level above the
 first adds one damage die, and a critical doubles the added dice too [D76].
 Each spell says whether its hit can be parried or dodged [D74].

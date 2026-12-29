@@ -15,7 +15,9 @@ func test_a_success_costs_willpower_and_deals_the_spells_dice_less_armour() -> v
 		var rng_seed: int = _seed_rolling(face)
 		var caster: Combatant = _combatant()
 		var target: Combatant = _combatant()
-		var casting: Casting = Casting.roll(caster, _spell(), target, Dice.new(rng_seed))
+		var casting: Casting = Casting.roll(
+			caster, _spell(), target, _mishaps(), Dice.new(rng_seed)
+		)
 		var damage: int = _damage_after_the_d20(rng_seed, DICE_COUNT)
 		assert_eq(casting.face, face)
 		assert_eq(casting.outcome, SkillCheck.Outcome.SUCCESS)
@@ -33,7 +35,7 @@ func test_a_success_costs_willpower_and_deals_the_spells_dice_less_armour() -> v
 func test_a_hit_can_be_defended_only_if_the_spell_says_so() -> void:
 	for defendable: bool in [true, false]:
 		var casting: Casting = Casting.roll(
-			_combatant(), _spell(defendable), _combatant(), Dice.new(_seed_rolling(2))
+			_combatant(), _spell(defendable), _combatant(), _mishaps(), Dice.new(_seed_rolling(2))
 		)
 		assert_eq(casting.hit.can_be_defended, defendable)
 
@@ -49,16 +51,17 @@ func test_a_failure_or_a_fumble_costs_willpower_and_makes_no_hit() -> void:
 		var dice: Dice = Dice.new(rng_seed)
 		var caster: Combatant = _combatant()
 		var target: Combatant = _combatant()
-		var casting: Casting = Casting.roll(caster, _spell(), target, dice)
+		var casting: Casting = Casting.roll(caster, _spell(), target, _mishaps(), dice)
 		assert_eq(casting.outcome, expected[face])
 		assert_eq(caster.willpower_points, WILLPOWER - COST)
 		assert_null(casting.hit)
 		assert_eq(casting.damage_rolled(), 0)
 		assert_eq(casting.damage_taken(), 0)
 		assert_eq(target.hit_points, HIT_POINTS)
-		var twin: Dice = Dice.new(rng_seed)
-		twin.roll(20)
-		assert_eq(dice.roll(20), twin.roll(20), "a failure rolls only the d20")
+		if casting.outcome == SkillCheck.Outcome.FAILURE:
+			var twin: Dice = Dice.new(rng_seed)
+			twin.roll(20)
+			assert_eq(dice.roll(20), twin.roll(20), "a failure rolls only the d20")
 
 
 func test_a_critical_rolls_the_dice_twice_costs_nothing_and_cannot_be_defended() -> void:
@@ -66,7 +69,9 @@ func test_a_critical_rolls_the_dice_twice_costs_nothing_and_cannot_be_defended()
 		var rng_seed: int = _seed_rolling(1)
 		var dice: Dice = Dice.new(rng_seed)
 		var caster: Combatant = _combatant()
-		var casting: Casting = Casting.roll(caster, _spell(defendable), _combatant(), dice)
+		var casting: Casting = Casting.roll(
+			caster, _spell(defendable), _combatant(), _mishaps(), dice
+		)
 		assert_eq(casting.outcome, SkillCheck.Outcome.CRITICAL)
 		assert_eq(caster.willpower_points, WILLPOWER)
 		assert_false(casting.hit.can_be_defended)
@@ -83,7 +88,7 @@ func test_a_caster_with_just_enough_willpower_can_cast() -> void:
 		var caster: Combatant = _combatant()
 		caster.spend_willpower(WILLPOWER - COST)
 		var casting: Casting = Casting.roll(
-			caster, _spell(), _combatant(), Dice.new(_seed_rolling(face))
+			caster, _spell(), _combatant(), _mishaps(), Dice.new(_seed_rolling(face))
 		)
 		assert_not_null(casting.hit)
 		assert_eq(caster.willpower_points, COST if face == 1 else 0)
@@ -97,7 +102,7 @@ func test_a_caster_with_too_little_willpower_cannot_cast_and_loses_nothing() -> 
 		var caster: Combatant = _combatant()
 		caster.spend_willpower(WILLPOWER - COST + 1)
 		var casting: Casting = Casting.roll(
-			caster, _spell(), _combatant(), dice, Combatant.Attribute.STRENGTH
+			caster, _spell(), _combatant(), _mishaps(), dice, Combatant.Attribute.STRENGTH
 		)
 		assert_null(casting)
 		assert_eq(caster.willpower_points, COST - 1)
@@ -113,6 +118,7 @@ func test_an_exerted_reroll_gives_a_condition_and_costs_no_more_willpower() -> v
 			caster,
 			_spell(),
 			_combatant(),
+			_mishaps(),
 			Dice.new(_seed_rolling(19, second)),
 			Combatant.Attribute.STRENGTH
 		)
@@ -125,7 +131,12 @@ func test_an_exerted_reroll_gives_a_condition_and_costs_no_more_willpower() -> v
 func test_a_reroll_that_is_a_critical_costs_no_willpower() -> void:
 	var caster: Combatant = _combatant()
 	var casting: Casting = Casting.roll(
-		caster, _spell(), _combatant(), Dice.new(_seed_rolling(19, 1)), Combatant.Attribute.STRENGTH
+		caster,
+		_spell(),
+		_combatant(),
+		_mishaps(),
+		Dice.new(_seed_rolling(19, 1)),
+		Combatant.Attribute.STRENGTH
 	)
 	assert_eq(casting.outcome, SkillCheck.Outcome.CRITICAL)
 	assert_false(casting.hit.can_be_defended)
@@ -137,7 +148,7 @@ func test_the_casters_condition_worsens_the_school_skill() -> void:
 	var caster: Combatant = _combatant()
 	caster.gain_condition(Combatant.Attribute.INTELLIGENCE)
 	var casting: Casting = Casting.roll(
-		caster, _spell(), _combatant(), Dice.new(_seed_rolling(2, 19))
+		caster, _spell(), _combatant(), _mishaps(), Dice.new(_seed_rolling(2, 19))
 	)
 	assert_eq(casting.face, 19)
 	assert_null(casting.hit)
@@ -205,10 +216,84 @@ func test_an_exerted_reroll_of_a_stronger_casting_pays_its_level_once() -> void:
 	assert_eq(caster.willpower_points, WILLPOWER - COST * 2)
 
 
+func test_a_fumble_applies_a_mishap_and_reports_it() -> void:
+	var rng_seed: int = _seed_rolling(20)
+	var caster: Combatant = _combatant()
+	var casting: Casting = Casting.roll(
+		caster, _spell(), _combatant(), _mishaps(), Dice.new(rng_seed)
+	)
+	var twin: Dice = Dice.new(rng_seed)
+	twin.roll(20)
+	var expected: Mishap = _mishaps().strike(_combatant(), _spell(), twin)
+	assert_eq(casting.mishap.kind, expected.kind)
+	assert_eq(casting.mishap.damage_taken, expected.damage_taken)
+	assert_eq(casting.mishap.condition, expected.condition)
+	assert_eq(caster.hit_points, HIT_POINTS - expected.damage_taken)
+
+
+func test_no_other_outcome_causes_a_mishap() -> void:
+	for face: int in [1, 2, SKILL + 1, 19]:
+		var caster: Combatant = _combatant()
+		var casting: Casting = Casting.roll(
+			caster, _spell(), _combatant(), _mishaps(), Dice.new(_seed_rolling(face))
+		)
+		assert_null(casting.mishap)
+		assert_eq(caster.hit_points, HIT_POINTS)
+
+
+func test_a_fumble_rerolled_by_exerting_causes_no_mishap() -> void:
+	for second: int in [2, 19]:
+		var caster: Combatant = _combatant()
+		var casting: Casting = Casting.roll(
+			caster,
+			_spell(),
+			_combatant(),
+			_mishaps(),
+			Dice.new(_seed_rolling(20, second)),
+			Combatant.Attribute.STRENGTH
+		)
+		assert_null(casting.mishap)
+		assert_eq(caster.hit_points, HIT_POINTS)
+
+
+func test_a_rerolled_fumble_causes_one_mishap_after_the_exert_condition() -> void:
+	for first: int in [19, 20]:
+		var caster: Combatant = _combatant()
+		var casting: Casting = Casting.roll(
+			caster,
+			_spell(),
+			_combatant(),
+			MishapTable.new([Mishap.Kind.CONDITION]),
+			Dice.new(_seed_rolling(first, 20)),
+			Combatant.Attribute.STRENGTH
+		)
+		assert_eq(casting.outcome, SkillCheck.Outcome.FUMBLE)
+		assert_ne(casting.mishap.condition, int(Combatant.Attribute.STRENGTH))
+		assert_true(caster.has_condition(casting.mishap.condition as Combatant.Attribute))
+
+
+func test_a_mishap_of_a_stronger_casting_rolls_only_the_spells_own_dice() -> void:
+	for level: int in [1, 2, 3]:
+		var rng_seed: int = _seed_rolling(20)
+		var casting: Casting = Casting.roll(
+			_combatant(),
+			_spell(),
+			_combatant(),
+			MishapTable.new([Mishap.Kind.SPELL_DAMAGE]),
+			Dice.new(rng_seed),
+			SkillRoll.NOT_EXERTING,
+			level
+		)
+		var dice: Dice = Dice.new(rng_seed)
+		dice.roll(20)
+		dice.roll(1)
+		assert_eq(casting.mishap.damage_rolled, dice.roll_sum(DICE_COUNT, DICE_SIDES))
+
+
 func _cast_at(
 	level: int, caster: Combatant, dice: Dice, exert_condition: int = SkillRoll.NOT_EXERTING
 ) -> Casting:
-	return Casting.roll(caster, _spell(), _combatant(), dice, exert_condition, level)
+	return Casting.roll(caster, _spell(), _combatant(), _mishaps(), dice, exert_condition, level)
 
 
 func _assert_refused(level: int, caster: Combatant, rng_seed: int) -> void:
@@ -240,6 +325,10 @@ func _damage_after_the_d20(rng_seed: int, dice_count: int) -> int:
 
 func _spell(defendable: bool = true) -> Spell:
 	return Spell.new(SCHOOL, COST, DICE_COUNT, DICE_SIDES, defendable)
+
+
+func _mishaps() -> MishapTable:
+	return MishapTable.new([Mishap.Kind.SPELL_DAMAGE, Mishap.Kind.CONDITION])
 
 
 func _combatant(willpower: int = WILLPOWER) -> Combatant:
