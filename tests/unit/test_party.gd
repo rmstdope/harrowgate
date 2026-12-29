@@ -180,6 +180,47 @@ func test_a_breather_is_available_again_after_a_full_rest() -> void:
 	assert_true(party.breather_available)
 
 
+func test_a_full_rest_repairs_each_weapon_and_shield_to_its_starting_durability() -> void:
+	var party: Party = _party_with_nothing_left(2)
+	for member: Combatant in party.members:
+		member.shield = Shield.new(15)
+		member.shield.durability = 0
+		member.weapon.durability = 3
+	party.take_full_rest(Dice.new(SEED))
+	for member: Combatant in party.members:
+		assert_eq([member.weapon.durability, member.shield.durability], [12, 15])
+
+
+func test_a_full_rest_repairs_a_dead_members_gear() -> void:
+	var party: Party = _party_with_nothing_left(1)
+	var dead: Combatant = party.members[0]
+	dead.hit_points = 0
+	dead.death_failures = Combatant.DEATH_ROLLS_NEEDED
+	dead.weapon.durability = 3
+	party.take_full_rest(Dice.new(SEED))
+	assert_eq(dead.weapon.durability, 12)
+
+
+func test_a_full_rest_takes_a_member_with_no_weapon_or_shield() -> void:
+	var party: Party = _party_with_nothing_left(1)
+	party.members[0].weapon = null
+	party.take_full_rest(Dice.new(SEED))
+	assert_eq(party.members[0].willpower_points, 18)
+	assert_null(party.members[0].weapon)
+	assert_null(party.members[0].shield)
+
+
+func test_a_camp_rest_repairs_nothing() -> void:
+	var party: Party = _party_with_nothing_left(1)
+	party.supplies = 1
+	var member: Combatant = party.members[0]
+	member.shield = Shield.new(15)
+	member.shield.durability = 4
+	member.weapon.durability = 3
+	party.take_camp_rest()
+	assert_eq([member.weapon.durability, member.shield.durability], [3, 4])
+
+
 func _party_with_nothing_left(size: int) -> Party:
 	var members: Array[Combatant] = []
 	for _i: int in size:

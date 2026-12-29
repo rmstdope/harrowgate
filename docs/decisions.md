@@ -562,3 +562,14 @@ slice starts from. They are tuned again once there is real art and animation.
 
 Why: capsules can show that the rules work in real time, which they did. They cannot show how a
 timing feels behind an animation, so tuning them further now would be wasted.
+
+## Round 9: repair (2026-12-29)
+
+### D78. A full rest repairs every weapon and shield
+
+A full rest repairs every weapon and shield the party holds or carries to the durability it
+started with, at no cost. A dead member's gear is repaired with the rest. This settles what D71
+left open for the full rest; repair in camp [D32] is still not part of the camp rest.
+
+Why: durability only wears down by parrying [D74], so a party needs a sure way to get it back, and
+a rest in town is where the other costs of a fight are already removed.
