@@ -2,6 +2,9 @@ class_name Skill
 extends RefCounted
 ## One skill as one combatant holds it: the attribute it is based on and how good the combatant is.
 
+## No skill improves past this.
+const HIGHEST_VALUE: int = 18
+
 var attribute: Combatant.Attribute
 var value: int
 

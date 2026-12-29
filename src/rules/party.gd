@@ -45,14 +45,18 @@ func take_camp_rest() -> bool:
 
 
 ## Brings each living member back to full hit points and willpower points, heals every
-## condition and makes the breather available again. It costs no supplies. Whether the party is
-## in town is the caller's to judge.
-func take_full_rest() -> void:
+## condition, makes its improvement checks and makes the breather available again. It costs no
+## supplies. The checks are returned member by member. Whether the party is in town is the
+## caller's to judge.
+func take_full_rest(dice: Dice) -> Array[ImprovementCheck]:
+	var checks: Array[ImprovementCheck] = []
 	for member: Combatant in members:
 		if not member.is_dead():
 			member.recover_fully()
 			member.heal_conditions()
+			checks.append_array(member.check_for_improvement(dice))
 	make_breather_available()
+	return checks
 
 
 ## For the camp rest and the full rest to call.
