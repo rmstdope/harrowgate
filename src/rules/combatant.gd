@@ -66,6 +66,10 @@ func gain_condition(attribute: Attribute) -> void:
 	_conditions[attribute] = true
 
 
+func heal_conditions() -> void:
+	_conditions.clear()
+
+
 ## Exerting costs a condition, so one with all of them has nothing left to pay with.
 func can_exert() -> bool:
 	return _conditions.size() < Attribute.size()
