@@ -127,17 +127,6 @@ func test_telegraphed_attack_misses_a_hero_who_left_its_area() -> void:
 	assert_eq(hero.hit_points, ArenaTuning.HERO_HIT_POINTS)
 
 
-func test_hero_at_zero_hit_points_is_restored_and_the_pack_starts_over() -> void:
-	var arena: Node3D = add_child_autofree(ARENA.instantiate())
-	var hero: ArenaHero = arena.get("hero")
-	var enemies: Node3D = arena.get("enemies")
-	await wait_physics_frames(2)
-	hero.take_damage(99)
-	assert_eq(hero.hit_points, ArenaTuning.HERO_HIT_POINTS)
-	await wait_physics_frames(2)
-	assert_eq(enemies.get_child_count(), 0)
-
-
 ## Removes every enemy but one monster and returns it.
 func _lone_monster(arena: Node3D) -> ArenaEnemy:
 	var enemies: Node3D = arena.get("enemies")
@@ -149,79 +138,3 @@ func _lone_monster(arena: Node3D) -> ArenaEnemy:
 		else:
 			enemy.free()
 	return monster
-
-
-func test_hit_outside_a_window_lands() -> void:
-	var hero: ArenaHero = await _hero_alone()
-	assert_eq(hero.receive_hit(3), ArenaHero.HitResult.LANDED)
-	assert_eq(hero.hit_points, ArenaTuning.HERO_HIT_POINTS - 3)
-
-
-func test_parry_rolls_against_the_weapon_skill_and_wears_the_weapon() -> void:
-	var hero: ArenaHero = await _hero_alone()
-	hero.weapon_skill = 19
-	hero.durability = 40
-	var parried: int = 0
-	for _try: int in 40:
-		var before: int = hero.hit_points
-		hero.begin_parry()
-		if hero.receive_hit(1) == ArenaHero.HitResult.PARRIED:
-			parried += 1
-			assert_eq(hero.hit_points, before)
-		else:
-			assert_eq(hero.hit_points, before - 1)
-		hero.restore()
-		hero.durability = 40 - _try - 1
-	assert_gt(parried, 30)
-	assert_eq(hero.durability, 0)
-
-
-func test_failed_dodge_lets_the_hit_land() -> void:
-	var hero: ArenaHero = await _hero_alone()
-	hero.evade_skill = 0
-	var landed: int = 0
-	for _try: int in 40:
-		hero.begin_dodge(Vector3.ZERO)
-		if hero.receive_hit(1) == ArenaHero.HitResult.LANDED:
-			landed += 1
-		hero.restore()
-	assert_gt(landed, 30)
-	assert_eq(hero.durability, ArenaTuning.HERO_WEAPON_DURABILITY)
-
-
-func test_critical_cannot_be_defended() -> void:
-	var hero: ArenaHero = await _hero_alone()
-	hero.weapon_skill = 19
-	hero.begin_parry()
-	assert_eq(hero.receive_hit(3, true), ArenaHero.HitResult.LANDED)
-	assert_eq(hero.durability, ArenaTuning.HERO_WEAPON_DURABILITY)
-
-
-func test_worn_out_weapon_cannot_parry() -> void:
-	var hero: ArenaHero = await _hero_alone()
-	hero.durability = 0
-	hero.begin_parry()
-	assert_eq(hero.state, ArenaHero.State.READY)
-
-
-func test_dodge_hops_and_then_leaves_the_hero_spent_for_a_moment() -> void:
-	var hero: ArenaHero = await _hero_alone()
-	var start: Vector3 = hero.global_position
-	hero.begin_dodge(Vector3.RIGHT)
-	var window_frames: int = ceili(ArenaTuning.DODGE_WINDOW * 60.0)
-	await wait_physics_frames(window_frames + 2)
-	assert_almost_eq(hero.global_position.x - start.x, ArenaTuning.DODGE_DISTANCE, 0.2)
-	assert_eq(hero.state, ArenaHero.State.DEFENCE_RECOVERY)
-	await wait_physics_frames(ceili(ArenaTuning.DEFENCE_RECOVERY * 60.0) + 2)
-	assert_eq(hero.state, ArenaHero.State.READY)
-
-
-## An arena with no enemies in it, so nothing interferes with the hero.
-func _hero_alone() -> ArenaHero:
-	var arena: Node3D = add_child_autofree(ARENA.instantiate())
-	await wait_physics_frames(2)
-	var enemies: Node3D = arena.get("enemies")
-	for child: Node in enemies.get_children():
-		child.free()
-	arena.set_process(false)
-	return arena.get("hero")

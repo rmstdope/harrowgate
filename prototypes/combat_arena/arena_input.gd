@@ -20,6 +20,7 @@ static func install() -> void:
 	)
 	_bind("parry", [_mouse(MOUSE_BUTTON_RIGHT), _pad(JOY_BUTTON_LEFT_SHOULDER)])
 	_bind("dodge", [_key(KEY_SPACE), _pad(JOY_BUTTON_A)])
+	_bind("restart", [_key(KEY_R), _pad(JOY_BUTTON_START)])
 
 
 ## Adds the action with its events, unless the action already exists.

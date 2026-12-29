@@ -20,6 +20,7 @@ Add `-- --seed=7` to fix the dice, and `-- --shot=/some/file.png` to save a pict
 | Attack | Left mouse button  | X, or the right trigger    |
 | Parry  | Right mouse button | Left shoulder button       |
 | Dodge  | Space              | A                          |
+| Start over | R              | Start                      |
 
 Holding attack keeps attacking.
 
@@ -32,7 +33,9 @@ open in the editor.
 | -------------------- | ----------------------------------------------------------------- |
 | `tuning.gd`          | Every number under test: speeds, timings, reach, camera, stats    |
 | `arena.gd`           | The floor, camera, pack of dummies and the on-screen text         |
-| `hero.gd`            | Movement, aiming, the attack, and parry and dodge                 |
+| `party_member.gd`    | What every party member does: attack, parry, dodge, dying         |
+| `hero.gd`            | The player's input: movement, aiming and the buttons              |
+| `companion.gd`       | The companion's own decisions                                     |
 | `enemy.gd`           | The humanoid and the monster: chase, attack, take hits and die    |
 | `arena_input.gd`     | The input actions for both kinds of input                         |
 | `stand_in_rules.gd`  | A stand-in for the rules core, until epic `hg-gpq` delivers it    |
@@ -51,8 +54,17 @@ open in the editor.
     hero is still in reach, it rolls against its weapon skill.
   - A monster stops and shows a red area on the floor that fills up. When it is full, whoever
     stands in it is hit, with no roll.
-- Hero hit points and armour [D64]. At zero the hero is put back at the start with full hit
-  points and the pack starts over. This stands in for dying.
+- Hit points and armour for the party [D64].
+- A companion that decides for itself [D41]: it saves a dying ally first, fights the nearest
+  enemy second, and otherwise stays near the hero. It does not parry or dodge.
+- Dying [D20, D65]. At zero hit points a party member lies down, dying, and makes a death roll
+  against constitution every four seconds. A 1 counts as two successes and a 20 as two failures.
+  Three successes bring the member back at 1 hit point; three failures kill.
+  - An ally saves a dying member by standing within 1.6 metres for 2.5 seconds without being
+    hit. A hit on the ally starts the save over. The text over the dying member shows the count
+    and the save's progress.
+  - When the hero is dead, the whole party is restored and the pack starts over. This stands in
+    for the return to the last rest point.
 
 - Parry and dodge [D18]. Pressing either opens a window of 0.3 seconds; the hero turns cyan for
   a parry and green for a dodge. A hit that arrives while the window is open is rolled against:
@@ -72,14 +84,17 @@ These were needed to build the prototype and are for the navigator to confirm or
 - Every hit that arrives in one window gets its own roll, and each rolled parry costs
   durability.
 - Pressing parry with nothing to parry costs time but no durability.
+- Enemies leave the dying alone, so a dying member takes no more damage. What damage does to
+  the dying is not decided.
+- A dead companion stays dead until the party is restored.
+- If everyone is dying, the death rolls go on; nothing starts over until the hero is dead.
 
 ## What it does not have yet
 
 In the order planned:
 
-1. Dying, death rolls on a timer and the save [D20, D65]. This needs a companion.
-2. Conditions and the exert button [D30, D66].
-3. Soft lock-on for the gamepad [D33].
+1. Conditions and the exert button [D30, D66].
+2. Soft lock-on for the gamepad [D33].
 
 ## Findings
 

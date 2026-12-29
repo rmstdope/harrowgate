@@ -9,7 +9,8 @@ enum State { CHASE, WINDUP, RECOVERY }
 const TELEGRAPH_COLOR: Color = Color(0.9, 0.15, 0.1)
 
 var kind: Kind = Kind.HUMANOID
-var hero: ArenaHero
+## The node whose children are the party's members.
+var party: Node3D
 var dice: Dice
 var hit_points: int = ArenaTuning.HUMANOID_HIT_POINTS
 var armour: int = ArenaTuning.HUMANOID_ARMOUR
@@ -87,7 +88,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if hero == null:
+	if party == null:
 		return
 	match _state:
 		State.CHASE:
@@ -139,6 +140,18 @@ func land_attack() -> void:
 		_strike_the_area()
 
 
+## The nearest party member who is up. Enemies leave the dying and the dead alone.
+func target() -> ArenaPartyMember:
+	var nearest: ArenaPartyMember = null
+	var nearest_distance: float = INF
+	for member: ArenaPartyMember in _members_up():
+		var distance: float = member.global_position.distance_to(global_position)
+		if distance < nearest_distance:
+			nearest = member
+			nearest_distance = distance
+	return nearest
+
+
 func take_damage(amount: int) -> void:
 	if amount <= 0:
 		return
@@ -156,7 +169,10 @@ func take_damage(amount: int) -> void:
 func _chase() -> void:
 	if _weapon != null:
 		_weapon.visible = false
-	var offset: Vector3 = hero.global_position - global_position
+	var prey: ArenaPartyMember = target()
+	if prey == null:
+		return
+	var offset: Vector3 = prey.global_position - global_position
 	offset.y = 0.0
 	var distance: float = offset.length()
 	if distance > 0.01:
@@ -175,7 +191,10 @@ func _chase() -> void:
 
 
 func _strike_with_a_roll() -> void:
-	var offset: Vector3 = hero.global_position - global_position
+	var prey: ArenaPartyMember = target()
+	if prey == null:
+		return
+	var offset: Vector3 = prey.global_position - global_position
 	offset.y = 0.0
 	if offset.length() > ArenaTuning.HUMANOID_REACH:
 		return
@@ -186,32 +205,41 @@ func _strike_with_a_roll() -> void:
 		ArenaTuning.HUMANOID_WEAPON_SKILL,
 		ArenaTuning.HUMANOID_DAMAGE_COUNT,
 		ArenaTuning.HUMANOID_DAMAGE_SIDES,
-		hero.armour
+		prey.armour
 	)
 	match result.outcome:
 		StandInRules.Outcome.CRITICAL:
-			hero.receive_hit(result.damage, true)
+			prey.receive_hit(result.damage, true)
 		StandInRules.Outcome.SUCCESS:
-			hero.receive_hit(result.damage)
+			prey.receive_hit(result.damage)
 		StandInRules.Outcome.FAILURE:
-			var over_hero: Vector3 = hero.global_position + Vector3.UP * (ArenaHero.HEIGHT + 0.8)
-			FloatingText.spawn(get_parent(), over_hero, "Missed you", Color(0.7, 0.7, 0.7))
+			var over: Vector3 = prey.global_position + Vector3.UP * (ArenaPartyMember.HEIGHT + 0.8)
+			FloatingText.spawn(party.get_parent() as Node3D, over, "Missed", Color(0.7, 0.7, 0.7))
 		StandInRules.Outcome.FUMBLE:
 			_state_left = ArenaTuning.HUMANOID_FUMBLE_RECOVERY
 			var above: Vector3 = global_position + Vector3.UP * (height + 0.8)
-			FloatingText.spawn(get_parent(), above, "Fumble", Color(0.9, 0.6, 0.2))
+			FloatingText.spawn(party.get_parent() as Node3D, above, "Fumble", Color(0.9, 0.6, 0.2))
 
 
 func _strike_the_area() -> void:
 	var centre: Vector3 = global_position + facing * ArenaTuning.MONSTER_AREA_AHEAD
-	var offset: Vector3 = hero.global_position - centre
-	offset.y = 0.0
-	if offset.length() > ArenaTuning.MONSTER_AREA_RADIUS:
-		return
 	var rolled: int = dice.roll_sum(
 		ArenaTuning.MONSTER_DAMAGE_COUNT, ArenaTuning.MONSTER_DAMAGE_SIDES
 	)
-	hero.receive_hit(maxi(rolled - hero.armour, 0))
+	for member: ArenaPartyMember in _members_up():
+		var offset: Vector3 = member.global_position - centre
+		offset.y = 0.0
+		if offset.length() <= ArenaTuning.MONSTER_AREA_RADIUS:
+			member.receive_hit(maxi(rolled - member.armour, 0))
+
+
+func _members_up() -> Array[ArenaPartyMember]:
+	var up: Array[ArenaPartyMember] = []
+	for child: Node in party.get_children():
+		var member: ArenaPartyMember = child as ArenaPartyMember
+		if member != null and member.is_up():
+			up.append(member)
+	return up
 
 
 func _show_hit_points() -> void:

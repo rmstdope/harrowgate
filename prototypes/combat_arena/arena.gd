@@ -8,8 +8,10 @@ extends Node3D
 const CONTROLS: String = (
 	"Move: WASD or left stick    Aim: mouse or right stick\n"
 	+ "Attack: left mouse button, or X or right trigger\n"
-	+ "Parry: right mouse button, or left shoulder    Dodge: space, or A"
+	+ "Parry: right mouse button, or left shoulder    Dodge: space, or A\n"
+	+ "Start over: R, or Start"
 )
+const COMPANION_START: Vector3 = Vector3(2.0, 0.0, 2.0)
 
 ## Where a pack appears: up the screen from the hero, far enough to see it coming.
 const PACK_OFFSET: Vector3 = Vector3(-7.0, 0.0, -7.0)
@@ -29,6 +31,8 @@ void fragment() {
 """
 
 var hero: ArenaHero
+var companion: ArenaCompanion
+var party: Node3D
 var enemies: Node3D
 
 var _camera: Camera3D
@@ -50,15 +54,21 @@ func _ready() -> void:
 	enemies.name = "Enemies"
 	add_child(enemies)
 
+	party = Node3D.new()
+	party.name = "Party"
+	add_child(party)
+
 	hero = ArenaHero.new()
 	hero.name = "Hero"
-	hero.dice = _dice
 	hero.camera = _camera
-	hero.enemies = enemies
-	hero.roll_reported.connect(_on_hero_roll_reported)
-	hero.changed.connect(_show_hero_state)
-	hero.downed.connect(_on_hero_downed)
-	add_child(hero)
+	hero.died.connect(_on_hero_died)
+	_join(hero)
+
+	companion = ArenaCompanion.new()
+	companion.name = "Companion"
+	companion.hero = hero
+	companion.position = COMPANION_START
+	_join(companion)
 
 	_build_hud()
 	_spawn_pack()
@@ -69,6 +79,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("restart"):
+		start_over()
 	var wanted: Vector3 = hero.global_position + _camera_offset
 	var weight: float = 1.0 - exp(-ArenaTuning.CAMERA_FOLLOW * delta)
 	_camera.global_position = _camera.global_position.lerp(wanted, weight)
@@ -87,7 +99,7 @@ func _spawn_pack() -> void:
 			enemy = ArenaEnemy.humanoid()
 		else:
 			enemy = ArenaEnemy.monster()
-		enemy.hero = hero
+		enemy.party = party
 		enemy.dice = _dice
 		var angle: float = TAU * float(index) / float(size)
 		# Placed before it enters the scene: a body that appears on top of another is flung away.
@@ -98,26 +110,46 @@ func _spawn_pack() -> void:
 	_respawn_left = ArenaTuning.PACK_RESPAWN_DELAY
 
 
-func _on_hero_roll_reported(text: String) -> void:
+func _join(member: ArenaPartyMember) -> void:
+	member.dice = _dice
+	member.enemies = enemies
+	member.party = party
+	member.roll_reported.connect(_on_roll_reported)
+	member.changed.connect(_show_party_state)
+	party.add_child(member)
+
+
+func _on_roll_reported(text: String) -> void:
 	_roll_label.text = text
 
 
-## Stands in for dying [D20] until that is built: the hero is restored and the pack starts over.
-func _on_hero_downed() -> void:
-	var above: Vector3 = hero.global_position + Vector3.UP * (ArenaHero.HEIGHT + 1.2)
-	FloatingText.spawn(self, above, "Down", Color(0.9, 0.15, 0.1))
+## Stands in for the return to the last rest point [D20]: when the hero is dead, the whole
+## party is restored and the pack starts over.
+func _on_hero_died() -> void:
+	start_over()
+
+
+func start_over() -> void:
 	for enemy: Node in enemies.get_children():
 		enemy.queue_free()
 	hero.position = Vector3.ZERO
+	companion.position = COMPANION_START
 	hero.restore()
+	companion.restore()
 	_respawn_left = ArenaTuning.PACK_RESPAWN_DELAY
 
 
-func _show_hero_state() -> void:
-	_hit_points_label.text = (
-		"Hit points: %d of %d    Weapon durability: %d"
-		% [hero.hit_points, ArenaTuning.HERO_HIT_POINTS, hero.durability]
-	)
+func _show_party_state() -> void:
+	var parts: PackedStringArray = []
+	for child: Node in party.get_children():
+		var member: ArenaPartyMember = child
+		parts.append(
+			(
+				"%s: %d of %d hit points, weapon %d"
+				% [member.title, member.hit_points, member.max_hit_points, member.durability]
+			)
+		)
+	_hit_points_label.text = "    ".join(parts)
 
 
 func _build_world() -> void:
@@ -197,7 +229,7 @@ func _build_hud() -> void:
 	column.add_child(_hud_label(CONTROLS))
 	column.add_child(_hit_points_label)
 	column.add_child(_roll_label)
-	_show_hero_state()
+	_show_party_state()
 
 
 func _hud_label(text: String) -> Label:

@@ -26,7 +26,22 @@ const DODGE_DISTANCE: float = 2.0
 ## Whether a parry or dodge may cut short the recovery of an attack.
 const DEFENCE_CANCELS_RECOVERY: bool = true
 
+# Dying [D20, D65].
+const DEATH_ROLL_INTERVAL: float = 4.0
+## Successes needed to pull through, and failures needed to die.
+const DEATH_ROLLS_NEEDED: int = 3
+## How long an ally must stand guard without being hit, and how close.
+const SAVE_TIME: float = 2.5
+const SAVE_REACH: float = 1.6
+
 # Stand-in character sheets.
+const HERO_CONSTITUTION: int = 12
+const COMPANION_HIT_POINTS: int = 12
+const COMPANION_WEAPON_SKILL: int = 10
+const COMPANION_CONSTITUTION: int = 11
+const COMPANION_SPEED: float = 5.5
+## How close to the hero the companion stays when there is nothing to fight.
+const COMPANION_FOLLOW_DISTANCE: float = 2.5
 const HERO_WEAPON_SKILL: int = 12
 const HERO_EVADE_SKILL: int = 11
 ## Each rolled parry costs one.
