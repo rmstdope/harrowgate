@@ -66,6 +66,23 @@ func test_companion_saves_a_dying_hero_by_standing_guard() -> void:
 	assert_eq(hero.death_successes + hero.death_failures, 0)
 
 
+func test_companion_does_not_fight_while_an_ally_is_dying() -> void:
+	var arena: Node3D = add_child_autofree(ARENA.instantiate())
+	var hero: ArenaHero = arena.get("hero")
+	var companion: ArenaCompanion = arena.get("companion")
+	var enemies: Node3D = arena.get("enemies")
+	await wait_physics_frames(2)
+	arena.set_process(false)
+	for child: Node in enemies.get_children():
+		var enemy: ArenaEnemy = child
+		enemy.set_physics_process(false)
+		enemy.global_position = companion.global_position + Vector3(1.2, 0.0, 0.0)
+	hero.take_damage(99)
+	await wait_physics_frames(20)
+	assert_ne(companion.state, ArenaPartyMember.State.WINDUP)
+	assert_ne(companion.state, ArenaPartyMember.State.RECOVERY)
+
+
 func test_save_starts_over_when_the_guard_is_hit() -> void:
 	var arena: Node3D = add_child_autofree(ARENA.instantiate())
 	var hero: ArenaHero = arena.get("hero")

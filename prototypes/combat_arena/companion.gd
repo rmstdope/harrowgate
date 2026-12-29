@@ -6,6 +6,8 @@ extends ArenaPartyMember
 var hero: ArenaPartyMember
 
 var _foe: ArenaEnemy
+## True while an ally is dying: the companion then goes to them and does not fight.
+var _saving: bool = false
 
 
 func _init() -> void:
@@ -20,7 +22,8 @@ func _init() -> void:
 func _wanted_direction() -> Vector3:
 	_foe = _nearest_enemy()
 	var dying: ArenaPartyMember = _dying_ally()
-	if dying != null:
+	_saving = dying != null
+	if _saving:
 		return _towards(dying.global_position, ArenaTuning.SAVE_REACH * 0.6)
 	if _foe != null:
 		var stop_at: float = ArenaTuning.ATTACK_RANGE * 0.8 + _foe.radius - RADIUS
@@ -32,7 +35,7 @@ func _wanted_direction() -> Vector3:
 
 func _update_facing(move_direction: Vector3) -> void:
 	var wanted: Vector3 = move_direction
-	if _foe != null:
+	if _foe != null and not _saving:
 		wanted = _foe.global_position - global_position
 		wanted.y = 0.0
 	if wanted.length() > 0.01:
@@ -40,7 +43,7 @@ func _update_facing(move_direction: Vector3) -> void:
 
 
 func _act(_move_direction: Vector3) -> void:
-	if _target_in_reach() != null:
+	if not _saving and _target_in_reach() != null:
 		begin_attack()
 
 

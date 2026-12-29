@@ -19,6 +19,32 @@ func test_arena_starts_with_a_hero_and_a_pack() -> void:
 	assert_eq(enemies.get_child_count(), ArenaTuning.PACK_HUMANOIDS + ArenaTuning.PACK_MONSTERS)
 
 
+func test_pack_returns_after_all_are_dead() -> void:
+	var arena: Node3D = add_child_autofree(ARENA.instantiate())
+	var enemies: Node3D = arena.get("enemies")
+	await wait_physics_frames(2)
+	for child: Node in enemies.get_children():
+		child.free()
+	await wait_seconds(ArenaTuning.PACK_RESPAWN_DELAY + 0.3)
+	assert_eq(enemies.get_child_count(), ArenaTuning.PACK_HUMANOIDS + ArenaTuning.PACK_MONSTERS)
+
+
+func test_pack_arrives_inside_the_walls_when_the_hero_is_in_a_corner() -> void:
+	var arena: Node3D = add_child_autofree(ARENA.instantiate())
+	var hero: ArenaHero = arena.get("hero")
+	var enemies: Node3D = arena.get("enemies")
+	await wait_physics_frames(2)
+	for child: Node in enemies.get_children():
+		child.free()
+	var corner: float = -ArenaTuning.ARENA_HALF_SIZE + 1.0
+	hero.position = Vector3(corner, 0.0, corner)
+	arena.call("_spawn_pack")
+	for child: Node in enemies.get_children():
+		var enemy: ArenaEnemy = child
+		assert_lt(absf(enemy.position.x), ArenaTuning.ARENA_HALF_SIZE - 1.0)
+		assert_lt(absf(enemy.position.z), ArenaTuning.ARENA_HALF_SIZE - 1.0)
+
+
 func test_hero_moves_while_a_direction_is_held() -> void:
 	var arena: Node3D = add_child_autofree(ARENA.instantiate())
 	var hero: ArenaHero = arena.get("hero")

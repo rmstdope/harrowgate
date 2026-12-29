@@ -38,7 +38,7 @@ func _input(event: InputEvent) -> void:
 		using_gamepad = true
 	elif event is InputEventJoypadMotion:
 		var motion: InputEventJoypadMotion = event
-		if absf(motion.axis_value) > 0.5:
+		if absf(motion.axis_value) > ArenaTuning.STICK_AIM_DEADZONE:
 			using_gamepad = true
 	elif event is InputEventMouse or event is InputEventKey:
 		using_gamepad = false

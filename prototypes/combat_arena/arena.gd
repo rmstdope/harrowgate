@@ -94,6 +94,11 @@ func _process(delta: float) -> void:
 
 func _spawn_pack() -> void:
 	var size: int = ArenaTuning.PACK_HUMANOIDS + ArenaTuning.PACK_MONSTERS
+	# Kept inside the walls, however near a corner the hero stands.
+	var limit: float = ArenaTuning.ARENA_HALF_SIZE - PACK_SPREAD - 1.5
+	var centre: Vector3 = hero.position + PACK_OFFSET
+	centre.x = clampf(centre.x, -limit, limit)
+	centre.z = clampf(centre.z, -limit, limit)
 	for index: int in size:
 		var enemy: ArenaEnemy = null
 		if index < ArenaTuning.PACK_HUMANOIDS:
@@ -104,9 +109,7 @@ func _spawn_pack() -> void:
 		enemy.dice = _dice
 		var angle: float = TAU * float(index) / float(size)
 		# Placed before it enters the scene: a body that appears on top of another is flung away.
-		enemy.position = (
-			hero.position + PACK_OFFSET + Vector3(cos(angle), 0.0, sin(angle)) * PACK_SPREAD
-		)
+		enemy.position = centre + Vector3(cos(angle), 0.0, sin(angle)) * PACK_SPREAD
 		enemies.add_child(enemy)
 	_respawn_left = ArenaTuning.PACK_RESPAWN_DELAY
 
