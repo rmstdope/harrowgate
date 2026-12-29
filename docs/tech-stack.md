@@ -31,6 +31,24 @@ validated by automated tests [D37].
   push [D52].
 - Agents work on branches; `main` changes only through pull requests that pass the checks.
 
+## Layout and tools
+
+| Path                       | What it holds                                              |
+| -------------------------- | ---------------------------------------------------------- |
+| `src/rules/`               | The rules core                                             |
+| `tests/unit/`              | GUT unit tests; files are named `test_*.gd`                |
+| `addons/gut/`              | GUT 9.7.1, vendored (MIT)                                  |
+| `tools/check.sh`           | Runs formatting, linting and unit tests                    |
+| `.github/workflows/ci.yml` | Runs `tools/check.sh` on pull requests and pushes to `main` |
+
+- gdtoolkit is pinned to 4.8.0 and run through `uvx`; there is no 4.7 release of it.
+- CI downloads the Godot 4.7.2 Linux build and caches it.
+- `Dice` in `src/rules/dice.gd` is the rules core's only source of randomness and is created
+  from a seed.
+- GDScript warnings for untyped declarations are errors in `project.godot`.
+- Git LFS is not set up yet: it is not installed on the development machine, and no binary
+  assets exist so far.
+
 ## Content Studio integration [D59]
 
 - A headless Godot script writes Content Studio's lists from the game's data files.

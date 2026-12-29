@@ -1,0 +1,43 @@
+#!/bin/sh
+# Runs every check that CI runs: formatting, linting and the unit tests.
+# Usage: sh tools/check.sh
+# Set GODOT to the Godot binary if it is not on the PATH as "godot".
+set -eu
+
+cd "$(dirname "$0")/.."
+
+GODOT="${GODOT:-godot}"
+GDTOOLKIT="gdtoolkit==4.8.0"
+
+log="$(mktemp)"
+trap 'rm -f "$log"' EXIT
+
+echo "== Format"
+uvx --from "$GDTOOLKIT" gdformat --check src tests
+
+echo "== Lint"
+uvx --from "$GDTOOLKIT" gdlint src tests
+
+# The import builds the class cache the tests need. Its output is long, so it is shown only when
+# the import fails.
+echo "== Import"
+if ! "$GODOT" --headless --import >"$log" 2>&1; then
+	cat "$log"
+	echo "The Godot import failed." >&2
+	exit 1
+fi
+
+# GUT exits 0 without running anything when its classes are not imported, so a zero exit status
+# is not enough: the run must also report that tests passed.
+echo "== Unit tests"
+status=0
+"$GODOT" --headless -s addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json -gexit >"$log" 2>&1 ||
+	status=$?
+cat "$log"
+if [ "$status" -ne 0 ]; then
+	exit "$status"
+fi
+if ! grep -q "All tests passed" "$log"; then
+	echo "The unit tests did not run: GUT reported no passing run." >&2
+	exit 1
+fi
