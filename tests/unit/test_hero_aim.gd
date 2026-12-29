@@ -189,6 +189,47 @@ func test_without_the_window_the_hero_keeps_its_facing() -> void:
 	hero.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 
 
+func test_the_hero_keeps_its_target_until_another_is_a_metre_nearer() -> void:
+	var first: Node3D = _target(_screen(Vector2.DOWN) * 4.0)
+	Play.pad_button(true)
+	await wait_physics_frames(2)
+	var other: Node3D = _target(_screen(Vector2.DOWN.rotated(deg_to_rad(20.0))) * 3.5)
+	await wait_physics_frames(2)
+	assert_eq(hero.locked, first, "half a metre nearer")
+	other.position = other.position.normalized() * 2.5
+	await wait_physics_frames(2)
+	assert_eq(hero.locked, other, "a metre and a half nearer")
+
+
+func test_a_pushed_stick_does_not_reach_past_twenty_five_degrees() -> void:
+	_target(_screen(Vector2.RIGHT.rotated(deg_to_rad(40.0))) * 3.0)
+	Play.right_stick(Vector2.RIGHT)
+	await wait_physics_frames(2)
+	assert_null(hero.locked)
+	assert_almost_eq(_front(), _screen(Vector2.RIGHT), NEAR)
+
+
+func test_pushing_the_stick_at_another_target_moves_the_lock() -> void:
+	_target(_screen(Vector2.RIGHT) * 2.0)
+	var far: Node3D = _target(_screen(Vector2.DOWN) * 4.5)
+	Play.right_stick(Vector2.RIGHT)
+	await wait_physics_frames(2)
+	Play.right_stick(Vector2.DOWN)
+	await wait_physics_frames(2)
+	assert_eq(hero.locked, far)
+
+
+func test_without_the_window_a_held_stick_walks_no_further() -> void:
+	Play.stick(Vector2.RIGHT)
+	await wait_physics_frames(3)
+	hero.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	Play.stick(Vector2.DOWN)
+	await wait_physics_frames(2)
+	assert_eq(hero.velocity, Vector3.ZERO)
+	assert_almost_eq(_front(), _screen(Vector2.RIGHT), NEAR)
+	hero.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+
+
 func test_the_mark_is_a_thin_yellow_ring_flat_on_the_floor_with_a_dark_edge() -> void:
 	var rings: Array[Node] = hero.mark.get_children()
 	assert_eq(rings.size(), 2)

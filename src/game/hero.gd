@@ -79,7 +79,8 @@ func _notification(what: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var asked: Vector2 = WalkInput.direction()
+	# Without the window the hero stands still, also with a stick held.
+	var asked: Vector2 = WalkInput.direction() if _focused else Vector2.ZERO
 	var direction: Vector3 = Vector3(asked.x, 0.0, asked.y).rotated(Vector3.UP, screen_yaw)
 	var from: Vector3 = position
 	_walk(direction * SPEED * delta)

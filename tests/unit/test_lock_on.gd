@@ -43,6 +43,7 @@ func test_the_nearest_is_taken() -> void:
 func test_a_held_target_stays_until_another_is_a_metre_nearer() -> void:
 	assert_eq(_choose([_at(4.0), _at(3.1, 20.0)], 0), 0)
 	assert_eq(_choose([_at(4.0), _at(2.9, 20.0)], 0), 1)
+	assert_eq(_choose([_at(4.0), _at(3.0, 20.0)], 0), 1, "just a metre")
 
 
 func test_a_held_target_outside_the_arc_or_range_is_dropped() -> void:

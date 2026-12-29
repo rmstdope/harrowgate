@@ -31,6 +31,7 @@ static func choose(
 		if far < best_far:
 			best = index
 			best_far = far
-	if held_far < INF and best_far > held_far - TAKEOVER:
+	# Exactly a metre nearer takes over, whatever the last decimals say.
+	if held_far < INF and best_far > held_far - TAKEOVER + 0.001:
 		return held
 	return best
