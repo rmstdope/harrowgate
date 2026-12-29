@@ -1,16 +1,16 @@
 # Grey-box combat arena
 
-The first of the two experiments in D51: capsules on a floor, no art. Its output is answers to
-the questions under "Answered by the grey-box combat prototype" in `../open-questions.md`, not
-code to keep. Findings are written at the end of this file as they come.
+The first of the two experiments in D51: capsules on a floor, no art. It is closed [D75]: its
+findings are at the end of this file, and what it left open is in `../open-questions.md`. Its
+code is not kept code, but it stays playable.
 
 ## Running it
 
 ```sh
-godot --path .
+sh tools/play.sh
 ```
 
-Add `-- --seed=7` to fix the dice, and `-- --shot=/some/file.png` to save a picture and quit
+Add `--seed=7` to fix the dice, and `--shot=/some/file.png` to save a picture and quit
 (`--shot-after=300` sets after how many frames).
 
 | Action | Mouse and keyboard | Gamepad                    |
@@ -18,7 +18,7 @@ Add `-- --seed=7` to fix the dice, and `-- --shot=/some/file.png` to save a pict
 | Move   | W A S D            | Left stick                 |
 | Aim    | Mouse cursor       | Right stick, with soft lock-on |
 | Attack | Left mouse button  | X, or the right trigger    |
-| Parry  | Right mouse button | Left shoulder button       |
+| Parry (hold) | Right mouse button | Left shoulder button |
 | Dodge  | Space              | A                          |
 | Exert (hold) | Shift        | Left trigger               |
 | Start over | R              | Start                      |
@@ -52,8 +52,9 @@ weapons from `data/weapons/` [D73].
 - The main attack: a wind-up, a roll against the weapon skill for the nearest enemy in reach, and
   a recovery. A miss, a hit, a critical [D62] and a fumble with its long recovery [D63] are shown
   as text over the target or the hero, and the roll is shown at the top of the screen.
-- A pack of three humanoids and one monster, which walk up to the hero and attack, and which
-  returns when all are dead [D17, D43].
+- A pack of enemies, which walk up to the hero and attack, and which returns when all are dead
+  [D17, D43]. The arena starts with three humanoids and one monster. Each press of start over
+  brings the next pack in turn: four humanoids, eight humanoids, then the first again.
   - A humanoid stops, winds up (it turns pale) and strikes along the way it was facing. If the
     hero is still in reach, it rolls against its weapon skill.
   - A monster stops and shows a red area on the floor that fills up. When it is full, whoever
@@ -70,11 +71,14 @@ weapons from `data/weapons/` [D73].
   - When the hero is dead, the whole party is restored and the pack starts over. This stands in
     for the return to the last rest point.
 
-- Parry and dodge [D18]. Pressing either opens a window of 0.3 seconds; the hero turns cyan for
-  a parry and green for a dodge. A hit that arrives while the window is open is rolled against:
-  weapon skill for a parry, evade skill for a dodge. A failed roll means the hit lands. After the
-  window the hero is spent (dark) for a moment and can neither attack nor defend.
-  - Each rolled parry costs one weapon durability; at zero the hero cannot parry.
+- Parry [D74]. The parry is up for as long as its button is held, and the hero turns cyan. Every
+  hit that arrives meanwhile is rolled against the weapon skill; a failed roll means the hit
+  lands. While it is up the hero moves at half speed and cannot attack.
+  - A parry that stops a hit costs one weapon durability; at zero the parry drops and cannot be
+    raised.
+- Dodge [D18]. Pressing it opens a window of 0.3 seconds, and the hero turns green. A hit that
+  arrives in the window is rolled against the evade skill. After the window the hero is spent
+  (dark) for a moment and can neither attack nor defend. A dodge can be made out of a parry.
   - A dodge also hops two metres, the way the hero is moving or else backwards. The hop can
     carry the hero out of a monster's area, in which case nothing is rolled.
   - A critical hit cannot be parried or dodged [D62].
@@ -96,9 +100,9 @@ weapons from `data/weapons/` [D73].
 These were needed to build the prototype and are for the navigator to confirm or change:
 
 - A dodge moves the hero. The rules say only that a dodge is rolled against the evade skill.
-- Every hit that arrives in one window gets its own roll, and each rolled parry costs
-  durability.
-- Pressing parry with nothing to parry costs time but no durability.
+- Every hit that arrives in one dodge window gets its own roll.
+- The parry stops hits from every side, not only from the front.
+- The hero moves at half speed while parrying.
 - Enemies leave the dying alone, so a dying member takes no more damage. What damage does to
   the dying is not decided.
 - A dead companion stays dead until the party is restored.
@@ -118,4 +122,7 @@ Everything planned for the prototype is in, and every roll is made by the rules 
 
 ## Findings
 
-None yet.
+- The timed parry, with a window of 0.3 seconds, was extremely hard to hit (the navigator, with
+  a controller). It became a held parry that costs durability only when it stops a hit [D74].
+- Otherwise the prototype is good enough to build on (the navigator, after playing with mouse
+  and keyboard and with a controller). Its numbers are the slice's starting values [D75].

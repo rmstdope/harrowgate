@@ -25,10 +25,12 @@ const ATTACK_RANGE: float = 2.2
 ## Full width of the arc in front of the hero that an attack reaches, in degrees.
 const ATTACK_ARC: float = 110.0
 
-# Parry and dodge [D18]. A window is how long after the press a hit is still defended.
-const PARRY_WINDOW: float = 0.3
+# Parry and dodge [D18, D74]. The parry holds for as long as its button is held.
+## Share of the full speed the hero keeps while parrying.
+const PARRY_MOVE_FACTOR: float = 0.5
+## How long after the press of dodge a hit is still dodged.
 const DODGE_WINDOW: float = 0.3
-## Time after a window closes in which the hero can neither attack nor defend.
+## Time after the dodge window closes in which the hero can neither attack nor defend.
 const DEFENCE_RECOVERY: float = 0.35
 ## How far the hop of a dodge carries the hero. Zero makes a dodge stand still.
 const DODGE_DISTANCE: float = 2.0
@@ -67,8 +69,9 @@ const MONSTER_TELEGRAPH: float = 0.9
 const MONSTER_RECOVERY: float = 1.3
 
 # The pack.
-const PACK_HUMANOIDS: int = 3
-const PACK_MONSTERS: int = 1
+## The packs, each as (humanoids, monsters). The arena starts with the first, and the start-over
+## button moves on to the next, round and round.
+const PACKS: Array[Vector2i] = [Vector2i(3, 1), Vector2i(4, 0), Vector2i(8, 0)]
 const PACK_RESPAWN_DELAY: float = 1.5
 
 # Camera.

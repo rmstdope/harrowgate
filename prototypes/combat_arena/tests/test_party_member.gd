@@ -106,24 +106,50 @@ func test_hit_outside_a_window_lands() -> void:
 	assert_eq(hero.hit_points, hero.max_hit_points - 3 + hero.armour)
 
 
-func test_parry_rolls_against_the_weapon_skill_and_wears_the_weapon() -> void:
+func test_parry_rolls_against_the_weapon_skill_and_wears_the_weapon_when_it_stops_a_hit() -> void:
 	var hero: ArenaHero = await _hero_alone()
 	hero.weapon_skill = 19
 	hero.armour = 0
-	hero.durability = 40
+	hero.durability = 100
 	var parried: int = 0
+	hero.begin_parry()
 	for _try: int in 40:
-		var before: int = hero.hit_points
-		hero.begin_parry()
+		var hit_points: int = hero.hit_points
+		var durability: int = hero.durability
 		if hero.receive_hit(1) == ArenaPartyMember.HitResult.PARRIED:
 			parried += 1
-			assert_eq(hero.hit_points, before)
+			assert_eq(hero.hit_points, hit_points)
+			assert_eq(hero.durability, durability - 1)
 		else:
-			assert_eq(hero.hit_points, before - 1)
-		hero.restore()
-		hero.durability = 40 - _try - 1
+			assert_eq(hero.hit_points, hit_points - 1)
+			assert_eq(hero.durability, durability)
+		hero.hit_points = hero.max_hit_points
 	assert_gt(parried, 30)
+	assert_eq(hero.state, ArenaPartyMember.State.PARRY)
+
+
+func test_parry_holds_while_the_button_is_held_and_keeps_the_hero_from_attacking() -> void:
+	var hero: ArenaHero = await _hero_alone()
+	Input.action_press("parry")
+	Input.action_press("attack")
+	# Well past the length of the timed window the parry used to have.
+	await wait_physics_frames(60)
+	assert_eq(hero.state, ArenaPartyMember.State.PARRY)
+	Input.action_release("parry")
+	await wait_physics_frames(3)
+	assert_true(hero.state in [ArenaPartyMember.State.WINDUP, ArenaPartyMember.State.RECOVERY])
+	Input.action_release("attack")
+
+
+func test_parry_drops_when_it_spends_the_last_durability() -> void:
+	var hero: ArenaHero = await _hero_alone()
+	hero.dice = _dice_without(20)
+	hero.weapon_skill = 19
+	hero.durability = 1
+	hero.begin_parry()
+	assert_eq(hero.receive_hit(1), ArenaPartyMember.HitResult.PARRIED)
 	assert_eq(hero.durability, 0)
+	assert_eq(hero.state, ArenaPartyMember.State.READY)
 
 
 func test_failed_dodge_lets_the_hit_land() -> void:
@@ -187,7 +213,8 @@ func test_exerting_rerolls_a_failed_parry_and_gives_a_condition() -> void:
 	hero.begin_parry()
 	hero.receive_hit(1)
 	assert_eq(hero.conditions.size(), 1)
-	assert_eq(hero.durability, hero.definition.weapon.durability - 1)
+	# The re-roll failed too, and a parry that stops nothing costs nothing [D74].
+	assert_eq(hero.durability, hero.definition.weapon.durability)
 
 
 func test_failed_roll_is_not_rerolled_without_exerting() -> void:

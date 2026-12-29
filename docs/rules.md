@@ -20,17 +20,20 @@ Roll a d20 equal to or under the skill value to succeed. 1 is a critical success
 
 ## Defence
 
-Parry and dodge are buttons with a timing window. Pressing in time triggers the roll; a failed
-roll means the hit lands. A short recovery follows either [D18].
+The parry is held: it is up for as long as its button is held, every hit that arrives meanwhile
+is rolled against, and the character cannot attack until the button is released [D74]. The dodge
+is a button with a timing window, followed by a short recovery [D18]. For either, a failed roll
+means the hit lands.
 
-| Defence | Rolls against | Cost                         |
-| ------- | ------------- | ---------------------------- |
-| Parry   | Weapon skill  | Weapon or shield durability  |
-| Dodge   | Evade skill   | None beyond the recovery     |
+| Defence | Rolls against | Cost                                              |
+| ------- | ------------- | ------------------------------------------------- |
+| Parry   | Weapon skill  | Weapon or shield durability, when it stops a hit  |
+| Dodge   | Evade skill   | None beyond the recovery                          |
 
-A hit takes one parry or dodge at most, since a failed one lets the hit land [D18]. A parry costs one point of durability whatever the roll,
-from the shield, or from the weapon when there is no shield or the shield is at zero. With nothing
-left to pay it there is no parry [D67].
+A hit takes one parry or dodge at most, since a failed one lets the hit land [D18]. A parry that
+stops the hit costs one point of durability, from the shield, or from the weapon when there is no
+shield or the shield is at zero; a parry that fails costs nothing [D74]. With nothing left to pay
+there is no parry [D67].
 
 Each armour has a flat value, taken off the damage of every hit. A hit can be reduced to zero
 [D64].

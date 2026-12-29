@@ -16,7 +16,7 @@ func test_arena_starts_with_a_hero_and_a_pack() -> void:
 	var hero: ArenaHero = arena.get("hero")
 	assert_almost_eq(hero.global_position, Vector3.ZERO, Vector3.ONE * 0.01)
 	var enemies: Node3D = arena.get("enemies")
-	assert_eq(enemies.get_child_count(), ArenaTuning.PACK_HUMANOIDS + ArenaTuning.PACK_MONSTERS)
+	assert_eq(enemies.get_child_count(), _size_of(ArenaTuning.PACKS[0]))
 
 
 func test_pack_returns_after_all_are_dead() -> void:
@@ -26,7 +26,23 @@ func test_pack_returns_after_all_are_dead() -> void:
 	for child: Node in enemies.get_children():
 		child.free()
 	await wait_seconds(ArenaTuning.PACK_RESPAWN_DELAY + 0.3)
-	assert_eq(enemies.get_child_count(), ArenaTuning.PACK_HUMANOIDS + ArenaTuning.PACK_MONSTERS)
+	assert_eq(enemies.get_child_count(), _size_of(ArenaTuning.PACKS[0]))
+
+
+func test_start_over_button_brings_each_pack_in_turn() -> void:
+	var arena: Node3D = add_child_autofree(ARENA.instantiate())
+	var enemies: Node3D = arena.get("enemies")
+	await wait_physics_frames(2)
+	for turn: int in ArenaTuning.PACKS.size() + 1:
+		var pack: Vector2i = ArenaTuning.PACKS[(turn + 1) % ArenaTuning.PACKS.size()]
+		arena.call("start_over_with_the_next_pack")
+		await wait_seconds(ArenaTuning.PACK_RESPAWN_DELAY + 0.3)
+		var monsters: int = 0
+		for child: Node in enemies.get_children():
+			if (child as ArenaEnemy).kind == ArenaEnemy.Kind.MONSTER:
+				monsters += 1
+		assert_eq(enemies.get_child_count(), _size_of(pack))
+		assert_eq(monsters, pack.y)
 
 
 func test_pack_arrives_inside_the_walls_when_the_hero_is_in_a_corner() -> void:
@@ -170,3 +186,7 @@ func _lone_monster(arena: Node3D) -> ArenaEnemy:
 		else:
 			enemy.free()
 	return monster
+
+
+func _size_of(pack: Vector2i) -> int:
+	return pack.x + pack.y

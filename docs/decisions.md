@@ -537,3 +537,28 @@ second, so the die picks among the mishaps that can happen.
 
 Why: the two entries give a fumble a cost using only what the rules core already has, and a fumble
 always picks a mishap that can happen.
+
+## Round 8: findings from the combat prototype (2026-12-29)
+
+### D74. A parry is held, and costs durability only when it stops a hit
+
+The parry is up for as long as its button is held, and every hit that arrives meanwhile is
+rolled against. While it is up the character cannot attack; the button must be released first.
+A parry costs a point of durability only when it stops the hit. A dodge stays a timed button.
+This changes D18 and D67 for the parry: it has no timing window and no recovery, and a failed
+parry costs nothing.
+
+Why: in the combat prototype a timed parry was extremely hard to hit. Holding it trades the
+attack for the defence, which is a choice the player can make without fast reflexes, and paying
+only for a hit that was stopped keeps the hold from wearing gear down for nothing.
+
+### D75. The combat prototype's numbers are the slice's starting values
+
+The grey-box combat prototype is closed: the navigator played it with mouse and keyboard and
+with a controller and found it good enough to build on. The values in
+`prototypes/combat_arena/tuning.gd` (attack timings, the dodge window and recovery, the
+death-roll timer, the save time, the fumble recovery, the camera, the soft lock-on) are what the
+slice starts from. They are tuned again once there is real art and animation.
+
+Why: capsules can show that the rules work in real time, which they did. They cannot show how a
+timing feels behind an animation, so tuning them further now would be wasted.

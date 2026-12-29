@@ -41,6 +41,8 @@ var _camera_offset: Vector3
 var _roll_label: Label
 var _hit_points_label: Label
 var _respawn_left: float = 0.0
+## Which of the packs in the tuning is in the arena.
+var _pack: int = 0
 var _dice: Dice
 
 
@@ -81,7 +83,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("restart"):
-		start_over()
+		start_over_with_the_next_pack()
 	var wanted: Vector3 = hero.global_position + _camera_offset
 	var weight: float = 1.0 - exp(-ArenaTuning.CAMERA_FOLLOW * delta)
 	_camera.global_position = _camera.global_position.lerp(wanted, weight)
@@ -93,7 +95,8 @@ func _process(delta: float) -> void:
 
 
 func _spawn_pack() -> void:
-	var size: int = ArenaTuning.PACK_HUMANOIDS + ArenaTuning.PACK_MONSTERS
+	var humanoids: int = ArenaTuning.PACKS[_pack].x
+	var size: int = humanoids + ArenaTuning.PACKS[_pack].y
 	# Kept inside the walls, however near a corner the hero stands.
 	var limit: float = ArenaTuning.ARENA_HALF_SIZE - PACK_SPREAD - 1.5
 	var centre: Vector3 = hero.position + PACK_OFFSET
@@ -101,7 +104,7 @@ func _spawn_pack() -> void:
 	centre.z = clampf(centre.z, -limit, limit)
 	for index: int in size:
 		var enemy: ArenaEnemy = null
-		if index < ArenaTuning.PACK_HUMANOIDS:
+		if index < humanoids:
 			enemy = ArenaEnemy.humanoid()
 		else:
 			enemy = ArenaEnemy.monster()
@@ -130,6 +133,12 @@ func _on_roll_reported(text: String) -> void:
 ## Stands in for the return to the last rest point [D20]: when the hero is dead, the whole
 ## party is restored and the pack starts over.
 func _on_hero_died() -> void:
+	start_over()
+
+
+## What the start-over button does: the party is restored and the next pack arrives.
+func start_over_with_the_next_pack() -> void:
+	_pack = (_pack + 1) % ArenaTuning.PACKS.size()
 	start_over()
 
 

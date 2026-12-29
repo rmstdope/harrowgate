@@ -75,7 +75,7 @@ func test_the_enemies_are_built_from_the_definitions() -> void:
 		else:
 			assert_eq(enemy.hit_points, 21)
 			assert_eq(enemy.combatant.weapon.damage_sides, 3)
-	assert_eq(monsters, ArenaTuning.PACK_MONSTERS)
+	assert_eq(monsters, ArenaTuning.PACKS[0].y)
 
 
 func test_the_monster_rolls_the_damage_dice_of_its_definition() -> void:

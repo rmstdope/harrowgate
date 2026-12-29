@@ -170,6 +170,8 @@ func _physics_process(delta: float) -> void:
 		velocity = _dodge_direction * (ArenaTuning.DODGE_DISTANCE / ArenaTuning.DODGE_WINDOW)
 	elif state == State.READY:
 		velocity = direction * _speed()
+	elif state == State.PARRY:
+		velocity = direction * _speed() * ArenaTuning.PARRY_MOVE_FACTOR
 	else:
 		velocity = direction * _speed() * ArenaTuning.ATTACK_MOVE_FACTOR
 	move_and_slide()
@@ -219,12 +221,19 @@ func strike() -> Attack:
 	return attack
 
 
-## Opens the parry window. Does nothing when the weapon is worn out.
+## Raises the parry, which holds until [method end_parry] [D74]. Does nothing when the weapon
+## is worn out.
 func begin_parry() -> void:
 	if durability <= 0:
 		_say("Weapon worn out", BAD_TEXT)
 		return
-	_enter(State.PARRY, ArenaTuning.PARRY_WINDOW)
+	_enter(State.PARRY, 0.0)
+
+
+## Lowers the parry. The member is ready at once.
+func end_parry() -> void:
+	if state == State.PARRY:
+		_enter(State.READY, 0.0)
 
 
 ## Opens the dodge window and hops along [param direction], or backwards when it is zero.
@@ -240,8 +249,8 @@ func receive_hit(damage: int, critical: bool = false) -> HitResult:
 	return receive(Hit.new(combatant, damage, not critical))
 
 
-## An enemy's hit reaches the member. If a parry or dodge window is open, the defence is rolled;
-## a failed roll means the hit lands [D18]. A critical cannot be defended [D62].
+## An enemy's hit reaches the member. If the parry is up or a dodge window is open, the defence is
+## rolled; a failed roll means the hit lands [D18]. A critical cannot be defended [D62].
 func receive(hit: Hit) -> HitResult:
 	if not is_up():
 		return HitResult.LANDED
@@ -266,10 +275,15 @@ func receive(hit: Hit) -> HitResult:
 		if defence.stopped_the_hit():
 			_say("Parried" if parrying else "Dodged", GOOD_TEXT)
 			_report(report + "success")
+			if parrying and durability <= 0:
+				end_parry()
+				_say("Weapon worn out", BAD_TEXT)
 			return HitResult.PARRIED if parrying else HitResult.DODGED
 		_report(report + "failure, the hit lands")
 		prefix = title_of + " failed "
 	var lost: int = hit.apply()
+	if parrying and durability <= 0:
+		end_parry()
 	_say("%s-%d" % [prefix, lost], BAD_TEXT)
 	hits_taken += 1
 	_after_damage(lost)
@@ -497,7 +511,7 @@ func _report(text: String) -> void:
 
 
 func _tick_state(delta: float) -> void:
-	if state == State.READY:
+	if state == State.READY or state == State.PARRY:
 		return
 	_state_left -= delta
 	if _state_left > 0.0:
@@ -510,7 +524,7 @@ func _tick_state(delta: float) -> void:
 			if _fumbled:
 				recovery = ArenaTuning.FUMBLE_RECOVERY
 			_enter(State.RECOVERY, recovery)
-		State.PARRY, State.DODGE:
+		State.DODGE:
 			_enter(State.DEFENCE_RECOVERY, ArenaTuning.DEFENCE_RECOVERY)
 		_:
 			_fumbled = false
