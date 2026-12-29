@@ -15,6 +15,8 @@ func test_every_definition_under_data_builds() -> void:
 			_check_weapon((definition as WeaponDefinition).build(), path)
 		elif definition is ShieldDefinition:
 			assert_gt((definition as ShieldDefinition).build().durability, 0, path)
+		elif definition is ItemDefinition:
+			_check_item((definition as ItemDefinition).build(), path)
 		elif definition is CombatantDefinition:
 			_check_combatant(definition as CombatantDefinition, path)
 		elif definition is SpellDefinition:
@@ -32,6 +34,7 @@ func _definition_properties() -> PackedStringArray:
 	for definition: Resource in [
 		WeaponDefinition.new(),
 		ShieldDefinition.new(),
+		ItemDefinition.new(),
 		CombatantDefinition.new(),
 		SkillDefinition.new(),
 		SpellDefinition.new(),
@@ -54,6 +57,11 @@ func _check_weapon(weapon: Weapon, path: String) -> void:
 	assert_gt(weapon.damage_count, 0, path)
 	assert_gt(weapon.damage_sides, 0, path)
 	assert_gt(weapon.durability, 0, path)
+
+
+func _check_item(item: Item, path: String) -> void:
+	assert_ne(item.id, &"", path)
+	assert_gt(item.stack_size, 0, path)
 
 
 func _check_spell(spell: Spell, path: String) -> void:

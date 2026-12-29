@@ -27,15 +27,25 @@ func test_a_full_rest_repairs_a_dead_members_gear() -> void:
 
 
 func test_a_full_rest_takes_a_member_with_no_weapon_or_shield() -> void:
-	var party: Party = _party_with_worn_gear(1)
-	var member: Combatant = party.members[0]
-	member.weapon = null
-	member.shield = null
+	var member: Combatant = _combatant(null, null)
+	var party: Party = Party.new([member] as Array[Combatant])
 	member.take_damage(5)
 	party.take_full_rest(Dice.new(SEED))
 	assert_eq(member.hit_points, 14)
 	assert_null(member.weapon)
 	assert_null(member.shield)
+
+
+func test_a_full_rest_repairs_a_carried_weapon_and_shield() -> void:
+	var party: Party = _party_with_worn_gear(1)
+	var weapon: Weapon = Weapon.new(&"placeholder_swords", 1, 8, 12)
+	var shield: Shield = Shield.new(15)
+	weapon.durability = 3
+	shield.durability = 0
+	assert_true(party.members[0].inventory.add(weapon))
+	assert_true(party.members[0].inventory.add(shield))
+	party.take_full_rest(Dice.new(SEED))
+	assert_eq([weapon.durability, shield.durability], [12, 15])
 
 
 func test_a_camp_rest_with_nothing_named_repairs_nothing() -> void:
@@ -67,6 +77,22 @@ func test_a_camp_rest_repairs_a_dead_members_named_gear() -> void:
 	party.supplies = 1
 	assert_true(party.take_camp_rest(dead.weapon))
 	assert_eq(_durabilities(party), [12, 0])
+
+
+func test_a_camp_rest_repairs_a_named_weapon_or_shield_that_is_carried() -> void:
+	var party: Party = _party_with_worn_gear(1)
+	var weapon: Weapon = Weapon.new(&"placeholder_swords", 1, 8, 12)
+	var shield: Shield = Shield.new(15)
+	weapon.durability = 3
+	shield.durability = 0
+	assert_true(party.members[0].inventory.add(weapon))
+	assert_true(party.members[0].inventory.add(shield))
+	party.supplies = 2
+	assert_true(party.take_camp_rest(weapon))
+	assert_eq([weapon.durability, shield.durability], [12, 0])
+	assert_true(party.take_camp_rest(shield))
+	assert_eq(shield.durability, 15)
+	assert_eq(_durabilities(party), [3, 0])
 
 
 func test_a_camp_rest_refuses_gear_the_party_does_not_have() -> void:
@@ -104,12 +130,16 @@ func _durabilities(party: Party) -> Array[int]:
 func _party_with_worn_gear(size: int) -> Party:
 	var members: Array[Combatant] = []
 	for _i: int in size:
-		var attributes: Dictionary[Combatant.Attribute, int] = {}
-		for attribute: Combatant.Attribute in Combatant.Attribute.values():
-			attributes[attribute] = 10
 		var weapon: Weapon = Weapon.new(&"placeholder_swords", 1, 8, 12)
 		var shield: Shield = Shield.new(15)
 		weapon.durability = 3
 		shield.durability = 0
-		members.append(Combatant.new(14, 0, attributes, {}, weapon, shield))
+		members.append(_combatant(weapon, shield))
 	return Party.new(members)
+
+
+func _combatant(weapon: Weapon, shield: Shield) -> Combatant:
+	var attributes: Dictionary[Combatant.Attribute, int] = {}
+	for attribute: Combatant.Attribute in Combatant.Attribute.values():
+		attributes[attribute] = 10
+	return Combatant.new(14, 0, attributes, {}, weapon, shield)

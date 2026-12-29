@@ -1,5 +1,5 @@
 class_name Gear
-extends RefCounted
+extends Item
 ## A weapon or a shield: what parrying wears down and a rest repairs.
 
 var durability: int
@@ -8,6 +8,7 @@ var _starting_durability: int
 
 
 func _init(starting_durability: int) -> void:
+	super()
 	durability = starting_durability
 	_starting_durability = starting_durability
 

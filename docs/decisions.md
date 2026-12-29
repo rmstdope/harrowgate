@@ -574,12 +574,28 @@ left open for the full rest; repair in camp [D32] is still not part of the camp 
 Why: durability only wears down by the held parry [D74], so a party needs a sure way to get it
 back, and a rest in town is where the other costs of a fight are already removed.
 
-### D79. A camp rest repairs one weapon or shield
+## Round 10: carrying items (2026-12-29)
+
+### D79. An item takes a slot, and like items stack
+
+A character has as many item slots as their strength [D32]. An item's definition says how many of
+it stack in one slot; items of the same kind share a slot up to that number. A weapon or a shield
+takes one slot each and does not stack. The weapon and shield a character holds count against the
+slots like any other item. An item that does not fit is refused and nothing changes, and an item
+taken out frees its room. Items are Godot text resources in `data/`, as in D73; the first two are
+placeholders.
+
+Why: one count of slots is easy to read and to plan around, and counting what is in the hands
+means carrying a shield is a choice with a price.
+
+## Round 11: repair in camp (2026-12-29)
+
+### D80. A camp rest repairs one weapon or shield
 
 A camp rest repairs one weapon or shield of the player's choice to the durability it started
 with. It needs no crafting skill for now, which changes D32. With none chosen nothing is
-repaired. A dead member's gear can be chosen. A choice the party does not hold or carry is refused, and the
-rest is not taken.
+repaired. A dead member's gear can be chosen. A choice the party does not hold or carry
+is refused, and the rest is not taken.
 
 Why: the road needs some way to mend what a parry wears, and one item a rest keeps the choice
 meaningful while repairing everything stays a reason to go to town [D78].
