@@ -90,6 +90,9 @@ Repairing durability is not part of a rest's rules yet [D71].
 A spell rolls against its school's skill and costs willpower even on a failure. Extra willpower
 gives a stronger casting. A fumble causes a random mishap. Three schools [D29].
 Each spell says whether its hit can be parried or dodged [D74].
+A caster with too few willpower points cannot cast, and a re-roll from exerting costs no more
+willpower. A critical casting rolls its damage dice twice and adds them, costs no willpower and
+cannot be parried or dodged [D75].
 
 ## Conditions and exerting
 
