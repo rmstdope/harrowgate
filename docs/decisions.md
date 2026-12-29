@@ -573,3 +573,17 @@ left open for the full rest; repair in camp [D32] is still not part of the camp 
 
 Why: durability only wears down by the held parry [D74], so a party needs a sure way to get it
 back, and a rest in town is where the other costs of a fight are already removed.
+
+## Round 10: carrying items (2026-12-29)
+
+### D79. An item takes a slot, and like items stack
+
+A character has as many item slots as their strength [D32]. An item's definition says how many of
+it stack in one slot; items of the same kind share a slot up to that number. A weapon or a shield
+takes one slot each and does not stack. The weapon and shield a character holds count against the
+slots like any other item. An item that does not fit is refused and nothing changes, and an item
+taken out frees its room. Items are Godot text resources in `data/`, as in D73; the first two are
+placeholders.
+
+Why: one count of slots is easy to read and to plan around, and counting what is in the hands
+means carrying a shield is a choice with a price.

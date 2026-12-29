@@ -20,9 +20,20 @@ var death_failures: int
 var armour: int
 var attributes: Dictionary[Attribute, int]
 var skills: Dictionary[StringName, Skill]
-var weapon: Weapon
+## What the combatant carries, the weapon and shield held included.
+var inventory: Inventory
+## The one held, kept in the inventory.
+var weapon: Weapon:
+	get:
+		return inventory.weapon
+	set(value):
+		inventory.weapon = value
 ## Null when no shield is carried.
-var shield: Shield
+var shield: Shield:
+	get:
+		return inventory.shield
+	set(value):
+		inventory.shield = value
 
 ## The attributes whose condition the combatant has.
 var _conditions: Dictionary[Attribute, bool] = {}
@@ -46,8 +57,7 @@ func _init(
 	attributes = attribute_values.duplicate()
 	willpower_points = attributes[Attribute.WILLPOWER]
 	skills = skill_values.duplicate()
-	weapon = held_weapon
-	shield = held_shield
+	inventory = Inventory.new(attributes[Attribute.STRENGTH], held_weapon, held_shield)
 
 
 func skill_value(skill: StringName) -> int:

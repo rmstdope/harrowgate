@@ -117,7 +117,10 @@ the condition it costs counts from the next roll [D68]. A character with all six
   pool. Magical items are hand-designed [D31].
 - Weapons and shields have durability, worn by parrying, repaired by a full rest
   in town [D78] or by a crafting skill in camp [D32].
-- Carrying capacity is slots based on strength [D32].
+- A character has as many item slots as their strength [D32]. Items of one kind that stack share
+  a slot, up to the item's stack size; a weapon or shield takes a slot of its own. The weapon and
+  shield held count like any other item. An item that does not fit is refused, and taking an item
+  out frees its room [D79].
 
 ## Open
 
