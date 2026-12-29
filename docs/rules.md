@@ -87,8 +87,10 @@ Repairing durability is not part of a rest's rules yet [D71].
 
 ## Magic
 
-A spell rolls against its school's skill and costs willpower even on a failure. Extra willpower
-gives a stronger casting. A fumble causes a random mishap. Three schools [D29].
+A spell rolls against its school's skill and costs willpower even on a failure. A fumble causes a
+random mishap. Three schools [D29].
+A casting has a level from 1 to 3, at 2 willpower points a level: 2, 4 or 6. Each level above the
+first adds one damage die, and a critical doubles the added dice too [D76].
 Each spell says whether its hit can be parried or dodged [D74].
 A caster with too few willpower points cannot cast, and a re-roll from exerting costs no more
 willpower. A critical casting rolls its damage dice twice and adds them, costs no willpower and
