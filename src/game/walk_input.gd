@@ -36,8 +36,12 @@ static func install() -> void:
 ## Where the player asks to walk, on the screen: x to the right, y down, at most one long.
 static func direction() -> Vector2:
 	var keys: Vector2 = Input.get_vector(_KEYS[0], _KEYS[1], _KEYS[2], _KEYS[3])
-	var stick: Vector2 = Input.get_vector(_STICK[0], _STICK[1], _STICK[2], _STICK[3])
-	return (keys + stick).limit_length(1.0)
+	return (keys + stick()).limit_length(1.0)
+
+
+## Where the left stick points. Zero at rest.
+static func stick() -> Vector2:
+	return Input.get_vector(_STICK[0], _STICK[1], _STICK[2], _STICK[3])
 
 
 ## Lets go of the keys until each is pressed afresh. A key still down when the window comes back

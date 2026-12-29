@@ -29,11 +29,14 @@ const BLOCKS: Dictionary[Vector2, Vector2] = {
 	Vector2(-13.0, -9.0): Vector2(1.0, 1.0),
 	Vector2(3.0, 12.0): Vector2(2.4, 1.2),
 }
+## Where each practice dummy stands, as x and z.
+const DUMMIES: Array[Vector2] = [Vector2(4.0, -4.2), Vector2(-6.0, -0.5), Vector2(-3.6, -3.4)]
 const WALL_COLOR: Color = Color(0.3, 0.31, 0.33)
 const BLOCK_COLOR: Color = Color(0.43, 0.4, 0.36)
 const BACKGROUND_COLOR: Color = Color(0.12, 0.13, 0.15)
 
 const MOVE_HINT: String = "Move: W A S D or left stick"
+const AIM_HINT: String = "Aim: mouse or right stick (let go of the stick to lock on)"
 
 ## Two-metre squares on the floor, so that movement and distance can be read.
 const FLOOR_SHADER: String = """
@@ -65,6 +68,7 @@ func _ready() -> void:
 	hero.screen_yaw = camera.rotation.y
 	add_child(hero)
 	camera.follow(hero)
+	_build_dummies()
 
 	_build_text()
 
@@ -97,6 +101,17 @@ func _build_blocks() -> void:
 	for at: Vector2 in BLOCKS:
 		number += 1
 		_add_standing("Block%d" % number, at, BLOCKS[at], BLOCK_HEIGHT, BLOCK_COLOR)
+
+
+func _build_dummies() -> void:
+	for at: Vector2 in DUMMIES:
+		var dummy: PracticeDummy = PracticeDummy.new()
+		dummy.name = "Dummy%d" % (hero.targets.size() + 1)
+		dummy.position = Vector3(at.x, 0.0, at.y)
+		# Facing down the screen.
+		dummy.rotation.y = camera.rotation.y + PI
+		add_child(dummy)
+		hero.targets.append(dummy)
 
 
 func _add_wall(title: String, at: Vector2, ground: Vector2, height: float) -> void:
@@ -160,7 +175,7 @@ func _build_text() -> void:
 	var layer: CanvasLayer = CanvasLayer.new()
 	add_child(layer)
 	var line: Label = Label.new()
-	line.text = MOVE_HINT
+	line.text = "%s\n%s" % [MOVE_HINT, AIM_HINT]
 	line.position = Vector2(16.0, 12.0)
 	line.add_theme_color_override("font_color", Color.WHITE)
 	line.add_theme_color_override("font_outline_color", Color.BLACK)
