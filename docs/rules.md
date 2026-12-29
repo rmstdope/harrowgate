@@ -1,0 +1,90 @@
+# Rules
+
+How the tabletop-style rules work in real time. Reasons are in `decisions.md` (numbers in
+brackets). All names here are working names; nothing is copied from the tabletop books [D1].
+
+## Core roll
+
+Roll a d20 equal to or under the skill value to succeed. 1 is a critical success, 20 a fumble.
+
+## Attacks
+
+- Player and companion attacks roll against the weapon skill. A miss is shown as a glance, block
+  or dodge by the target [D16].
+- Humanoid enemies roll against their skill in the same way [D17].
+- Monsters and bosses do not roll. Their attacks are telegraphed and always hit unless the target
+  moves out of the way, dodges or parries [D17].
+
+## Defence
+
+Parry and dodge are buttons with a timing window. Pressing in time triggers the roll; a failed
+roll means the hit lands. A short recovery follows either [D18].
+
+| Defence | Rolls against | Cost                         |
+| ------- | ------------- | ---------------------------- |
+| Parry   | Weapon skill  | Weapon or shield durability  |
+| Dodge   | Evade skill   | None beyond the recovery     |
+
+Armour reduces damage taken [D2].
+
+## Numbers
+
+Hit points stay at roughly 10 to 18. Weapon damage is tabletop-scale dice. Enemies die in one to
+three blows [D19].
+
+## Dying
+
+At zero hit points a party member is dying and makes death rolls on a timer until three succeed
+or three fail. An ally can save them. A party wipe returns the party to the last rest point
+[D20].
+
+## Advancement
+
+No levels. Skills used are checked for improvement at each rest. Heroic abilities are earned from
+quest milestones and trainers [D21].
+
+## Attributes and skills
+
+Six attributes on a 3 to 18 scale: strength, constitution, agility, intelligence, willpower,
+charisma. Each skill's base chance comes from one attribute. About twenty general skills plus
+weapon skills; non-combat skills are used in world-map events, dialogue, locks, traps and
+secrets [D26]. The skill list is still to be drafted.
+
+## Heroes
+
+Origin (one innate ability) plus profession (starting skills, gear, one heroic ability). No class
+lock afterwards [D27].
+
+## Willpower and rest
+
+Willpower points pay for heroic abilities and spells. They do not regenerate [D28].
+
+| Rest      | Where                              | Restores                                    | Cost     |
+| --------- | ---------------------------------- | ------------------------------------------- | -------- |
+| Breather  | Anywhere out of combat, once       | A little willpower                          | Seconds  |
+| Camp rest | Marked safe spots, on the road     | Hit points and willpower                    | Supplies |
+| Full rest | Town                               | Everything; heals conditions; improves skills | To be set |
+
+## Magic
+
+A spell rolls against its school's skill and costs willpower even on a failure. Extra willpower
+gives a stronger casting. A fumble causes a random mishap. Three schools [D29].
+
+## Conditions and exerting
+
+Six conditions, one per attribute. Each makes that attribute's rolls worse until rested off.
+Enemy effects such as fear and poison apply these same conditions. While the exert button is
+held, failed attack, parry, dodge and spell rolls are re-rolled automatically, and each re-roll
+gives the character a condition [D30].
+
+## Gear
+
+- Mundane gear: type, material, condition, plus a quality and up to two properties from a small
+  pool. Magical items are hand-designed [D31].
+- Weapons and shields have durability, worn by parrying, repaired in town or in camp [D32].
+- Carrying capacity is slots based on strength [D32].
+
+## Open
+
+The skill list, the three schools, the condition names and exact penalties, the property pool,
+all numeric tuning.

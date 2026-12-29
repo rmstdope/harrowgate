@@ -1,0 +1,395 @@
+# Decision log
+
+Each entry is a settled decision with its reason. Newest last. A decision is changed by adding a
+new entry that supersedes the old one, not by editing history.
+
+## Round 1: foundations (2026-12-29)
+
+### D1. No Dragonbane licence; mechanics only
+
+The game implements Dragonbane-style mechanics with entirely original names, text, world and art.
+Dragonbane and Drakar och Demoner are private design references and never appear in the game or
+its marketing. An enquiry to Fria Ligan is optional and the design must not depend on it.
+
+Why: the public licence excludes video games and there is no SRD
+(see `research/dragonbane-licence.md`). Mechanics are not protected by copyright; names, text,
+tables and art are.
+
+Consequences: no kin, spell, ability or monster names taken from the books; no copied tables or
+stat blocks; a lawyer reviews before release.
+
+### D2. Real-time combat, tabletop maths under the hood
+
+Combat is real-time in the Diablo manner. Each attack is resolved with the tabletop maths (d20
+roll-under against a skill, damage dice, armour as damage reduction, active defences). How each
+rule is translated is decided in later rounds.
+
+### D3. Two-layer structure: world map and isometric locations
+
+The game has two modes:
+
+- World map: the party moves between points of interest (POIs).
+- Location: inside a POI (city, dungeon and so on) the game is played in 3D with an isometric
+  camera.
+
+The game is built to be expanded with more regions and adventures over time. It is not a seamless
+open world and not a live service.
+
+### D4. Single-player first, co-op later
+
+Version 1 is single-player. Co-op for 2 to 4 players, couch or online, is planned for a later
+stage; in co-op the players together form a party. No netcode is built now, but the rules
+simulation is kept deterministic and separate from presentation so co-op can be added.
+
+### D5. Solo developer with AI agents
+
+One developer (Henrik). Implementation is done largely by coding agents. Music, sound effects and
+graphics are generated with local models.
+
+### D6. AI-generated assets, with licences verified
+
+All shipped art and audio come from a generative-AI pipeline; this is the only pipeline the
+project can afford. Every model and tool in the pipeline must have licence terms that permit
+commercial use of its output, and that must be verified and recorded before the tool is adopted.
+Steam's AI-content disclosure will be completed for release.
+
+### D7. Platforms and input
+
+PC on Steam is the primary target. macOS is a required platform because development happens on a
+Mac. Mouse and keyboard and gamepad are equally important and both are designed for from the
+start.
+
+### D8. First milestone is a vertical slice
+
+One character, one town, one dungeon zone, a handful of enemy types and one boss, playable in 20
+to 30 minutes. Its purpose is to test the real-time rules translation before content cost is
+sunk. The size of the full game is decided after it.
+
+### D9. Documentation
+
+All documentation is in English, as Markdown in `docs/`: one file per area (game design, rules,
+tech stack, asset pipeline), this decision log, and `GLOSSARY.md` for the game's own terms.
+Research notes live in `docs/research/`.
+
+## Round 2: structure, engine and core combat (2026-12-29)
+
+### D10. Hero plus AI companions
+
+In single-player the player directly controls one hero, accompanied by up to three AI-controlled
+companions who follow simple orders. Companions are the slots human players take over in co-op.
+The vertical slice has the hero and one companion.
+
+### D11. World map is a journey, not a menu
+
+The world map is a node graph of POIs joined by routes. Travelling a route costs time and
+supplies and can trigger events (ambush, weather, a find, a camp scene). It uses the tabletop's
+wilderness ideas: a pathfinding roll, foraging, resting to recover. The slice needs two nodes and
+one route.
+
+### D12. Engine: Godot 4.7
+
+Why: MIT-licensed with no royalties, native on macOS, exports to Windows, macOS and Linux/Steam
+Deck, and scenes and scripts are text files that coding agents can read, diff and edit.
+
+### D13. Typed GDScript with a node-free rules core
+
+All code is statically typed GDScript. The rules simulation is plain classes that depend on no
+scene nodes, take a seeded random number generator, and are covered by headless unit tests. A
+Rust rules core is revisited only if GDScript proves limiting.
+
+### D14. Stylised look, distant fixed camera
+
+Stylised, low-detail 3D from a fixed, fairly distant isometric camera. Hand-painted-looking
+textures; lighting and fog carry the mood. No realistic rendering.
+
+Why: it hides the flaws of AI-generated meshes and runs well on Steam Deck and Mac.
+
+### D15. Non-AI components are allowed where AI is weak
+
+CC0 or commercially licensed animation libraries, fonts and shaders may be used, with the licence
+recorded. Humanoids share one skeleton and one animation set.
+
+### D16. Player attacks roll to hit
+
+Every player attack rolls d20 under the weapon skill. A miss is shown as a glance, block or dodge
+by the enemy. A roll of 1 is a critical, 20 a fumble. Attacks are fast so a miss costs a fraction
+of a second.
+
+### D17. Humanoid enemies roll; monsters telegraph
+
+Humanoid enemies roll against their skill as heroes do. Monsters and bosses use telegraphed
+attacks that always hit unless the player moves away, dodges or parries.
+
+### D18. Parry and dodge are timed buttons backed by skill rolls
+
+Pressing parry or dodge inside the timing window triggers the skill roll (parry against weapon
+skill, costing weapon or shield durability; dodge against the evade skill). A failed roll means
+the hit lands. A short recovery time replaces the tabletop's cost of giving up an action.
+
+### D19. Small, flat numbers
+
+Heroes have roughly 10 to 18 hit points throughout; weapons do tabletop-scale damage. Enemies die
+in one to three blows. Difficulty comes from enemy numbers, behaviour and attrition, not from
+damage sponges.
+
+### D20. Dying, not dead
+
+At zero hit points a party member is dying and makes death rolls on a real-time timer until three
+succeed or three fail; an ally can save them. A party wipe returns the party to the last rest
+point. No permanent death by default; an optional permadeath mode may come later.
+
+### D21. No character levels
+
+Skills improve through use, checked at each rest. Heroic abilities come from quest milestones and
+trainers. The rest screen must make improvement rolls feel like an event.
+
+### D22. Model licence allow-list
+
+A model is adopted only if its weights and every component of its pipeline are MIT, Apache 2.0
+or CC0. One recorded exception: sound effects may use Stable Audio under the Stability AI
+Community License (registration required; ends above USD 1M total annual revenue, to be
+renegotiated if reached). CC0 sound packs cover the rest. See `research/ai-asset-licences.md`.
+
+### D23. Rigging route: open
+
+Open rigging models need an NVIDIA GPU. Whether agents driving Blender locally can do the job
+instead is being researched (`research/blender-agent-rigging.md`). Not yet decided.
+
+### D24. Asset provenance manifest
+
+Every shipped asset has a manifest entry: model and version, licence, prompt, seed and any human
+edits. The manifest lives in the repository and an automatic check stops any asset without an
+entry from shipping.
+
+### D25. Weak copyright in generated assets is accepted
+
+Raw generated assets may be freely copyable. The game is protected through its code,
+human-written text, trademarks in the name and logo, and selection and arrangement. The world's
+names and writing are therefore written by a human, not generated.
+
+## Round 3: character rules, loot, world and tooling (2026-12-29)
+
+### D26. Six attributes, broad skill list
+
+Six attributes (strength, constitution, agility, intelligence, willpower, charisma; 3 to 18) set
+base chances for about twenty general skills plus weapon skills. Non-combat skills are kept and
+used in world-map events, dialogue, locks, traps and secrets. The list uses our own names.
+
+### D27. Classless heroes: origin plus profession
+
+A hero is built from an origin (an original people, giving one innate ability) and a profession
+(starting skills, gear and one heroic ability). There is no class lock: any hero can later learn
+any skill or ability. The slice ships a pre-built hero and companion; character creation comes
+later.
+
+### D28. Willpower and three kinds of rest
+
+Willpower points fuel heroic abilities and spells and do not regenerate passively.
+
+- Breather: seconds long, once per fight-free moment, restores a little willpower.
+- Camp rest: restores hit points and willpower, consumes supplies, only at marked safe spots in a
+  location or on the road.
+- Full rest: in town; restores everything, heals conditions, triggers skill improvement.
+
+Why: attrition between rests gives the small numbers their tension and ties locations to the
+journey.
+
+### D29. Risky magic
+
+A spell needs a skill roll in its school and costs willpower whether or not it succeeds. Extra
+willpower buys a stronger casting. A fumble causes a random mishap. Three original schools; one
+in the slice.
+
+### D30. Six conditions and the exert button
+
+Six conditions, one per attribute, are the main debuff system; each worsens that attribute's
+rolls until rested off. Enemy effects apply the same conditions. Pushing a roll is the exert
+button: while it is held, failed attack, parry, dodge and spell rolls are re-rolled
+automatically, each re-roll costing a condition.
+
+### D31. Sparse, meaningful loot
+
+Mundane gear is defined by type, material and condition. A modest random layer adds quality and
+at most two properties from a small pool (a skill bonus, a larger damage die, lighter, sturdier).
+Hand-designed magical items with unique effects are the prizes. Enemies mostly drop what they
+visibly carry, plus coin, supplies and crafting materials. No numeric affix treadmill.
+
+### D32. Durability and slot-based carrying
+
+Weapons and shields have durability, worn down by parrying and repaired in town or by a crafting
+skill in camp. Carrying capacity is a number of slots based on strength; there is no inventory
+grid.
+
+### D33. Direct movement
+
+Movement is direct (WASD or left stick). Attacks aim at the mouse cursor, or by right stick with
+soft lock-on. Click-to-move may be added as an option later.
+
+### D34. Modular levels
+
+Dungeons are assembled procedurally from hand-arranged room modules built from a shared kit of
+generated pieces. Towns and story locations are fixed. The slice's dungeon is built by hand from
+the kit before any generator is written.
+
+### D35. Tone and setting
+
+An original low-fantasy world: grounded and dangerous, with room for dry humour and strangeness
+(odd peoples, folk-tale monsters, ruins of an older age), drawing on Nordic folklore. Not
+grimdark.
+
+### D36. Henrik is the author
+
+Henrik writes the world's names, lore and dialogue. Agents may draft and edit under his
+direction; he revises and approves every shipped line. A setting document in `docs/` is the
+source agents write from.
+
+### D37. Content is data
+
+Skills, items, enemies, abilities, spells, events and routes are data files in Godot's text
+resource format, validated by automated tests. Adding content does not require code.
+
+### D38. Public repository with automated gates
+
+The repository is on GitHub and public to start with. Binary assets and generation sources
+(prompts, seeds, raw outputs) are in Git LFS. GDScript linting and formatting are enforced and
+unit tests run headlessly on every push. Agents work on branches; changes reach `main` only
+through pull requests that pass the checks.
+
+## Round 4: play details, project shape and first steps (2026-12-29)
+
+Decision numbers follow the question numbers of the session. D40 and D49 are recorded in round 5.
+
+### D39. Harrowgate is the working title
+
+A trademark check is needed before the name is used publicly (Harrogate is a real English town).
+
+### D41. Companion stances and orders
+
+Each companion has a stance (aggressive, defensive, support) and acts on its own. The player has
+three quick orders: attack my target, fall back to me, use your ability. Companions revive the
+hero automatically when they can, and never exert unless told to.
+
+### D42. Fixed action layout
+
+Main attack, off-hand or second attack, parry, dodge, exert, four ability or spell slots, a
+consumable, interact. Abilities beyond four are swapped in at rests.
+
+### D43. Small encounters
+
+Fights are packs of roughly three to eight enemies with distinct roles. Larger numbers are for
+weak swarm creatures only.
+
+### D44. Supplies and days
+
+The party has one abstract supplies counter, spent on travel and camp rests and restored by
+buying or foraging. A day counter advances with travel and rests and can drive events and
+deadlines. There is no torch or darkness management; darkness is an authored feature of specific
+locations.
+
+### D45. Simple economy, limited crafting
+
+One coin currency. Town merchants' prices respond to the bartering skill. Crafting is limited to
+repair, brewing potions and improving an item's condition; no new gear from recipes.
+
+### D46. Automatic saving only
+
+The game saves at rests, on entering or leaving a location and on quitting. One save per
+playthrough; no manual save-and-reload.
+
+Why: free reloading would undo risky magic, exerted rolls and fumbles.
+
+### D47. One difficulty plus assist options
+
+One tuned difficulty. Assist options (wider parry and dodge windows, slower death timer, more
+supplies) can be switched on without penalty.
+
+### D48. Content is organised as adventures
+
+An adventure is a self-contained bundle of POIs, events, quests and a conclusion. A light
+overarching thread links them. The game expands by adding adventures and regions. The slice is
+the first half of the first adventure.
+
+### D50. Release direction
+
+A free Steam demo built from the slice, then Early Access with the first region and adventure,
+growing by adventures towards 1.0. A direction, not a schedule; dates wait until after the slice.
+
+### D51. Two experiments before the slice
+
+Run in parallel:
+
+- A grey-box combat prototype (capsules, no art) to test whether D16 to D20 and D30 feel good in
+  real time.
+- An asset pipeline trial taking one humanoid, one monster and one prop from prompt to an
+  animated, manifest-recorded asset in Godot. It includes the five-mesh rigging test specified in
+  `research/blender-agent-rigging.md`.
+
+### D52. GUT and gdtoolkit
+
+Unit tests use GUT; linting and formatting use gdtoolkit.
+
+### D53. Rigging by headless Blender scripts (settles D23)
+
+Rigging is done locally by versioned Blender Python scripts run headlessly, written by agents.
+No cloud GPU. The official Blender MCP server is installed only as a debugging aid. Humanoids get
+one template skeleton with Godot's standard humanoid bone names, so that all share one animation
+library through Godot's retargeting. A rented GPU with an ML rigging model is the fallback if the
+pass rate in the trial is poor. Nothing here has been run yet.
+
+### D54. The bestiary follows the rigs
+
+Most enemies are humanoid-shaped and share the one skeleton. Other body types (quadruped, spider,
+serpent, winged) are added one at a time, each costing a template skeleton and an animation set.
+Skeleton-free creatures are animated by shaders. The slice uses humanoids plus one other body
+type for the boss.
+
+## Round 5: content pipeline with Content Studio (2026-12-29)
+
+Content Studio is Henrik's own tool (`../content-studio`, github.com/rmstdope/content-studio).
+It makes narration, music, images, sound effects and scene mixes, and writes them into the game
+repository.
+
+### D40 / D55. One public repository (amends D38)
+
+One public GitHub repository holds code, docs and generated assets, with an all-rights-reserved
+notice and no open-source licence. Blender scripts live in `tools/blender/` under GPL with their
+own licence file. Whether to go private is revisited at the end of the slice, before a Steam
+page goes up.
+
+Why: public repositories have free CI and Henrik wants no cost at this stage; Content Studio
+writes assets into the game repository, so a separate private asset store would fight the tool;
+at prototype stage the exposed assets are placeholders.
+
+### D49 / D56. Narrator and named characters are voiced
+
+A narrator voices world-map events, camp scenes and adventure openings and endings, in the role
+of a game master. Named characters have voiced dialogue. Generic townsfolk and combat chatter
+are text and non-verbal sounds. The game ships first in English with all text externalised;
+Swedish is the first translation, and narration is recorded in both.
+
+### D57. Cloud voices are an exception to D22
+
+Narration uses Fish Audio or ElevenLabs through Content Studio. Conditions: the plan in use
+permits commercial use; the plan and its terms are written into `asset-pipeline.md` before any
+line is recorded for shipping; prototype recordings stay on free tiers and are re-recorded
+later. Provider and plan are chosen once the slice has real lines.
+
+### D58. The 3D pipeline starts in Harrowgate
+
+Image to mesh, clean-up, rigging and import start as scripts in Harrowgate's `tools/`, writing
+lock entries in the same shape as Content Studio's. The pipeline moves into Content Studio as a
+new kind of content only after the D51 trial has proven it.
+
+### D59. The game feeds the studio
+
+Content Studio's parts are Harrowgate's adventures. A headless Godot script is the studio's
+refresh command: it writes the studio's lists (lines, tracks, images, effects, scenes) from the
+game's data files. A small Godot module reads the studio's manifests and scene mixes at runtime;
+the narration manifest's word timings drive subtitles.
+
+### D60. Uses of 2D images
+
+Content Studio's images are: concept sheets that feed the image-to-mesh step (one per character,
+creature and prop, in a fixed pose and view), item and ability icons, character portraits, the
+world map, event illustrations and Steam store art. Every mesh therefore has a recorded source
+image, and the look is set in one place.

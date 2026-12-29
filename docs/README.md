@@ -1,0 +1,18 @@
+# Harrowgate documentation
+
+Harrowgate (working title) is a real-time action RPG in the manner of Diablo 2, built on
+tabletop-style rules with small, flat numbers.
+
+| File                 | What it holds                                             |
+| -------------------- | --------------------------------------------------------- |
+| `game-design.md`     | The current design: structure, party, play, release       |
+| `rules.md`           | How the rules work in real time                           |
+| `tech-stack.md`      | Engine, language, architecture, repository and checks     |
+| `asset-pipeline.md`  | How art and audio are made, and under which licences      |
+| `decisions.md`       | Every settled decision with its reason, in order          |
+| `open-questions.md`  | What is not yet decided, and what will settle it          |
+| `GLOSSARY.md`        | The project's own terms                                   |
+| `research/`          | Research notes with sources                               |
+
+The area files describe the current state. `decisions.md` is the history: a decision is changed
+by adding a new entry, and the area files are then updated to match.
