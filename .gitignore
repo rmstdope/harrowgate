@@ -1,0 +1,15 @@
+# Godot
+.godot/
+*.translation
+export_presets.cfg
+/build/
+
+# Content Studio's working state
+content-studio/cache/
+
+# Python tooling
+__pycache__/
+.venv/
+
+# macOS
+.DS_Store
