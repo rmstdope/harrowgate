@@ -79,6 +79,38 @@ func _assert_a_miss(face: int, outcome: SkillCheck.Outcome) -> void:
 	assert_eq(dice.roll(20), twin.roll(20), "a miss rolls only the d20")
 
 
+func test_an_exerted_attack_is_rerolled_by_the_attacker() -> void:
+	var attacker: Combatant = _combatant()
+	var target: Combatant = _target()
+	var dice: Dice = Dice.new(_seed_rolling_both(20, 2))
+	var attack: Attack = Attack.roll(attacker, target, dice, Combatant.Attribute.CHARISMA)
+	assert_true(attack.exerted)
+	assert_eq(attack.face, 2)
+	assert_eq(attack.outcome, SkillCheck.Outcome.SUCCESS)
+	assert_gt(attack.damage_rolled(), 0)
+	assert_true(attacker.has_condition(Combatant.Attribute.CHARISMA))
+	assert_false(target.has_condition(Combatant.Attribute.CHARISMA))
+
+
+func test_the_attackers_condition_worsens_the_attack() -> void:
+	var attacker: Combatant = _combatant()
+	attacker.gain_condition(Combatant.Attribute.STRENGTH)
+	var attack: Attack = Attack.roll(attacker, _target(), Dice.new(_seed_rolling_both(2, 19)))
+	assert_false(attack.exerted)
+	assert_eq(attack.face, 19)
+	assert_null(attack.hit)
+
+
+## The first seed whose first two d20s show [param first] and [param second].
+func _seed_rolling_both(first: int, second: int) -> int:
+	for rng_seed: int in 100000:
+		var dice: Dice = Dice.new(rng_seed)
+		if dice.roll(20) == first and dice.roll(20) == second:
+			return rng_seed
+	fail_test("no seed rolls %d then %d" % [first, second])
+	return 0
+
+
 ## The first seed whose first d20 shows [param face].
 func _seed_rolling(face: int) -> int:
 	for rng_seed: int in 10000:
@@ -113,6 +145,6 @@ func _fighter(
 		HIT_POINTS,
 		armour,
 		attributes,
-		{skill: skill_value},
+		{skill: Skill.new(Combatant.Attribute.STRENGTH, skill_value)},
 		Weapon.new(skill, dice_count, dice_sides, 12)
 	)

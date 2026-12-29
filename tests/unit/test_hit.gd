@@ -60,10 +60,16 @@ func _target() -> Combatant:
 	var attributes: Dictionary[Combatant.Attribute, int] = {}
 	for attribute: Combatant.Attribute in Combatant.Attribute.values():
 		attributes[attribute] = 10
-	return Combatant.new(
-		HIT_POINTS,
-		ARMOUR,
-		attributes,
-		{SWORDS: SKILL, Combatant.EVADE: SKILL},
-		Weapon.new(SWORDS, 1, 6, 12)
+	return (
+		Combatant
+		. new(
+			HIT_POINTS,
+			ARMOUR,
+			attributes,
+			{
+				SWORDS: Skill.new(Combatant.Attribute.STRENGTH, SKILL),
+				Combatant.EVADE: Skill.new(Combatant.Attribute.AGILITY, SKILL),
+			},
+			Weapon.new(SWORDS, 1, 6, 12)
+		)
 	)
