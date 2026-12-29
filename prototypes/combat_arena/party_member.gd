@@ -319,14 +319,15 @@ func die() -> void:
 	died.emit()
 
 
-## Back to full hit points, with a whole weapon, no conditions, and ready to act.
+## Back to full hit points, with whole gear, no conditions, and ready to act.
 func restore() -> void:
 	combatant = Combatant.new(
 		combatant.max_hit_points,
 		combatant.armour,
 		combatant.attributes,
 		combatant.skills,
-		definition.weapon.build()
+		definition.weapon.build(),
+		definition.shield.build() if definition.shield != null else null
 	)
 	_stand_up()
 	changed.emit()
