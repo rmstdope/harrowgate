@@ -4,6 +4,9 @@ extends CharacterBody3D
 
 ## Emitted when an attack reached a target and was rolled.
 signal struck(result: StandInRules.AttackResult)
+signal hit_points_changed
+## Emitted at zero hit points.
+signal downed
 
 enum State { READY, WINDUP, RECOVERY }
 
@@ -18,6 +21,8 @@ var camera: Camera3D
 var enemies: Node3D
 ## Unit vector on the ground plane that the hero aims along.
 var facing: Vector3 = Vector3.FORWARD
+var hit_points: int = ArenaTuning.HERO_HIT_POINTS
+var armour: int = ArenaTuning.HERO_ARMOUR
 
 var _state: State = State.READY
 var _state_left: float = 0.0
@@ -27,6 +32,7 @@ var _weapon: MeshInstance3D
 
 
 func _ready() -> void:
+	axis_lock_linear_y = true
 	var capsule: CapsuleMesh = CapsuleMesh.new()
 	capsule.radius = RADIUS
 	capsule.height = HEIGHT
@@ -92,7 +98,7 @@ func strike() -> StandInRules.AttackResult:
 		ArenaTuning.HERO_DAMAGE_SIDES,
 		target.armour
 	)
-	var above: Vector3 = target.global_position + Vector3.UP * (ArenaEnemy.HEIGHT + 0.8)
+	var above: Vector3 = target.global_position + Vector3.UP * (target.height + 0.8)
 	var parent: Node3D = get_parent()
 	match result.outcome:
 		StandInRules.Outcome.CRITICAL:
@@ -107,6 +113,28 @@ func strike() -> StandInRules.AttackResult:
 	target.take_damage(result.damage)
 	struck.emit(result)
 	return result
+
+
+## Takes damage that armour has already been taken off.
+func take_damage(amount: int) -> void:
+	if amount <= 0 or hit_points == 0:
+		return
+	hit_points = maxi(hit_points - amount, 0)
+	hit_points_changed.emit()
+	if hit_points == 0:
+		downed.emit()
+		return
+	_material.albedo_color = Color.WHITE
+	var tween: Tween = create_tween()
+	tween.tween_property(_material, "albedo_color", BODY_COLOR, 0.2)
+
+
+## Back to full hit points and ready to act.
+func restore() -> void:
+	hit_points = ArenaTuning.HERO_HIT_POINTS
+	_material.albedo_color = BODY_COLOR
+	_enter(State.READY, 0.0)
+	hit_points_changed.emit()
 
 
 func _camera_relative(input: Vector2) -> Vector3:
@@ -180,7 +208,8 @@ func _target_in_reach() -> ArenaEnemy:
 			continue
 		var offset: Vector3 = enemy.global_position - global_position
 		offset.y = 0.0
-		var distance: float = offset.length()
+		# Measured to the enemy's surface, as if it were as thin as the hero.
+		var distance: float = maxf(offset.length() - (enemy.radius - RADIUS), 0.0)
 		if distance > ArenaTuning.ATTACK_RANGE or distance >= nearest_distance:
 			continue
 		if distance > 0.01 and facing.angle_to(offset) > half_arc:

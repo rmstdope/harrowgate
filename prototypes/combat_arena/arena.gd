@@ -1,16 +1,18 @@
 extends Node3D
 ## The grey-box combat arena [D51]: capsules on a floor, no art. The scene is built in code.
 ##
-## Run it with `godot --path .`. Pass `-- --shot=/some/file.png` to save a picture of the first
-## frames and quit, and `-- --seed=N` to fix the dice.
+## Run it with `godot --path .`. Pass `-- --seed=N` to fix the dice, and
+## `-- --shot=/some/file.png` to save a picture and quit; `--shot-after=N` sets after how many
+## frames (20 unless given).
 
 const CONTROLS: String = (
 	"Move: WASD or left stick    Aim: mouse or right stick    "
 	+ "Attack: left mouse button, or X or right trigger"
 )
 
-## Where a pack appears: up the screen from the hero's starting point.
-const PACK_CENTRE: Vector3 = Vector3(-5.0, 0.0, -5.0)
+## Where a pack appears: up the screen from the hero, far enough to see it coming.
+const PACK_OFFSET: Vector3 = Vector3(-7.0, 0.0, -7.0)
+const PACK_SPREAD: float = 2.5
 ## Two-metre squares on the floor, so that movement and distance can be read.
 const FLOOR_SHADER: String = """
 shader_type spatial;
@@ -31,6 +33,7 @@ var enemies: Node3D
 var _camera: Camera3D
 var _camera_offset: Vector3
 var _roll_label: Label
+var _hit_points_label: Label
 var _respawn_left: float = 0.0
 var _dice: Dice
 
@@ -52,6 +55,8 @@ func _ready() -> void:
 	hero.camera = _camera
 	hero.enemies = enemies
 	hero.struck.connect(_on_hero_struck)
+	hero.hit_points_changed.connect(_show_hero_hit_points)
+	hero.downed.connect(_on_hero_downed)
 	add_child(hero)
 
 	_build_hud()
@@ -74,11 +79,21 @@ func _process(delta: float) -> void:
 
 
 func _spawn_pack() -> void:
-	for index: int in ArenaTuning.PACK_SIZE:
-		var enemy: ArenaEnemy = ArenaEnemy.new()
-		var angle: float = TAU * float(index) / float(ArenaTuning.PACK_SIZE)
+	var size: int = ArenaTuning.PACK_HUMANOIDS + ArenaTuning.PACK_MONSTERS
+	for index: int in size:
+		var enemy: ArenaEnemy = null
+		if index < ArenaTuning.PACK_HUMANOIDS:
+			enemy = ArenaEnemy.humanoid()
+		else:
+			enemy = ArenaEnemy.monster()
+		enemy.hero = hero
+		enemy.dice = _dice
+		var angle: float = TAU * float(index) / float(size)
+		# Placed before it enters the scene: a body that appears on top of another is flung away.
+		enemy.position = (
+			hero.position + PACK_OFFSET + Vector3(cos(angle), 0.0, sin(angle)) * PACK_SPREAD
+		)
 		enemies.add_child(enemy)
-		enemy.position = Vector3(cos(angle), 0.0, sin(angle)) * 4.0 + PACK_CENTRE
 	_respawn_left = ArenaTuning.PACK_RESPAWN_DELAY
 
 
@@ -95,6 +110,23 @@ func _on_hero_struck(result: StandInRules.AttackResult) -> void:
 			outcome = "fumble"
 	_roll_label.text = (
 		"Rolled %d against skill %d: %s" % [result.roll, ArenaTuning.HERO_WEAPON_SKILL, outcome]
+	)
+
+
+## Stands in for dying [D20] until that is built: the hero is restored and the pack starts over.
+func _on_hero_downed() -> void:
+	var above: Vector3 = hero.global_position + Vector3.UP * (ArenaHero.HEIGHT + 1.2)
+	FloatingText.spawn(self, above, "Down", Color(0.9, 0.15, 0.1))
+	for enemy: Node in enemies.get_children():
+		enemy.queue_free()
+	hero.position = Vector3.ZERO
+	hero.restore()
+	_respawn_left = ArenaTuning.PACK_RESPAWN_DELAY
+
+
+func _show_hero_hit_points() -> void:
+	_hit_points_label.text = (
+		"Hit points: %d of %d" % [hero.hit_points, ArenaTuning.HERO_HIT_POINTS]
 	)
 
 
@@ -170,9 +202,12 @@ func _build_hud() -> void:
 	var column: VBoxContainer = VBoxContainer.new()
 	column.position = Vector2(16.0, 12.0)
 	layer.add_child(column)
-	_roll_label = _hud_label("Attack a dummy to see the roll.")
+	_roll_label = _hud_label("Attack an enemy to see the roll.")
+	_hit_points_label = _hud_label("")
 	column.add_child(_hud_label(CONTROLS))
+	column.add_child(_hit_points_label)
 	column.add_child(_roll_label)
+	_show_hero_hit_points()
 
 
 func _hud_label(text: String) -> Label:
@@ -193,7 +228,7 @@ func _argument(key: String, fallback: String) -> String:
 
 
 func _save_picture(path: String) -> void:
-	for _frame: int in 20:
+	for _frame: int in int(_argument("shot-after", "20")):
 		await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png(path)
 	get_tree().quit()

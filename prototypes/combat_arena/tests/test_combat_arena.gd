@@ -30,9 +30,10 @@ func test_stand_in_attack_follows_the_roll() -> void:
 func test_arena_starts_with_a_hero_and_a_pack() -> void:
 	var arena: Node3D = add_child_autofree(ARENA.instantiate())
 	await wait_physics_frames(2)
-	assert_not_null(arena.get("hero"))
+	var hero: ArenaHero = arena.get("hero")
+	assert_almost_eq(hero.global_position, Vector3.ZERO, Vector3.ONE * 0.01)
 	var enemies: Node3D = arena.get("enemies")
-	assert_eq(enemies.get_child_count(), ArenaTuning.PACK_SIZE)
+	assert_eq(enemies.get_child_count(), ArenaTuning.PACK_HUMANOIDS + ArenaTuning.PACK_MONSTERS)
 
 
 func test_hero_moves_while_a_direction_is_held() -> void:
@@ -74,3 +75,77 @@ func test_strike_reaches_nothing_behind_the_hero() -> void:
 		enemy.global_position = hero.global_position + Vector3(0.0, 0.0, 1.5)
 	hero.facing = Vector3.FORWARD
 	assert_null(hero.strike())
+
+
+func test_enemies_close_in_on_the_hero() -> void:
+	var arena: Node3D = add_child_autofree(ARENA.instantiate())
+	var hero: ArenaHero = arena.get("hero")
+	var enemies: Node3D = arena.get("enemies")
+	await wait_physics_frames(2)
+	var enemy: ArenaEnemy = enemies.get_child(0)
+	var before: float = enemy.global_position.distance_to(hero.global_position)
+	await wait_physics_frames(30)
+	var after: float = enemy.global_position.distance_to(hero.global_position)
+	assert_lt(after, before - 1.0)
+
+
+func test_enemies_hurt_a_hero_who_stands_still() -> void:
+	var arena: Node3D = add_child_autofree(ARENA.instantiate())
+	var hero: ArenaHero = arena.get("hero")
+	watch_signals(hero)
+	var frames: int = 0
+	while get_signal_emit_count(hero, "hit_points_changed") == 0 and frames < 1800:
+		await wait_physics_frames(30)
+		frames += 30
+	assert_signal_emitted(hero, "hit_points_changed")
+
+
+func test_telegraphed_attack_hits_a_hero_in_its_area() -> void:
+	var arena: Node3D = add_child_autofree(ARENA.instantiate())
+	var hero: ArenaHero = arena.get("hero")
+	await wait_physics_frames(2)
+	var monster: ArenaEnemy = _lone_monster(arena)
+	hero.armour = 0
+	monster.global_position = hero.global_position + Vector3(0.0, 0.0, 3.0)
+	monster.facing = Vector3.FORWARD
+	monster.begin_attack()
+	monster.land_attack()
+	assert_lt(hero.hit_points, ArenaTuning.HERO_HIT_POINTS)
+
+
+func test_telegraphed_attack_misses_a_hero_who_left_its_area() -> void:
+	var arena: Node3D = add_child_autofree(ARENA.instantiate())
+	var hero: ArenaHero = arena.get("hero")
+	await wait_physics_frames(2)
+	var monster: ArenaEnemy = _lone_monster(arena)
+	hero.armour = 0
+	monster.global_position = hero.global_position + Vector3(0.0, 0.0, 3.0)
+	monster.facing = Vector3.FORWARD
+	monster.begin_attack()
+	hero.global_position += Vector3(4.0, 0.0, 0.0)
+	monster.land_attack()
+	assert_eq(hero.hit_points, ArenaTuning.HERO_HIT_POINTS)
+
+
+func test_hero_at_zero_hit_points_is_restored_and_the_pack_starts_over() -> void:
+	var arena: Node3D = add_child_autofree(ARENA.instantiate())
+	var hero: ArenaHero = arena.get("hero")
+	var enemies: Node3D = arena.get("enemies")
+	await wait_physics_frames(2)
+	hero.take_damage(99)
+	assert_eq(hero.hit_points, ArenaTuning.HERO_HIT_POINTS)
+	await wait_physics_frames(2)
+	assert_eq(enemies.get_child_count(), 0)
+
+
+## Removes every enemy but one monster and returns it.
+func _lone_monster(arena: Node3D) -> ArenaEnemy:
+	var enemies: Node3D = arena.get("enemies")
+	var monster: ArenaEnemy = null
+	for child: Node in enemies.get_children():
+		var enemy: ArenaEnemy = child
+		if monster == null and enemy.kind == ArenaEnemy.Kind.MONSTER:
+			monster = enemy
+		else:
+			enemy.free()
+	return monster
