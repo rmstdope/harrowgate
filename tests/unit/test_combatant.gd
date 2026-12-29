@@ -5,9 +5,11 @@ const SWORDS: StringName = &"placeholder_swords"
 
 func test_a_combatant_holds_what_it_was_made_with() -> void:
 	var weapon: Weapon = Weapon.new(SWORDS, 1, 8, 12)
-	var combatant: Combatant = Combatant.new(
-		14, 2, _attributes(), {SWORDS: 12, Combatant.EVADE: 9}, weapon
-	)
+	var skills: Dictionary[StringName, Skill] = {
+		SWORDS: Skill.new(Combatant.Attribute.STRENGTH, 12),
+		Combatant.EVADE: Skill.new(Combatant.Attribute.AGILITY, 9),
+	}
+	var combatant: Combatant = Combatant.new(14, 2, _attributes(), skills, weapon)
 	assert_eq(combatant.max_hit_points, 14)
 	assert_eq(combatant.hit_points, 14)
 	assert_eq(combatant.armour, 2)
@@ -15,6 +17,7 @@ func test_a_combatant_holds_what_it_was_made_with() -> void:
 	assert_eq(combatant.attributes[Combatant.Attribute.CHARISMA], 8)
 	assert_eq(combatant.skill_value(SWORDS), 12)
 	assert_eq(combatant.skill_value(Combatant.EVADE), 9)
+	assert_eq(combatant.skill_attribute(Combatant.EVADE), Combatant.Attribute.AGILITY)
 	assert_eq(combatant.weapon.skill, SWORDS)
 	assert_eq(combatant.weapon.damage_count, 1)
 	assert_eq(combatant.weapon.damage_sides, 8)
@@ -31,14 +34,32 @@ func test_a_combatant_may_carry_a_shield() -> void:
 
 func test_combatants_made_from_one_table_do_not_share_it() -> void:
 	var attributes: Dictionary[Combatant.Attribute, int] = _attributes()
-	var skills: Dictionary[StringName, int] = {SWORDS: 12}
+	var skills: Dictionary[StringName, Skill] = {
+		SWORDS: Skill.new(Combatant.Attribute.STRENGTH, 12)
+	}
 	var combatant: Combatant = Combatant.new(
 		14, 2, attributes, skills, Weapon.new(SWORDS, 1, 8, 12)
 	)
 	attributes[Combatant.Attribute.STRENGTH] = 3
-	skills[SWORDS] = 1
+	skills[SWORDS] = Skill.new(Combatant.Attribute.STRENGTH, 1)
 	assert_eq(combatant.attributes[Combatant.Attribute.STRENGTH], 15)
 	assert_eq(combatant.skill_value(SWORDS), 12)
+
+
+func test_a_combatant_has_the_conditions_it_gains() -> void:
+	var combatant: Combatant = _combatant(14, 2)
+	assert_false(combatant.has_condition(Combatant.Attribute.WILLPOWER))
+	combatant.gain_condition(Combatant.Attribute.WILLPOWER)
+	assert_true(combatant.has_condition(Combatant.Attribute.WILLPOWER))
+	assert_false(combatant.has_condition(Combatant.Attribute.STRENGTH))
+
+
+func test_a_combatant_can_exert_until_it_has_all_six_conditions() -> void:
+	var combatant: Combatant = _combatant(14, 2)
+	for attribute: Combatant.Attribute in Combatant.Attribute.values():
+		assert_true(combatant.can_exert())
+		combatant.gain_condition(attribute)
+	assert_false(combatant.can_exert())
 
 
 func test_damage_is_lowered_by_armour() -> void:

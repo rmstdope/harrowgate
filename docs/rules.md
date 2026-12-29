@@ -86,10 +86,12 @@ gives a stronger casting. A fumble causes a random mishap. Three schools [D29].
 ## Conditions and exerting
 
 Six conditions, one per attribute, lasting until rested off. A character with a condition rolls
-two d20 for any skill based on that attribute, and the worse result counts [D66].
+two d20 for any skill based on that attribute, and the worse result counts [D66]. A death roll is
+not a skill roll, so no condition touches it.
 Enemy effects such as fear and poison apply these same conditions. While the exert button is
 held, failed attack, parry, dodge and spell rolls are re-rolled automatically, and each re-roll
-gives the character a condition [D30].
+gives the character a condition [D30]. A fumble is a failed roll. A roll is re-rolled once, and
+the condition it costs counts from the next roll. A character with all six cannot exert.
 
 ## Gear
 

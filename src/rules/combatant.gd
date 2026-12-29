@@ -17,10 +17,13 @@ var death_failures: int
 ## Taken off the damage of every hit.
 var armour: int
 var attributes: Dictionary[Attribute, int]
-var skills: Dictionary[StringName, int]
+var skills: Dictionary[StringName, Skill]
 var weapon: Weapon
 ## Null when no shield is carried.
 var shield: Shield
+
+## The attributes whose condition the combatant has.
+var _conditions: Array[Attribute] = []
 
 
 ## Starts at full hit points. The two tables are copied.
@@ -28,7 +31,7 @@ func _init(
 	starting_hit_points: int,
 	armour_value: int,
 	attribute_values: Dictionary[Attribute, int],
-	skill_values: Dictionary[StringName, int],
+	skill_values: Dictionary[StringName, Skill],
 	held_weapon: Weapon,
 	held_shield: Shield = null
 ) -> void:
@@ -43,8 +46,26 @@ func _init(
 
 
 func skill_value(skill: StringName) -> int:
-	assert(skills.has(skill), "No value for the skill %s." % skill)
-	return skills[skill]
+	return _skill(skill).value
+
+
+func skill_attribute(skill: StringName) -> Attribute:
+	return _skill(skill).attribute
+
+
+## A condition is named by the attribute whose skills it worsens.
+func has_condition(attribute: Attribute) -> bool:
+	return attribute in _conditions
+
+
+func gain_condition(attribute: Attribute) -> void:
+	assert(not has_condition(attribute), "The combatant already has that condition.")
+	_conditions.append(attribute)
+
+
+## Exerting costs a condition, so one with all of them has nothing left to pay with.
+func can_exert() -> bool:
+	return _conditions.size() < Attribute.size()
 
 
 ## Takes one hit of [param damage], less armour, and returns the hit points lost.
@@ -86,6 +107,11 @@ func death_roll(dice: Dice) -> SkillCheck.Outcome:
 func save_by_ally() -> void:
 	assert(is_dying(), "Only a dying combatant can be saved.")
 	_revive()
+
+
+func _skill(skill: StringName) -> Skill:
+	assert(skills.has(skill), "No value for the skill %s." % skill)
+	return skills[skill]
 
 
 func _revive() -> void:

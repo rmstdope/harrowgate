@@ -121,6 +121,48 @@ func test_nothing_left_to_parry_with_is_refused_and_a_dodge_is_still_open() -> v
 		assert_not_null(Defence.dodge(hit, dice))
 
 
+func test_an_exerted_parry_is_rerolled_and_pays_durability_once() -> void:
+	var defender: Combatant = _defender(Shield.new(DURABILITY))
+	var hit: Hit = Hit.new(defender, DAMAGE, true)
+	var dice: Dice = Dice.new(_seed_rolling_both(19, 2))
+	var defence: Defence = Defence.parry(hit, dice, Combatant.Attribute.AGILITY)
+	assert_true(defence.exerted)
+	assert_eq(defence.face, 2)
+	assert_true(defence.stopped_the_hit())
+	assert_eq(hit.apply(), 0)
+	assert_true(defender.has_condition(Combatant.Attribute.AGILITY))
+	_assert_durability(defender, DURABILITY - 1, DURABILITY)
+
+
+func test_an_exerted_dodge_is_rerolled() -> void:
+	var defender: Combatant = _defender()
+	var hit: Hit = Hit.new(defender, DAMAGE, true)
+	var dice: Dice = Dice.new(_seed_rolling_both(20, 2))
+	var defence: Defence = Defence.dodge(hit, dice, Combatant.Attribute.STRENGTH)
+	assert_true(defence.exerted)
+	assert_true(defence.stopped_the_hit())
+	assert_eq(hit.apply(), 0)
+	assert_true(defender.has_condition(Combatant.Attribute.STRENGTH))
+
+
+func test_a_refused_defence_costs_no_condition() -> void:
+	var defender: Combatant = _defender()
+	var hit: Hit = Hit.new(defender, DAMAGE, false)
+	assert_null(Defence.parry(hit, Dice.new(1), Combatant.Attribute.STRENGTH))
+	assert_null(Defence.dodge(hit, Dice.new(1), Combatant.Attribute.STRENGTH))
+	assert_false(defender.has_condition(Combatant.Attribute.STRENGTH))
+
+
+## The first seed whose first two d20s show [param first] and [param second].
+func _seed_rolling_both(first: int, second: int) -> int:
+	for rng_seed: int in 100000:
+		var dice: Dice = Dice.new(rng_seed)
+		if dice.roll(20) == first and dice.roll(20) == second:
+			return rng_seed
+	fail_test("no seed rolls %d then %d" % [first, second])
+	return 0
+
+
 func _assert_refused(hit: Hit) -> void:
 	var dice: Dice = Dice.new(1)
 	assert_null(Defence.parry(hit, dice))
@@ -146,11 +188,17 @@ func _defender(shield: Shield = null) -> Combatant:
 	var attributes: Dictionary[Combatant.Attribute, int] = {}
 	for attribute: Combatant.Attribute in Combatant.Attribute.values():
 		attributes[attribute] = 10
-	return Combatant.new(
-		HIT_POINTS,
-		ARMOUR,
-		attributes,
-		{SWORDS: WEAPON_SKILL, Combatant.EVADE: EVADE_SKILL},
-		Weapon.new(SWORDS, 1, 6, DURABILITY),
-		shield
+	return (
+		Combatant
+		. new(
+			HIT_POINTS,
+			ARMOUR,
+			attributes,
+			{
+				SWORDS: Skill.new(Combatant.Attribute.STRENGTH, WEAPON_SKILL),
+				Combatant.EVADE: Skill.new(Combatant.Attribute.AGILITY, EVADE_SKILL),
+			},
+			Weapon.new(SWORDS, 1, 6, DURABILITY),
+			shield
+		)
 	)

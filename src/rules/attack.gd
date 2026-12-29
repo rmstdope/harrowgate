@@ -7,31 +7,37 @@ var face: int
 var outcome: SkillCheck.Outcome
 ## The pending hit. Null on a failure or a fumble.
 var hit: Hit
+## Whether the attacker's exerting re-rolled it.
+var exerted: bool
 
 
-func _init(rolled_face: int, rolled_outcome: SkillCheck.Outcome, pending_hit: Hit) -> void:
-	face = rolled_face
-	outcome = rolled_outcome
+func _init(skill_roll: SkillRoll, pending_hit: Hit) -> void:
+	face = skill_roll.face
+	outcome = skill_roll.outcome
+	exerted = skill_roll.exerted
 	hit = pending_hit
 
 
 ## Rolls [param attacker]'s weapon skill and, on a success or a critical, the weapon's damage.
-## Nothing is taken from [param target] until the hit is applied.
-static func roll(attacker: Combatant, target: Combatant, dice: Dice) -> Attack:
+## Nothing is taken from [param target] until the hit is applied. [param exert_condition] is the
+## attacker's, as for [method SkillRoll.roll].
+static func roll(
+	attacker: Combatant,
+	target: Combatant,
+	dice: Dice,
+	exert_condition: int = SkillRoll.NOT_EXERTING
+) -> Attack:
 	var weapon: Weapon = attacker.weapon
-	var rolled_face: int = SkillCheck.roll_face(dice)
-	var rolled_outcome: SkillCheck.Outcome = SkillCheck.outcome_of(
-		rolled_face, attacker.skill_value(weapon.skill)
-	)
+	var skill_roll: SkillRoll = SkillRoll.roll(attacker, weapon.skill, dice, exert_condition)
 	var pending_hit: Hit = null
-	match rolled_outcome:
+	match skill_roll.outcome:
 		SkillCheck.Outcome.SUCCESS:
 			var damage: int = dice.roll_sum(weapon.damage_count, weapon.damage_sides)
 			pending_hit = Hit.new(target, damage, true)
 		SkillCheck.Outcome.CRITICAL:
 			var damage: int = dice.roll_sum(weapon.damage_count * 2, weapon.damage_sides)
 			pending_hit = Hit.new(target, damage, false)
-	return Attack.new(rolled_face, rolled_outcome, pending_hit)
+	return Attack.new(skill_roll, pending_hit)
 
 
 ## The damage rolled, before armour. Zero on a miss.
