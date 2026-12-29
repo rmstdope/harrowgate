@@ -25,6 +25,16 @@ func _init(rolled_face: int, rolled_outcome: SkillCheck.Outcome, was_exerted: bo
 static func roll(
 	combatant: Combatant, skill: StringName, dice: Dice, exert_condition: int = NOT_EXERTING
 ) -> SkillRoll:
+	# Checked before any die, so that a stale choice does not wait for a failure to be seen. With
+	# all six held every choice is held, and there is no re-roll to pay for.
+	assert(
+		(
+			exert_condition == NOT_EXERTING
+			or not combatant.can_exert()
+			or not combatant.has_condition(exert_condition as Combatant.Attribute)
+		),
+		"Exerting needs a condition the combatant does not have."
+	)
 	var based_on: Combatant.Attribute = combatant.skill_attribute(skill)
 	var worse_of_two: bool = combatant.has_condition(based_on)
 	var target_value: int = combatant.skill_value(skill)

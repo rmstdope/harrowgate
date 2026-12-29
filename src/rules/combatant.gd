@@ -23,7 +23,7 @@ var weapon: Weapon
 var shield: Shield
 
 ## The attributes whose condition the combatant has.
-var _conditions: Array[Attribute] = []
+var _conditions: Dictionary[Attribute, bool] = {}
 
 
 ## Starts at full hit points. The two tables are copied.
@@ -55,12 +55,12 @@ func skill_attribute(skill: StringName) -> Attribute:
 
 ## A condition is named by the attribute whose skills it worsens.
 func has_condition(attribute: Attribute) -> bool:
-	return attribute in _conditions
+	return _conditions.has(attribute)
 
 
 func gain_condition(attribute: Attribute) -> void:
 	assert(not has_condition(attribute), "The combatant already has that condition.")
-	_conditions.append(attribute)
+	_conditions[attribute] = true
 
 
 ## Exerting costs a condition, so one with all of them has nothing left to pay with.
