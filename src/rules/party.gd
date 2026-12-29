@@ -44,6 +44,17 @@ func take_camp_rest() -> bool:
 	return true
 
 
+## Brings each living member back to full hit points and willpower points, heals every
+## condition and makes the breather available again. It costs no supplies. Whether the party is
+## in town is the caller's to judge.
+func take_full_rest() -> void:
+	for member: Combatant in members:
+		if not member.is_dead():
+			member.recover_fully()
+			member.heal_conditions()
+	make_breather_available()
+
+
 ## For the camp rest and the full rest to call.
 func make_breather_available() -> void:
 	breather_available = true
