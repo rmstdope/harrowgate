@@ -437,3 +437,10 @@ and the worse result counts. More than one condition on the same roll changes no
 
 Why: it needs no arithmetic on screen and keeps skill values readable. Whether it feels right
 is a question for the prototype.
+
+### D67. A parry wears the shield first, and a broken shield is passed over
+
+A parry costs one point of durability, from the shield. A shield at zero is ignored: the weapon
+parries and pays. A parry is refused only when neither has durability left.
+
+Why: a broken shield should not take away the parry of a sound weapon.

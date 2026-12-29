@@ -28,6 +28,10 @@ roll means the hit lands. A short recovery follows either [D18].
 | Parry   | Weapon skill  | Weapon or shield durability  |
 | Dodge   | Evade skill   | None beyond the recovery     |
 
+A hit takes one parry or dodge at most. A parry costs one point of durability whatever the roll,
+from the shield, or from the weapon when there is no shield or the shield is at zero. With nothing
+left to pay it there is no parry [D67].
+
 Each armour has a flat value, taken off the damage of every hit. A hit can be reduced to zero
 [D64].
 
