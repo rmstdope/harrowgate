@@ -38,10 +38,10 @@ func test_a_full_rest_takes_a_member_with_no_weapon_or_shield() -> void:
 	assert_null(member.shield)
 
 
-func test_a_camp_rest_repairs_nothing() -> void:
+func test_a_camp_rest_with_nothing_named_repairs_nothing() -> void:
 	var party: Party = _party_with_worn_gear(1)
 	party.supplies = 1
-	party.take_camp_rest()
+	assert_true(party.take_camp_rest())
 	assert_eq([party.members[0].weapon.durability, party.members[0].shield.durability], [3, 0])
 
 
@@ -75,10 +75,12 @@ func test_a_camp_rest_refuses_gear_the_party_does_not_have() -> void:
 	party.supplies = 1
 	party.breather_available = false
 	party.members[0].take_damage(5)
+	party.members[0].willpower_points = 0
 	assert_false(party.take_camp_rest(stranger))
 	assert_eq(stranger.durability, 3)
 	assert_eq(_durabilities(party), [3, 0])
 	assert_eq([party.supplies, party.members[0].hit_points], [1, 9])
+	assert_eq(party.members[0].willpower_points, 0)
 	assert_false(party.breather_available)
 
 

@@ -88,7 +88,8 @@ once; a camp rest or a full rest makes it available again [D70].
 A camp rest brings a dying member back to full hit points. A dead member stays dead.
 A full rest repairs every weapon and shield the party holds or carries to the durability it
 started with, at no cost [D78]. A camp rest repairs one weapon or shield of the player's choice to
-the durability it started with, with no crafting skill [D79].
+the durability it started with, with no crafting skill; a dead member's gear can be chosen, and a
+choice the party does not have is refused, with no rest taken [D79].
 
 ## Magic
 

@@ -578,7 +578,8 @@ back, and a rest in town is where the other costs of a fight are already removed
 
 A camp rest repairs one weapon or shield of the player's choice to the durability it started
 with. It needs no crafting skill for now, which changes D32. With none chosen nothing is
-repaired. A choice the party does not hold or carry is refused, and the rest is not taken.
+repaired. A dead member's gear can be chosen. A choice the party does not hold or carry is refused, and the
+rest is not taken.
 
 Why: the road needs some way to mend what a parry wears, and one item a rest keeps the choice
 meaningful while repairing everything stays a reason to go to town [D78].
