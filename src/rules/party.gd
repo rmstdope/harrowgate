@@ -45,9 +45,9 @@ func take_camp_rest() -> bool:
 
 
 ## Brings each living member back to full hit points and willpower points, heals every
-## condition, makes its improvement checks and makes the breather available again. Every member's
-## weapon and shield are repaired, a dead member's too. It costs no supplies. The checks are
-## returned member by member. Whether the party is in town is the caller's to judge.
+## condition, makes its improvement checks and makes the breather available again. Every weapon and
+## shield a member holds or carries is repaired, a dead member's too. It costs no supplies. The
+## checks are returned member by member. Whether the party is in town is the caller's to judge.
 func take_full_rest(dice: Dice) -> Array[ImprovementCheck]:
 	var checks: Array[ImprovementCheck] = []
 	for member: Combatant in members:
@@ -61,10 +61,13 @@ func take_full_rest(dice: Dice) -> Array[ImprovementCheck]:
 
 
 func _repair_gear(member: Combatant) -> void:
-	if member.weapon != null:
-		member.weapon.repair()
-	if member.shield != null:
-		member.shield.repair()
+	var gear: Array[Item] = member.inventory.items()
+	gear.append_array([member.weapon, member.shield])
+	for item: Item in gear:
+		if item is Weapon:
+			(item as Weapon).repair()
+		elif item is Shield:
+			(item as Shield).repair()
 
 
 ## For the camp rest and the full rest to call.

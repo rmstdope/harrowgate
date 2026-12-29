@@ -23,6 +23,7 @@ The project's own terms. Use these words, with these meanings, in docs and code.
 | Rest point     | Where the party last rested, and where it returns after a wipe.                      |
 | Exert          | Holding a button so that failed rolls are re-rolled, each re-roll costing a condition. |
 | Condition      | One of six debuffs, one per attribute, lasting until rested off.                     |
+| Item slot      | Room for one item, or one stack of an item that stacks. A character has as many as their strength. |
 | Mishap         | What a fumbled casting does to the caster.                                           |
 | Breather       | The shortest rest: seconds long, restores a little willpower.                        |
 | Camp rest      | A rest at a marked safe spot or on the road; costs supplies.                         |
