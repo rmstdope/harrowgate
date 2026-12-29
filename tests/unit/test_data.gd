@@ -17,6 +17,8 @@ func test_every_definition_under_data_builds() -> void:
 			assert_gt((definition as ShieldDefinition).build().durability, 0, path)
 		elif definition is CombatantDefinition:
 			_check_combatant(definition as CombatantDefinition, path)
+		elif definition is SpellDefinition:
+			_check_spell((definition as SpellDefinition).build(), path)
 		else:
 			fail_test("%s is not a definition this test knows" % path)
 
@@ -29,6 +31,7 @@ func _definition_properties() -> PackedStringArray:
 		ShieldDefinition.new(),
 		CombatantDefinition.new(),
 		SkillDefinition.new(),
+		SpellDefinition.new(),
 	]:
 		for property: Dictionary in definition.get_property_list():
 			names.append(property["name"])
@@ -47,6 +50,13 @@ func _check_weapon(weapon: Weapon, path: String) -> void:
 	assert_gt(weapon.damage_count, 0, path)
 	assert_gt(weapon.damage_sides, 0, path)
 	assert_gt(weapon.durability, 0, path)
+
+
+func _check_spell(spell: Spell, path: String) -> void:
+	assert_ne(spell.skill, &"", path)
+	assert_gt(spell.willpower_cost_per_level, 0, path)
+	assert_gt(spell.damage_count, 0, path)
+	assert_gt(spell.damage_sides, 0, path)
 
 
 func _check_combatant(definition: CombatantDefinition, path: String) -> void:

@@ -489,3 +489,11 @@ combatant. The first entries are placeholders taken from the combat prototype.
 
 Why: content can then be added and tuned without touching code, and the numbers the prototype
 finds have one place to live.
+
+### D74. Each spell says whether it can be defended
+
+A spell's definition says whether its hit can be parried or dodged. A thrown bolt of fire can;
+an area spell such as a whirlwind cannot. Spells are Godot text resources in `data/`, as in D73.
+
+Why: whether a spell can be avoided by a defence depends on what it does, so one rule for all
+spells would be wrong for some of them.
