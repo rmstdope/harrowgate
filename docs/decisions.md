@@ -497,3 +497,18 @@ an area spell such as a whirlwind cannot. Spells are Godot text resources in `da
 
 Why: whether a spell can be avoided by a defence depends on what it does, so one rule for all
 spells would be wrong for some of them.
+
+## Round 8: casting (2026-12-29)
+
+### D75. A casting's cost and its critical
+
+A casting takes the spell's willpower cost whether or not the roll succeeds [D29]. A caster with
+too few willpower points cannot cast: nothing is rolled or spent. A re-roll from exerting costs no
+more willpower. The hit can be parried or dodged only if the spell says so [D74].
+
+When the roll that counts is a critical, the damage dice are rolled twice and added, the casting
+costs no willpower and the target cannot defend, whatever the spell says. There is no extra
+action. The caster must still have the willpower to begin the casting.
+
+Why: a critical should pay off for a caster as it does for an attack [D62], and the saved
+willpower is a reward that needs no new action or timing.
