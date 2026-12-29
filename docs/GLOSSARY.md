@@ -19,7 +19,7 @@ The project's own terms. Use these words, with these meanings, in docs and code.
 | Fumble         | A rolled 20. On an attack: a long recovery.                                          |
 | Death roll     | A roll against constitution made by a dying character.                               |
 | Dying          | The state at zero hit points, resolved by death rolls.                               |
-| Rest point     | Where the party returns after a wipe and where skill improvement is checked.         |
+| Rest point     | Where the party last rested, and where it returns after a wipe.                      |
 | Exert          | Holding a button so that failed rolls are re-rolled, each re-roll costing a condition. |
 | Condition      | One of six debuffs, one per attribute, lasting until rested off.                     |
 | Breather       | The shortest rest: seconds long, restores a little willpower.                        |
