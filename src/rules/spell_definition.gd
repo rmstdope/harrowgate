@@ -8,7 +8,7 @@ extends Resource
 @export var willpower_cost_per_level: int
 @export var damage_count: int
 @export var damage_sides: int
-## Whether the target may parry or dodge the hit [D74].
+## Whether the target may parry or dodge the hit [D74]. A file that leaves it out says no.
 @export var can_be_defended: bool
 
 
