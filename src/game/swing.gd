@@ -1,0 +1,55 @@
+class_name Swing
+extends RefCounted
+## The timing of the main attack [D16]: ready, winding up, then the strike and the recovery. A
+## fumble has the long recovery [D63]. The times are the combat prototype's [D75].
+
+enum State { READY, WINDUP, RECOVERY, FUMBLE }
+
+## Seconds.
+const WINDUP: float = 0.12
+const RECOVERY: float = 0.28
+const FUMBLE_HOLD: float = 1.2
+
+var state: State = State.READY
+## Seconds since the last strike that swept, or INF.
+var since_strike: float = INF
+
+var _left: float = 0.0
+
+
+## Lets [param delta] seconds pass, with attack held or not. True when the strike lands now.
+func advance(delta: float, held: bool) -> bool:
+	since_strike += delta
+	var strikes: bool = false
+	if state != State.READY:
+		_left -= delta
+		if _left <= 0.0:
+			if state == State.WINDUP:
+				strikes = true
+				since_strike = 0.0
+				_enter(State.RECOVERY, RECOVERY)
+			else:
+				state = State.READY
+	if state == State.READY and held:
+		_enter(State.WINDUP, WINDUP)
+	return strikes
+
+
+## The strike that just landed was a fumble.
+func fumble() -> void:
+	since_strike = INF
+	_enter(State.FUMBLE, FUMBLE_HOLD)
+
+
+func is_busy() -> bool:
+	return state != State.READY
+
+
+## How far the wind-up has come, from 0 to 1.
+func windup_share() -> float:
+	return clampf(1.0 - _left / WINDUP, 0.0, 1.0) if state == State.WINDUP else 0.0
+
+
+func _enter(next: State, seconds: float) -> void:
+	state = next
+	_left = seconds

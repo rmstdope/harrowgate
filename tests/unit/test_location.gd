@@ -236,7 +236,7 @@ func test_the_hero_never_leaves_the_floor() -> void:
 		assert_eq(hero.position.y, 0.0, "direction %d" % step)
 
 
-func test_the_two_lines_of_text_are_in_the_top_left_corner() -> void:
+func test_the_three_lines_of_text_are_in_the_top_left_corner() -> void:
 	var labels: Array[Node] = room.find_children("*", "Label", true, false)
 	assert_eq(labels.size(), 1)
 	assert_eq(room.find_children("*", "Label3D", true, false).size(), 0)
@@ -245,7 +245,8 @@ func test_the_two_lines_of_text_are_in_the_top_left_corner() -> void:
 		line.text,
 		(
 			"Move: W A S D or left stick\n"
-			+ "Aim: mouse or right stick (let go of the stick to lock on)"
+			+ "Aim: mouse or right stick (let go of the stick to lock on)\n"
+			+ "Attack: left mouse button, X or right trigger (hold to keep attacking)"
 		)
 	)
 	assert_eq(line.position, Vector2(16.0, 12.0))

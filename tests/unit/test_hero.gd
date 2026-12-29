@@ -14,7 +14,7 @@ var hero: Hero
 
 
 func before_each() -> void:
-	hero = Hero.new(HERO)
+	hero = Hero.new(HERO, Dice.new(1))
 	hero.screen_yaw = YAW
 	add_child_autofree(hero)
 
@@ -27,7 +27,7 @@ func after_each() -> void:
 func test_the_hero_is_built_from_its_definition() -> void:
 	var changed: CombatantDefinition = HERO.duplicate()
 	changed.max_hit_points = 31
-	var other: Hero = autofree(Hero.new(changed))
+	var other: Hero = autofree(Hero.new(changed, Dice.new(1)))
 	assert_eq(other.combatant.max_hit_points, 31)
 
 

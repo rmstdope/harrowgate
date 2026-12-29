@@ -3,17 +3,21 @@ extends GutTest
 ## camera.
 
 const Play := preload("res://tests/unit/support/play.gd")
+const LoadedDice := preload("res://tests/unit/support/loaded_dice.gd")
 const HERO: CombatantDefinition = preload("res://data/combatants/placeholder_hero.tres")
+const HUMANOID: CombatantDefinition = preload("res://data/combatants/placeholder_humanoid.tres")
 const NEAR: Vector3 = Vector3.ONE * 0.01
 
 var hero: Hero
+var dice: LoadedDice
 var camera: FollowCamera
 
 
 func before_each() -> void:
 	camera = add_child_autofree(FollowCamera.new())
 	camera.make_current()
-	hero = Hero.new(HERO)
+	dice = LoadedDice.new()
+	hero = Hero.new(HERO, dice)
 	hero.screen_yaw = camera.rotation.y
 	add_child_autofree(hero)
 	camera.follow(hero)
@@ -25,7 +29,7 @@ func after_each() -> void:
 
 
 func _target(at: Vector3) -> Node3D:
-	var target: Node3D = add_child_autofree(Node3D.new())
+	var target: Enemy = add_child_autofree(Enemy.new(HUMANOID))
 	target.position = at
 	hero.targets.append(target)
 	return target

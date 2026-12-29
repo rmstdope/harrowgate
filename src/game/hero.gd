@@ -9,6 +9,12 @@ const RADIUS: float = 0.5
 const HEIGHT: float = 1.8
 const BODY_COLOR: Color = Color(0.25, 0.5, 0.8)
 const NOSE_COLOR: Color = Color(0.9, 0.9, 0.95)
+## The body while a fumble holds the hero.
+const FUMBLE_COLOR: Color = Color(0.9, 0.6, 0.2)
+## Share of the speed kept while winding up or recovering, the combat prototype's [D75].
+const ATTACK_SPEED_SHARE: float = 0.35
+## How high over the ground an attack's words appear.
+const WORDS_HEIGHT: float = 2.75
 ## How near the hero's middle the cursor's point on the floor gives no direction.
 const NO_DIRECTION: float = 0.1
 
@@ -20,28 +26,41 @@ var screen_yaw: float = 0.0
 ## Unit vector on the ground that the hero's front points along.
 var facing: Vector3 = Vector3.BACK
 ## What a gamepad can lock on to, given by whoever put the hero there.
-var targets: Array[Node3D] = []
+var targets: Array[Enemy] = []
 ## The target the gamepad's soft lock-on holds, or null.
-var locked: Node3D
+var locked: Enemy
 ## The ring under [member locked].
 var mark: LockMark
 
+## The weapon in the hand.
+var weapon: HeroWeapon
+
+var _dice: Dice
+var _swing: Swing = Swing.new()
+## Attack was pressed since the last physics tick.
+var _pressed: bool = false
+var _body_material: StandardMaterial3D
 var _aim: AimInput = AimInput.new()
 ## The last place the cursor was inside the picture.
 var _cursor: Vector2 = Vector2.INF
 var _focused: bool = true
 
 
-func _init(definition: CombatantDefinition) -> void:
+## [param dice] rolls the hero's attacks.
+func _init(definition: CombatantDefinition, dice: Dice) -> void:
 	combatant = definition.build()
+	_dice = dice
 
 
 func _ready() -> void:
 	WalkInput.install()
 	AimInput.install()
+	AttackInput.install()
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	axis_lock_linear_y = true
 	_build_body()
+	weapon = HeroWeapon.new()
+	add_child(weapon)
 	mark = LockMark.new()
 	mark.top_level = true
 	mark.visible = false
@@ -62,6 +81,8 @@ func hides_cursor() -> bool:
 func _input(event: InputEvent) -> void:
 	WalkInput.hear(event)
 	_aim.hear(event)
+	if AttackInput.is_press(event):
+		_pressed = true
 	var mode: Input.MouseMode = (
 		Input.MOUSE_MODE_HIDDEN if hides_cursor() else Input.MOUSE_MODE_VISIBLE
 	)
@@ -73,6 +94,8 @@ func _notification(what: int) -> void:
 	# A key let go while the window is away is never heard of.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		WalkInput.release_keys()
+		AttackInput.release()
+		_pressed = false
 		_focused = false
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_focused = true
@@ -83,12 +106,19 @@ func _physics_process(delta: float) -> void:
 	var asked: Vector2 = WalkInput.direction() if _focused else Vector2.ZERO
 	var direction: Vector3 = Vector3(asked.x, 0.0, asked.y).rotated(Vector3.UP, screen_yaw)
 	var from: Vector3 = position
-	_walk(direction * SPEED * delta)
+	_walk(direction * SPEED * (ATTACK_SPEED_SHARE if _swing.is_busy() else 1.0) * delta)
 	# What was covered, not what was asked: less than full speed at a wall, or next to nothing.
 	velocity = (position - from) / delta
 	# Without the window the hero keeps its facing.
 	if _focused:
 		_turn(direction.normalized())
+	# After turning, so that a strike lands where the hero now faces.
+	_attack(delta)
+
+
+## The colour of the body as it is now.
+func color() -> Color:
+	return _body_material.albedo_color
 
 
 ## Moves by [param motion], sliding along a wall with only the part of it that runs along the wall,
@@ -108,9 +138,57 @@ func _turn(walking: Vector3) -> void:
 			_face_cursor()
 		AimInput.Source.GAMEPAD:
 			_face_stick_or_target(walking)
+	_show_mark()
+
+
+func _show_mark() -> void:
 	mark.visible = locked != null
 	if locked != null:
 		mark.global_position = locked.global_position
+
+
+func _attack(delta: float) -> void:
+	var held: bool = _focused and (AttackInput.held() or _pressed)
+	_pressed = false
+	if _swing.advance(delta, held):
+		_strike()
+	weapon.show_swing(_swing)
+	_body_material.albedo_color = (
+		FUMBLE_COLOR if _swing.state == Swing.State.FUMBLE else BODY_COLOR
+	)
+
+
+## One rolled attack against one enemy in reach, if there is one.
+func _strike() -> void:
+	var standing: Array[Enemy] = _standing()
+	var index: int = Reach.choose(global_position, facing, _spots(standing), standing.find(locked))
+	if index < 0:
+		return
+	var enemy: Enemy = standing[index]
+	var attack: Attack = Attack.roll(combatant, enemy.combatant, _dice)
+	var words: OutcomeWords = OutcomeWords.new(attack)
+	var over: Node3D = self if OutcomeWords.over_the_striker(attack.outcome) else enemy
+	words.position = over.position + Vector3.UP * WORDS_HEIGHT
+	# Beside the hero, so that the words stay where they began.
+	get_parent().add_child(words)
+	if attack.outcome == SkillCheck.Outcome.FUMBLE:
+		_swing.fumble()
+	elif attack.hit != null:
+		enemy.struck(attack.hit, global_position)
+		if enemy == locked and enemy.is_beaten():
+			locked = null
+			_show_mark()
+
+
+func _standing() -> Array[Enemy]:
+	return targets.filter(func(enemy: Enemy) -> bool: return not enemy.is_beaten())
+
+
+func _spots(enemies: Array[Enemy]) -> Array[Vector3]:
+	var spots: Array[Vector3] = []
+	for enemy: Enemy in enemies:
+		spots.append(enemy.global_position)
+	return spots
 
 
 func _face_cursor() -> void:
@@ -149,11 +227,11 @@ func _face_stick_or_target(walking: Vector3) -> void:
 		reference = locked.global_position - global_position
 		reference.y = 0.0
 
-	var spots: Array[Vector3] = []
-	for target: Node3D in targets:
-		spots.append(target.global_position)
-	var index: int = LockOn.choose(global_position, reference, arc, spots, targets.find(locked))
-	locked = null if index < 0 else targets[index]
+	var standing: Array[Enemy] = _standing()
+	var index: int = LockOn.choose(
+		global_position, reference, arc, _spots(standing), standing.find(locked)
+	)
+	locked = null if index < 0 else standing[index]
 	if locked != null:
 		wanted = locked.global_position - global_position
 		wanted.y = 0.0
@@ -177,7 +255,7 @@ func _build_body() -> void:
 	var capsule: CapsuleMesh = CapsuleMesh.new()
 	capsule.radius = RADIUS
 	capsule.height = HEIGHT
-	_add_mesh(capsule, BODY_COLOR, Vector3(0.0, HEIGHT / 2.0, 0.0))
+	_body_material = _add_mesh(capsule, BODY_COLOR, Vector3(0.0, HEIGHT / 2.0, 0.0))
 	# The white block that marks the front.
 	var nose: BoxMesh = BoxMesh.new()
 	nose.size = Vector3(0.25, 0.25, 0.5)
@@ -192,11 +270,12 @@ func _build_body() -> void:
 	add_child(collision)
 
 
-func _add_mesh(mesh: PrimitiveMesh, color: Color, at: Vector3) -> void:
+func _add_mesh(mesh: PrimitiveMesh, color_of: Color, at: Vector3) -> StandardMaterial3D:
 	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = color
+	material.albedo_color = color_of
 	mesh.material = material
 	var instance: MeshInstance3D = MeshInstance3D.new()
 	instance.mesh = mesh
 	instance.position = at
 	add_child(instance)
+	return material
