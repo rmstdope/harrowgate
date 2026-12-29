@@ -115,7 +115,8 @@ the condition it costs counts from the next roll [D68]. A character with all six
 
 - Mundane gear: type, material, condition, plus a quality and up to two properties from a small
   pool. Magical items are hand-designed [D31].
-- Weapons and shields have durability, worn by parrying, repaired by a full rest in town [D78] or by a crafting skill in camp [D32].
+- Weapons and shields have durability, worn by parrying, repaired by a full rest
+  in town [D78] or by a crafting skill in camp [D32].
 - Carrying capacity is slots based on strength [D32].
 
 ## Open
