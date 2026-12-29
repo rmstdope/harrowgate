@@ -3,7 +3,7 @@ extends CharacterBody3D
 ## The party member the player controls, as it stands in a location: walking with either input
 ## [D33]. What it is comes from its definition under data/ [D73].
 
-## Metres a second, the combat prototype's [D75].
+## Metres a second, the combat prototype's [D81].
 const SPEED: float = 6.0
 const RADIUS: float = 0.5
 const HEIGHT: float = 1.8

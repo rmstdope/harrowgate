@@ -3,7 +3,7 @@ extends Camera3D
 ## The fixed isometric camera [D14]: it never turns or zooms, and only slides after its target,
 ## softly.
 
-## The combat prototype's values [D75]. Turned towards +X and +Z, so those are the near sides.
+## The combat prototype's values [D81]. Turned towards +X and +Z, so those are the near sides.
 const PITCH: float = -50.0
 const YAW: float = 45.0
 const DISTANCE: float = 48.0
