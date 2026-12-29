@@ -92,7 +92,7 @@ func test_a_camp_rest_leaves_conditions() -> void:
 
 
 func test_a_camp_rest_leaves_a_dead_member_dead() -> void:
-	var party: Party = _party_with_nothing_left(1)
+	var party: Party = _party_with_nothing_left(2)
 	party.supplies = 1
 	var dead: Combatant = party.members[0]
 	dead.hit_points = 0
@@ -100,6 +100,7 @@ func test_a_camp_rest_leaves_a_dead_member_dead() -> void:
 	party.take_camp_rest()
 	assert_true(dead.is_dead())
 	assert_eq([dead.hit_points, dead.willpower_points], [0, 0])
+	assert_eq(party.members[1].willpower_points, 18)
 
 
 func test_a_breather_is_available_again_after_a_camp_rest() -> void:
