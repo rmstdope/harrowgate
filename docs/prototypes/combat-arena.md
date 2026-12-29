@@ -7,11 +7,13 @@ code is not kept code, but it stays playable.
 ## Running it
 
 ```sh
-sh tools/play.sh
+godot --headless --import
+godot --path . res://prototypes/combat_arena/arena.tscn
 ```
 
-Add `--seed=7` to fix the dice, and `--shot=/some/file.png` to save a picture and quit
-(`--shot-after=300` sets after how many frames).
+The import is needed once after a pull. Add `--` and then `--seed=7` to fix the dice, and
+`--shot=/some/file.png` to save a picture and quit (`--shot-after=300` sets after how many
+frames).
 
 | Action | Mouse and keyboard | Gamepad                    |
 | ------ | ------------------ | -------------------------- |
