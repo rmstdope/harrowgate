@@ -41,6 +41,9 @@ validated by automated tests [D37].
 | `tools/check.sh`           | Runs formatting, linting and unit tests                    |
 | `.github/workflows/ci.yml` | Runs `tools/check.sh` on pull requests and pushes to `main` |
 
+Planned paths, not yet created: `src/game/` (scenes and their scripts), `data/` (content
+resources), `assets/` (generated art), `audio/` (Content Studio's output), `tools/blender/`.
+
 - gdtoolkit is pinned to 4.8.0 and run through `uvx`; there is no 4.7 release of it.
 - CI downloads the Godot 4.7.2 Linux build and caches it.
 - `Dice` in `src/rules/dice.gd` is the rules core's only source of randomness and is created
@@ -48,6 +51,27 @@ validated by automated tests [D37].
 - GDScript warnings for untyped declarations are errors in `project.godot`.
 - Git LFS is not set up yet: it is not installed on the development machine, and no binary
   assets exist so far.
+
+## Agent fleet: Cerebro
+
+Development is done by a fleet of coding agents run by Cerebro (`../cerebro`,
+github.com/rmstdope/cerebro), mounted as a submodule at `.cerebro/cerebro`. Work is tracked as
+beads with the prefix `hg`.
+
+| File                    | What it declares                                              |
+| ----------------------- | ------------------------------------------------------------- |
+| `.cerebro/project.conf` | The gate (`sh tools/check.sh`), which paths a player can see  |
+| `.cerebro/roster.conf`  | The agents: orchestrator, architect, QA, UX, producers, verifier |
+| `.cerebro/agents.conf`  | The tool and model each role runs on                          |
+| `CLAUDE.md`             | The instructions every agent reads                            |
+
+What goes to the fleet and what does not:
+
+- Fleet: code that is kept and can be specified and tested, starting with the rules core.
+- Direct sessions: experiments whose output is an answer, such as the grey-box combat prototype's
+  feel tuning and the asset pipeline trial.
+
+`verification` is `none` in `project.conf` until a playable scene exists.
 
 ## Content Studio integration [D59]
 
