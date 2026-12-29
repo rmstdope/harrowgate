@@ -6,7 +6,7 @@ Things not yet decided, grouped by what unblocks them. When one is settled it mo
 ## Answered by the grey-box combat prototype [D51]
 
 - Attack speeds, and whether misses feel acceptable.
-- Parry and dodge window lengths and recovery times.
+- The dodge window length and recovery time, and whether the held parry [D74] is too strong.
 - The death-roll timer, and how long an ally's save takes [D65].
 - The length of the fumble recovery [D63].
 - Whether damage taken while dying does anything [D20, D65].

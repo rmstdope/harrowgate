@@ -73,7 +73,7 @@ func test_a_hit_already_applied_cannot_be_defended() -> void:
 	assert_eq(hit.damage_taken, DAMAGE - ARMOUR)
 
 
-func test_a_parry_costs_the_shield_one_durability_whatever_the_outcome() -> void:
+func test_a_parry_costs_the_shield_one_durability_only_when_it_stops_the_hit() -> void:
 	for face: int in [1, WEAPON_SKILL, WEAPON_SKILL + 1, 20]:
 		var defender: Combatant = _defender(Shield.new(DURABILITY))
 		var hit: Hit = Hit.new(defender, DAMAGE, true)
@@ -81,29 +81,30 @@ func test_a_parry_costs_the_shield_one_durability_whatever_the_outcome() -> void
 		var stopped: bool = face <= WEAPON_SKILL
 		assert_eq(defence.stopped_the_hit(), stopped)
 		assert_eq(hit.apply(), 0 if stopped else DAMAGE - ARMOUR)
-		_assert_durability(defender, DURABILITY - 1, DURABILITY)
+		_assert_durability(defender, DURABILITY - (1 if stopped else 0), DURABILITY)
 
 
 func test_a_parry_without_a_shield_costs_the_weapon() -> void:
 	for face: int in [2, 19]:
 		var defender: Combatant = _defender()
 		Defence.parry(Hit.new(defender, DAMAGE, true), Dice.new(_seed_rolling(face)))
-		assert_eq(defender.weapon.durability, DURABILITY - 1)
+		assert_eq(defender.weapon.durability, DURABILITY - (1 if face == 2 else 0))
 
 
 func test_a_broken_shield_leaves_the_parry_to_the_weapon() -> void:
 	var defender: Combatant = _defender(Shield.new(1))
-	var dice: Dice = Dice.new(_seed_rolling(2))
-	Defence.parry(Hit.new(defender, DAMAGE, true), dice)
+	Defence.parry(Hit.new(defender, DAMAGE, true), Dice.new(_seed_rolling(2)))
 	_assert_durability(defender, 0, DURABILITY)
-	assert_not_null(Defence.parry(Hit.new(defender, DAMAGE, true), dice))
+	var second: Dice = Dice.new(_seed_rolling(2))
+	assert_not_null(Defence.parry(Hit.new(defender, DAMAGE, true), second))
 	_assert_durability(defender, 0, DURABILITY - 1)
 
 
 func test_a_sound_shield_parries_for_a_broken_weapon() -> void:
 	var defender: Combatant = _defender(Shield.new(DURABILITY))
 	defender.weapon.durability = 0
-	assert_not_null(Defence.parry(Hit.new(defender, DAMAGE, true), Dice.new(1)))
+	var dice: Dice = Dice.new(_seed_rolling(2))
+	assert_not_null(Defence.parry(Hit.new(defender, DAMAGE, true), dice))
 	_assert_durability(defender, DURABILITY - 1, 0)
 
 

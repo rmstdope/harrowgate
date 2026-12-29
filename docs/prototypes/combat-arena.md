@@ -18,7 +18,7 @@ Add `-- --seed=7` to fix the dice, and `-- --shot=/some/file.png` to save a pict
 | Move   | W A S D            | Left stick                 |
 | Aim    | Mouse cursor       | Right stick, with soft lock-on |
 | Attack | Left mouse button  | X, or the right trigger    |
-| Parry  | Right mouse button | Left shoulder button       |
+| Parry (hold) | Right mouse button | Left shoulder button |
 | Dodge  | Space              | A                          |
 | Exert (hold) | Shift        | Left trigger               |
 | Start over | R              | Start                      |
@@ -70,11 +70,14 @@ weapons from `data/weapons/` [D73].
   - When the hero is dead, the whole party is restored and the pack starts over. This stands in
     for the return to the last rest point.
 
-- Parry and dodge [D18]. Pressing either opens a window of 0.3 seconds; the hero turns cyan for
-  a parry and green for a dodge. A hit that arrives while the window is open is rolled against:
-  weapon skill for a parry, evade skill for a dodge. A failed roll means the hit lands. After the
-  window the hero is spent (dark) for a moment and can neither attack nor defend.
-  - Each rolled parry costs one weapon durability; at zero the hero cannot parry.
+- Parry [D74]. The parry is up for as long as its button is held, and the hero turns cyan. Every
+  hit that arrives meanwhile is rolled against the weapon skill; a failed roll means the hit
+  lands. While it is up the hero moves at half speed and cannot attack.
+  - A parry that stops a hit costs one weapon durability; at zero the parry drops and cannot be
+    raised.
+- Dodge [D18]. Pressing it opens a window of 0.3 seconds, and the hero turns green. A hit that
+  arrives in the window is rolled against the evade skill. After the window the hero is spent
+  (dark) for a moment and can neither attack nor defend. A dodge can be made out of a parry.
   - A dodge also hops two metres, the way the hero is moving or else backwards. The hop can
     carry the hero out of a monster's area, in which case nothing is rolled.
   - A critical hit cannot be parried or dodged [D62].
@@ -96,9 +99,9 @@ weapons from `data/weapons/` [D73].
 These were needed to build the prototype and are for the navigator to confirm or change:
 
 - A dodge moves the hero. The rules say only that a dodge is rolled against the evade skill.
-- Every hit that arrives in one window gets its own roll, and each rolled parry costs
-  durability.
-- Pressing parry with nothing to parry costs time but no durability.
+- Every hit that arrives in one dodge window gets its own roll.
+- The parry stops hits from every side, not only from the front.
+- The hero moves at half speed while parrying.
 - Enemies leave the dying alone, so a dying member takes no more damage. What damage does to
   the dying is not decided.
 - A dead companion stays dead until the party is restored.
@@ -118,4 +121,6 @@ Everything planned for the prototype is in, and every roll is made by the rules 
 
 ## Findings
 
-None yet.
+- The timed parry, with a window of 0.3 seconds, was extremely hard to hit (the navigator, with
+  a controller). It became a held parry that costs durability only when it stops a hit [D74].
+- Otherwise the prototype is good enough to build on (the navigator).

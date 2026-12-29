@@ -54,13 +54,21 @@ func _act(move_direction: Vector3) -> void:
 	if wants_to_exert != exerting:
 		exerting = wants_to_exert
 		_show_status()
-	if _can_defend():
-		if Input.is_action_just_pressed("parry"):
-			begin_parry()
-			return
+	# The parry is up for as long as its button is held, and nothing else is done meanwhile but a
+	# dodge [D74].
+	var holds_parry: bool = Input.is_action_pressed("parry")
+	if state == State.PARRY and not holds_parry:
+		end_parry()
+	if _can_defend() or state == State.PARRY:
 		if Input.is_action_just_pressed("dodge"):
 			begin_dodge(move_direction)
 			return
+	if holds_parry:
+		# A worn-out weapon says so once per press, not on every frame of the hold.
+		var may_say: bool = durability > 0 or Input.is_action_just_pressed("parry")
+		if state != State.PARRY and _can_defend() and may_say:
+			begin_parry()
+		return
 	if Input.is_action_pressed("attack"):
 		begin_attack()
 
