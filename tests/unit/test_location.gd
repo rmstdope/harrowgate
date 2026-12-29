@@ -84,6 +84,40 @@ func test_eight_low_blocks_stand_where_they_were_drawn() -> void:
 	assert_gt(colors[0].r, colors[0].b, "grey-brown")
 
 
+func test_the_middle_of_the_room_is_clear() -> void:
+	for centre: Vector2 in BLOCKS:
+		var half: Vector2 = BLOCKS[centre] / 2.0
+		var nearest: Vector2 = Vector2.ZERO.clamp(centre - half, centre + half)
+		assert_gt(nearest.length(), 5.0, str(centre))
+
+
+## The long block at 8, 8 ends at x 8.6 and z 10.
+func test_the_hero_rounds_the_corner_of_a_block_and_walks_on() -> void:
+	hero.position = Vector3(6.9, 0.0, 9.0)
+	Play.key(KEY_S, true)
+	await wait_physics_frames(60)
+	assert_gt(hero.position.z, 10.5, "past the end")
+	assert_gt(hero.position.x, 7.3, "walking freely again")
+	assert_eq(hero.position.y, 0.0)
+
+
+func test_pushing_at_a_corner_of_each_block_never_gets_inside_or_onto_it() -> void:
+	for centre: Vector2 in BLOCKS:
+		var half: Vector2 = BLOCKS[centre] / 2.0
+		for side: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			var corner: Vector2 = centre + half * side
+			var from: Vector2 = corner + side.normalized()
+			hero.position = Vector3(from.x, 0.0, from.y)
+			# Towards the corner, turned into what the screen calls that way.
+			Play.stick((-side.normalized()).rotated(room.camera.rotation.y))
+			for tick: int in 20:
+				await wait_physics_frames(1)
+				var at: Vector2 = Vector2(hero.position.x, hero.position.z)
+				var nearest: Vector2 = at.clamp(centre - half, centre + half)
+				assert_gt(at.distance_to(nearest), Hero.RADIUS - SLACK, str(corner))
+			assert_eq(hero.position.y, 0.0, str(corner))
+
+
 func test_pushing_straight_into_a_block_stops_the_hero_on_the_floor() -> void:
 	for centre: Vector2 in BLOCKS:
 		var face: float = centre.x - BLOCKS[centre].x / 2.0

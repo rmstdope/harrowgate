@@ -39,6 +39,12 @@ func test_at_full_speed_the_target_runs_just_under_a_metre_ahead() -> void:
 	assert_between(camera.aim().distance_to(target.position), 0.6, 0.8)
 
 
+func test_a_slower_target_stays_nearer_the_middle() -> void:
+	target.speed = 3.0
+	await wait_physics_frames(60)
+	assert_between(camera.aim().distance_to(target.position), 0.3, 0.4)
+
+
 func test_the_view_settles_on_a_stopped_target_in_about_a_third_of_a_second() -> void:
 	await _walk(60)
 	await wait_physics_frames(20)
