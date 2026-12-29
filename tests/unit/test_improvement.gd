@@ -123,6 +123,18 @@ func test_a_breather_and_a_camp_rest_keep_the_memory() -> void:
 	assert_eq(party.take_full_rest(Dice.new(7)).size(), 1)
 
 
+func test_a_rise_does_not_reach_a_combatant_made_from_the_same_table() -> void:
+	var attributes: Dictionary[Combatant.Attribute, int] = _combatant(9).attributes
+	var skills: Dictionary[StringName, Skill] = {SWORDS: Skill.new(Combatant.Attribute.STRENGTH, 9)}
+	var weapon: Weapon = Weapon.new(SWORDS, 1, 8, 12)
+	var first: Combatant = Combatant.new(14, 0, attributes, skills, weapon)
+	var second: Combatant = Combatant.new(14, 0, attributes, skills, weapon)
+	first.note_skill_rolled(SWORDS)
+	first.check_for_improvement(_dice_showing(10))
+	assert_eq(first.skill_value(SWORDS), 10)
+	assert_eq(second.skill_value(SWORDS), 9)
+
+
 func _checked_skills(combatant: Combatant) -> Array[StringName]:
 	var skills: Array[StringName] = []
 	for check: ImprovementCheck in combatant.check_for_improvement(Dice.new(7)):

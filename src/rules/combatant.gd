@@ -73,7 +73,8 @@ func check_for_improvement(dice: Dice) -> Array[ImprovementCheck]:
 		var face: int = dice.roll(20)
 		var rose: bool = face > held.value and held.value < Skill.HIGHEST_VALUE
 		if rose:
-			held.value += 1
+			# A new Skill: the old one may be shared with another combatant's table.
+			skills[skill] = Skill.new(held.attribute, held.value + 1)
 		checks.append(ImprovementCheck.new(self, skill, face, rose))
 	_rolled_skills.clear()
 	return checks
