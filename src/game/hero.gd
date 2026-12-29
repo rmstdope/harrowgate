@@ -11,7 +11,7 @@ const BODY_COLOR: Color = Color(0.25, 0.5, 0.8)
 const NOSE_COLOR: Color = Color(0.9, 0.9, 0.95)
 ## The body while a fumble holds the hero.
 const FUMBLE_COLOR: Color = Color(0.9, 0.6, 0.2)
-## Share of the speed kept while winding up or recovering, the combat prototype's [D75].
+## Share of the speed kept while winding up or recovering, the combat prototype's [D81].
 const ATTACK_SPEED_SHARE: float = 0.35
 ## How high over the ground an attack's words appear.
 const WORDS_HEIGHT: float = 2.75
@@ -249,6 +249,8 @@ func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 	if not connected:
 		WalkInput.release_stick()
 		AimInput.release_stick()
+		AttackInput.release()
+		_pressed = false
 
 
 func _build_body() -> void:

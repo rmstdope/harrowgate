@@ -76,6 +76,17 @@ func test_newer_words_are_drawn_in_front_of_older_ones() -> void:
 	assert_gt(older.render_priority, older.outline_render_priority)
 
 
+## Also after very many words, with only the last two up at any time.
+func test_the_newer_stays_in_front_however_many_words_have_been() -> void:
+	var older: OutcomeWords = OutcomeWords.new(_attack_missing())
+	for number: int in 150:
+		var newer: OutcomeWords = OutcomeWords.new(_attack_missing())
+		assert_gt(newer.outline_render_priority, older.render_priority, str(number))
+		older.free()
+		older = newer
+	older.free()
+
+
 func _attack_missing() -> Attack:
 	dice.load_faces([19])
 	return Attack.roll(HERO.build(), HUMANOID.build(), dice)

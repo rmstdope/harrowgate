@@ -1,7 +1,7 @@
 class_name Swing
 extends RefCounted
 ## The timing of the main attack [D16]: ready, winding up, then the strike and the recovery. A
-## fumble has the long recovery [D63]. The times are the combat prototype's [D75].
+## fumble has the long recovery [D63]. The times are the combat prototype's [D81].
 
 enum State { READY, WINDUP, RECOVERY, FUMBLE }
 

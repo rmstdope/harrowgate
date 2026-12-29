@@ -13,11 +13,11 @@ const LARGE: int = 110
 const GREY: Color = Color("b9b9b9")
 const YELLOW: Color = Color("ffd933")
 const ORANGE: Color = Color("ffa040")
-## Render priorities are bounded, so the order starts over after this many words. Far more than
-## are ever up at once.
-const _ORDERS: int = 60
+## Render priorities are bounded: this many words can be told apart, far more than are ever up.
+const _ORDERS: int = 64
 
-static var _spawned: int = 0
+## The words that are up, oldest first.
+static var _up: Array[OutcomeWords] = []
 
 var _age: float = 0.0
 var _from: float = 0.0
@@ -30,9 +30,8 @@ func _init(attack: Attack) -> void:
 	pixel_size = 0.01
 	billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	no_depth_test = true
-	_spawned = (_spawned + 1) % _ORDERS
-	outline_render_priority = _spawned * 2
-	render_priority = _spawned * 2 + 1
+	_up.append(self)
+	_order()
 
 
 ## A fumble is told over the one who attacked, all else over the one attacked.
@@ -42,6 +41,19 @@ static func over_the_striker(outcome: SkillCheck.Outcome) -> bool:
 
 func _ready() -> void:
 	_from = position.y
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_up.erase(self)
+
+
+## Numbers the words that are up by their age, so that the newer is always in front.
+static func _order() -> void:
+	for index: int in _up.size():
+		var place: int = mini(index, _ORDERS - 1)
+		_up[index].outline_render_priority = place * 2
+		_up[index].render_priority = place * 2 + 1
 
 
 func _process(delta: float) -> void:

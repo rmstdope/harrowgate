@@ -58,7 +58,7 @@ func hear(event: InputEvent) -> void:
 			source = Source.GAMEPAD
 
 
-## Whether the stick that [param axis] belongs to is pushed, or the right trigger, which attacks,
+## Whether the stick that [param event] moved is pushed, or the right trigger, which attacks,
 ## is pulled. The left trigger does nothing.
 static func _out_of_rest(event: InputEventJoypadMotion) -> bool:
 	var axis: JoyAxis = event.axis

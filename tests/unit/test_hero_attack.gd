@@ -223,3 +223,13 @@ func test_changing_input_in_the_middle_of_a_strike_it_goes_on() -> void:
 	Play.click(false)
 	await wait_physics_frames(35)
 	assert_eq(enemy.combatant.hit_points, 2)
+
+
+## An unplugged gamepad never says that it was let go.
+func test_unplugging_a_gamepad_lets_go_of_attack() -> void:
+	_enemy()
+	Play.pad_x(true)
+	await wait_physics_frames(2)
+	Input.joy_connection_changed.emit(0, false)
+	await wait_physics_frames(2)
+	assert_false(AttackInput.held())
