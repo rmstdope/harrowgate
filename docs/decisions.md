@@ -393,3 +393,47 @@ Content Studio's images are: concept sheets that feed the image-to-mesh step (on
 creature and prop, in a fixed pose and view), item and ability icons, character portraits, the
 world map, event illustrations and Steam store art. Every mesh therefore has a recorded source
 image, and the look is set in one place.
+
+## Round 6: combat rules for the prototype (2026-12-29)
+
+All numbers and lengths here are starting values for the grey-box prototype to tune [D51].
+
+### D62. A critical attack doubles the dice and cannot be defended
+
+On a rolled 1, an attack's damage dice are rolled twice and added, and the target cannot parry
+or dodge it.
+
+Why: a critical must be felt at once in real time, and both effects can be shown without a
+number on screen.
+
+### D63. An attack fumble is a long recovery
+
+On a rolled 20, the attacker is held in a recovery much longer than a normal one. Nothing is
+dropped or broken and there is no table of mishaps.
+
+Why: one in twenty attacks fumbles, and attacks are fast, so a fumble must cost time and
+nothing that the player has to go and fix.
+
+### D64. Armour is a flat value
+
+Each armour has one value, taken off the damage of every hit. A hit can be reduced to zero.
+
+Why: flat reduction keeps the numbers small [D19] and makes armour matter most against many weak
+blows, which is what packs of enemies deal [D43].
+
+### D65. Death rolls are against constitution; an ally saves by standing guard
+
+A death roll is a d20 against constitution. A 1 counts as two successes and a 20 as two
+failures. An ally saves a dying character by staying next to them for a few seconds without
+being hit; the character returns at 1 hit point. The save itself has no roll.
+
+Why: the roll keeps dying tense, and a save that asks for position and time, not a roll, gives
+the rest of the party something to do about it.
+
+### D66. A condition makes rolls take the worse of two dice
+
+A character with a condition rolls two d20 for any skill based on that condition's attribute,
+and the worse result counts. More than one condition on the same roll changes nothing further.
+
+Why: it needs no arithmetic on screen and keeps skill values readable. Whether it feels right
+is a question for the prototype.

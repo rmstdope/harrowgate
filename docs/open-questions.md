@@ -7,8 +7,9 @@ Things not yet decided, grouped by what unblocks them. When one is settled it mo
 
 - Attack speeds, and whether misses feel acceptable.
 - Parry and dodge window lengths and recovery times.
-- The death-roll timer.
-- How the exert button feels, and the exact penalty of each condition.
+- The death-roll timer, and how long an ally's save takes [D65].
+- The length of the fumble recovery [D63].
+- How the exert button feels, and whether the condition penalty [D66] feels right.
 - Camera height, angle and follow behaviour.
 - Soft lock-on rules for gamepad.
 

@@ -14,6 +14,9 @@ Roll a d20 equal to or under the skill value to succeed. 1 is a critical success
 - Humanoid enemies roll against their skill in the same way [D17].
 - Monsters and bosses do not roll. Their attacks are telegraphed and always hit unless the target
   moves out of the way, dodges or parries [D17].
+- A critical attack rolls its damage dice twice and adds them, and cannot be parried or dodged
+  [D62].
+- A fumbled attack holds the attacker in a long recovery. Nothing is dropped or broken [D63].
 
 ## Defence
 
@@ -25,7 +28,8 @@ roll means the hit lands. A short recovery follows either [D18].
 | Parry   | Weapon skill  | Weapon or shield durability  |
 | Dodge   | Evade skill   | None beyond the recovery     |
 
-Armour reduces damage taken [D2].
+Each armour has a flat value, taken off the damage of every hit. A hit can be reduced to zero
+[D64].
 
 ## Numbers
 
@@ -35,8 +39,13 @@ three blows [D19].
 ## Dying
 
 At zero hit points a party member is dying and makes death rolls on a timer until three succeed
-or three fail. An ally can save them. A party wipe returns the party to the last rest point
-[D20].
+or three fail [D20]. A death roll is against constitution; a 1 counts as two successes and a 20
+as two failures [D65].
+
+An ally saves a dying character by staying next to them for a few seconds without being hit. The
+character returns at 1 hit point. The save has no roll [D65].
+
+A party wipe returns the party to the last rest point [D20].
 
 ## Advancement
 
@@ -72,7 +81,8 @@ gives a stronger casting. A fumble causes a random mishap. Three schools [D29].
 
 ## Conditions and exerting
 
-Six conditions, one per attribute. Each makes that attribute's rolls worse until rested off.
+Six conditions, one per attribute, lasting until rested off. A character with a condition rolls
+two d20 for any skill based on that attribute, and the worse result counts [D66].
 Enemy effects such as fear and poison apply these same conditions. While the exert button is
 held, failed attack, parry, dodge and spell rolls are re-rolled automatically, and each re-roll
 gives the character a condition [D30].
@@ -86,5 +96,4 @@ gives the character a condition [D30].
 
 ## Open
 
-The skill list, the three schools, the condition names and exact penalties, the property pool,
-all numeric tuning.
+The skill list, the three schools, the condition names, the property pool, all numeric tuning.

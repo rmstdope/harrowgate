@@ -15,6 +15,9 @@ The project's own terms. Use these words, with these meanings, in docs and code.
 | Humanoid enemy | An enemy that rolls to hit against a skill, as heroes do.                            |
 | Monster        | An enemy whose attacks are telegraphed and hit unless avoided.                       |
 | Telegraph      | The visible warning before a monster attack lands.                                   |
+| Critical       | A rolled 1. On an attack: double damage dice, and no parry or dodge against it.      |
+| Fumble         | A rolled 20. On an attack: a long recovery.                                          |
+| Death roll     | A roll against constitution made by a dying character.                               |
 | Dying          | The state at zero hit points, resolved by death rolls.                               |
 | Rest point     | Where the party returns after a wipe and where skill improvement is checked.         |
 | Exert          | Holding a button so that failed rolls are re-rolled, each re-roll costing a condition. |
