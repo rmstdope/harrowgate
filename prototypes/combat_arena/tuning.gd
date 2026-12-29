@@ -8,6 +8,14 @@ const HERO_SPEED: float = 6.0
 const ATTACK_MOVE_FACTOR: float = 0.35
 const STICK_AIM_DEADZONE: float = 0.3
 
+# Soft lock-on for the gamepad [D33]: the hero faces the nearest enemy in range and in the arc.
+const SOFT_LOCK_ON: bool = true
+const LOCK_RANGE: float = 5.0
+## Full width in degrees around the way the hero moves or faces, with the right stick at rest.
+const LOCK_ARC_IDLE: float = 140.0
+## Full width in degrees around the right stick's direction while it is held.
+const LOCK_ARC_AIMING: float = 50.0
+
 # The main attack. Times are in seconds.
 const ATTACK_WINDUP: float = 0.12
 const ATTACK_RECOVERY: float = 0.28

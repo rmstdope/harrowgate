@@ -9,6 +9,7 @@ const CONTROLS: String = (
 	"Move: WASD or left stick    Aim: mouse or right stick\n"
 	+ "Attack: left mouse button, or X or right trigger\n"
 	+ "Parry: right mouse button, or left shoulder    Dodge: space, or A\n"
+	+ "Exert (hold): shift, or left trigger\n"
 	+ "Start over: R, or Start"
 )
 const COMPANION_START: Vector3 = Vector3(2.0, 0.0, 2.0)
@@ -143,13 +144,14 @@ func _show_party_state() -> void:
 	var parts: PackedStringArray = []
 	for child: Node in party.get_children():
 		var member: ArenaPartyMember = child
-		parts.append(
-			(
-				"%s: %d of %d hit points, weapon %d"
-				% [member.title, member.hit_points, member.max_hit_points, member.durability]
-			)
+		var line: String = (
+			"%s: %d of %d hit points, weapon %d"
+			% [member.title, member.hit_points, member.max_hit_points, member.durability]
 		)
-	_hit_points_label.text = "    ".join(parts)
+		if not member.conditions.is_empty():
+			line += ", conditions: " + ", ".join(member.condition_names())
+		parts.append(line)
+	_hit_points_label.text = "\n".join(parts)
 
 
 func _build_world() -> void:

@@ -20,6 +20,7 @@ static func install() -> void:
 	)
 	_bind("parry", [_mouse(MOUSE_BUTTON_RIGHT), _pad(JOY_BUTTON_LEFT_SHOULDER)])
 	_bind("dodge", [_key(KEY_SPACE), _pad(JOY_BUTTON_A)])
+	_bind("exert", [_key(KEY_SHIFT), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])
 	_bind("restart", [_key(KEY_R), _pad(JOY_BUTTON_START)])
 
 

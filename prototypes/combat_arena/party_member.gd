@@ -13,6 +13,8 @@ signal died
 
 enum State { READY, WINDUP, RECOVERY, PARRY, DODGE, DEFENCE_RECOVERY, DYING, DEAD }
 enum HitResult { LANDED, PARRIED, DODGED }
+## The six attributes. Each has one condition, named after it until the navigator names them.
+enum Attribute { STRENGTH, CONSTITUTION, AGILITY, INTELLIGENCE, WILLPOWER, CHARISMA }
 
 const RADIUS: float = 0.5
 const HEIGHT: float = 1.8
@@ -24,6 +26,9 @@ const DYING_COLOR: Color = Color(0.55, 0.55, 0.55)
 const DEAD_COLOR: Color = Color(0.12, 0.12, 0.12)
 const GOOD_TEXT: Color = Color(0.5, 1.0, 0.6)
 const BAD_TEXT: Color = Color(0.9, 0.15, 0.1)
+const ATTRIBUTE_NAMES: PackedStringArray = [
+	"strength", "constitution", "agility", "intelligence", "willpower", "charisma"
+]
 
 ## Placeholder name, shown with the member's rolls.
 var title: String = "Member"
@@ -43,6 +48,11 @@ var evade_skill: int = ArenaTuning.HERO_EVADE_SKILL
 var constitution: int = ArenaTuning.HERO_CONSTITUTION
 var durability: int = ArenaTuning.HERO_WEAPON_DURABILITY
 var state: State = State.READY
+## While true, a failed attack, parry or dodge roll is re-rolled once, and the re-roll gives a
+## condition [D30].
+var exerting: bool = false
+## The attributes whose condition the member has.
+var conditions: Array[Attribute] = []
 var death_successes: int = 0
 var death_failures: int = 0
 ## Seconds an ally has stood guard over this dying member without being hit.
@@ -137,12 +147,9 @@ func strike() -> StandInRules.AttackResult:
 	var target: ArenaEnemy = _target_in_reach()
 	if target == null:
 		return null
-	var result: StandInRules.AttackResult = StandInRules.attack(
-		dice,
-		weapon_skill,
-		ArenaTuning.HERO_DAMAGE_COUNT,
-		ArenaTuning.HERO_DAMAGE_SIDES,
-		target.armour
+	var to_hit: StandInRules.CheckResult = _roll(weapon_skill, Attribute.STRENGTH, true)
+	var result: StandInRules.AttackResult = StandInRules.attack_with(
+		to_hit, dice, ArenaTuning.HERO_DAMAGE_COUNT, ArenaTuning.HERO_DAMAGE_SIDES, target.armour
 	)
 	var above: Vector3 = target.global_position + Vector3.UP * (target.height + 0.8)
 	var parent: Node3D = _world()
@@ -161,7 +168,7 @@ func strike() -> StandInRules.AttackResult:
 			outcome = "fumble"
 			_say("Fumble", FUMBLE_COLOR)
 	target.take_damage(result.damage)
-	_report("attack, rolled %d against %d: %s" % [result.roll, weapon_skill, outcome])
+	_report("attack, %s: %s" % [_rolled_text(to_hit, weapon_skill), outcome])
 	return result
 
 
@@ -194,12 +201,13 @@ func receive_hit(damage: int, critical: bool = false) -> HitResult:
 	elif defending and (state == State.DODGE or durability > 0):
 		var parrying: bool = state == State.PARRY
 		var skill: int = weapon_skill if parrying else evade_skill
-		var check: StandInRules.CheckResult = StandInRules.check(dice, skill)
+		var attribute: Attribute = Attribute.STRENGTH if parrying else Attribute.AGILITY
+		var check: StandInRules.CheckResult = _roll(skill, attribute, true)
 		if parrying:
 			durability -= 1
 			changed.emit()
 		var defence: String = "Parry" if parrying else "Dodge"
-		var report: String = "%s, rolled %d against %d: " % [defence.to_lower(), check.roll, skill]
+		var report: String = "%s, %s: " % [defence.to_lower(), _rolled_text(check, skill)]
 		if check.succeeded():
 			_say("Parried" if parrying else "Dodged", GOOD_TEXT)
 			_report(report + "success")
@@ -233,7 +241,7 @@ func take_damage(amount: int) -> void:
 func death_roll() -> void:
 	if state != State.DYING:
 		return
-	var check: StandInRules.CheckResult = StandInRules.check(dice, constitution)
+	var check: StandInRules.CheckResult = _roll(constitution, Attribute.CONSTITUTION, false)
 	var outcome: String = ""
 	match check.outcome:
 		StandInRules.Outcome.CRITICAL:
@@ -248,7 +256,7 @@ func death_roll() -> void:
 		StandInRules.Outcome.FUMBLE:
 			death_failures += 2
 			outcome = "fumble, two failures"
-	_report("death roll, rolled %d against %d: %s" % [check.roll, constitution, outcome])
+	_report("death roll, %s: %s" % [_rolled_text(check, constitution), outcome])
 	if death_successes >= ArenaTuning.DEATH_ROLLS_NEEDED:
 		revive("Pulled through")
 	elif death_failures >= ArenaTuning.DEATH_ROLLS_NEEDED:
@@ -274,8 +282,9 @@ func die() -> void:
 	died.emit()
 
 
-## Back to full hit points, with a whole weapon, and ready to act.
+## Back to full hit points, with a whole weapon, no conditions, and ready to act.
 func restore() -> void:
+	conditions.clear()
 	hit_points = max_hit_points
 	durability = ArenaTuning.HERO_WEAPON_DURABILITY
 	_stand_up()
@@ -302,6 +311,7 @@ func _speed() -> float:
 
 
 func _start_dying() -> void:
+	exerting = false
 	death_successes = 0
 	death_failures = 0
 	save_progress = 0.0
@@ -376,7 +386,56 @@ func _show_status() -> void:
 		State.DEAD:
 			_status.text = "Dead"
 		_:
-			_status.text = ""
+			_status.text = "Exerting" if exerting else ""
+
+
+## Rolls against [param skill]. A condition on [param attribute] makes it the worse of two dice
+## [D66]. A failed roll is re-rolled once if the member is exerting and [param may_exert], and
+## the re-roll gives a condition the member does not have yet [D30].
+func _roll(skill: int, attribute: Attribute, may_exert: bool) -> StandInRules.CheckResult:
+	var worse: bool = attribute in conditions
+	var check: StandInRules.CheckResult = StandInRules.check(dice, skill, worse)
+	if check.succeeded() or not may_exert or not exerting:
+		return check
+	if conditions.size() >= Attribute.size():
+		return check
+	var first_roll: int = check.roll
+	check = StandInRules.check(dice, skill, worse)
+	check.first_roll = first_roll
+	check.gained = _gain_a_condition()
+	return check
+
+
+## Gives a condition the member does not have, chosen by the dice. Returns its name.
+func _gain_a_condition() -> String:
+	var free: Array[Attribute] = []
+	for index: int in Attribute.size():
+		var attribute: Attribute = index as Attribute
+		if attribute not in conditions:
+			free.append(attribute)
+	var gained: Attribute = free[dice.roll(free.size()) - 1]
+	conditions.append(gained)
+	var gained_name: String = ATTRIBUTE_NAMES[gained]
+	_say("Exerted: %s condition" % gained_name, FUMBLE_COLOR)
+	changed.emit()
+	return gained_name
+
+
+func _rolled_text(check: StandInRules.CheckResult, skill: int) -> String:
+	if check.first_roll == 0:
+		return "rolled %d against %d" % [check.roll, skill]
+	return (
+		"rolled %d against %d, exerted for the %s condition and re-rolled %d"
+		% [check.first_roll, skill, check.gained, check.roll]
+	)
+
+
+## The names of the member's conditions, for display.
+func condition_names() -> PackedStringArray:
+	var names: PackedStringArray = []
+	for attribute: Attribute in conditions:
+		names.append(ATTRIBUTE_NAMES[attribute])
+	return names
 
 
 ## Where floating text goes: beside the party node, not inside it.

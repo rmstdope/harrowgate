@@ -127,6 +127,29 @@ func test_telegraphed_attack_misses_a_hero_who_left_its_area() -> void:
 	assert_eq(hero.hit_points, ArenaTuning.HERO_HIT_POINTS)
 
 
+func test_gamepad_locks_on_to_a_near_enemy_and_not_a_far_one() -> void:
+	var arena: Node3D = add_child_autofree(ARENA.instantiate())
+	var hero: ArenaHero = arena.get("hero")
+	await wait_physics_frames(2)
+	(arena.get("companion") as Node).free()
+	var monster: ArenaEnemy = _lone_monster(arena)
+	monster.set_physics_process(false)
+	hero.using_gamepad = true
+	hero.facing = Vector3.FORWARD
+
+	monster.global_position = hero.global_position + Vector3(1.5, 0.0, -3.0)
+	await wait_physics_frames(2)
+	assert_eq(hero.locked_on, monster)
+	var to_monster: Vector3 = monster.global_position - hero.global_position
+	assert_lt(rad_to_deg(hero.facing.angle_to(to_monster)), 1.0)
+
+	hero.facing = Vector3.FORWARD
+	monster.global_position = hero.global_position + Vector3(1.5, 0.0, -9.0)
+	await wait_physics_frames(2)
+	assert_null(hero.locked_on)
+	assert_almost_eq(hero.facing, Vector3.FORWARD, Vector3.ONE * 0.01)
+
+
 ## Removes every enemy but one monster and returns it.
 func _lone_monster(arena: Node3D) -> ArenaEnemy:
 	var enemies: Node3D = arena.get("enemies")

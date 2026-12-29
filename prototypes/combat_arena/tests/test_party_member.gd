@@ -148,6 +148,68 @@ func test_dodge_hops_and_then_leaves_the_hero_spent_for_a_moment() -> void:
 	assert_eq(hero.state, ArenaPartyMember.State.READY)
 
 
+func test_condition_roll_takes_the_worse_of_two_dice() -> void:
+	for rng_seed: int in 100:
+		var plain: Dice = Dice.new(rng_seed)
+		var expected: int = maxi(plain.roll(20), plain.roll(20))
+		var check: StandInRules.CheckResult = StandInRules.check(Dice.new(rng_seed), 10, true)
+		assert_eq(check.roll, expected)
+
+
+func test_exerting_rerolls_a_failed_parry_and_gives_a_condition() -> void:
+	var hero: ArenaHero = await _hero_alone()
+	hero.dice = _dice_without(1)
+	hero.weapon_skill = 0
+	hero.exerting = true
+	hero.begin_parry()
+	hero.receive_hit(1)
+	assert_eq(hero.conditions.size(), 1)
+	assert_eq(hero.durability, ArenaTuning.HERO_WEAPON_DURABILITY - 1)
+
+
+func test_failed_roll_is_not_rerolled_without_exerting() -> void:
+	var hero: ArenaHero = await _hero_alone()
+	hero.dice = _dice_without(1)
+	hero.evade_skill = 0
+	hero.begin_dodge(Vector3.ZERO)
+	assert_eq(hero.receive_hit(1), ArenaPartyMember.HitResult.LANDED)
+	assert_eq(hero.conditions.size(), 0)
+
+
+func test_successful_roll_is_not_rerolled() -> void:
+	var hero: ArenaHero = await _hero_alone()
+	hero.dice = _dice_without(20)
+	hero.evade_skill = 19
+	hero.exerting = true
+	hero.begin_dodge(Vector3.ZERO)
+	assert_eq(hero.receive_hit(1), ArenaPartyMember.HitResult.DODGED)
+	assert_eq(hero.conditions.size(), 0)
+
+
+func test_member_with_every_condition_cannot_exert() -> void:
+	var hero: ArenaHero = await _hero_alone()
+	hero.dice = _dice_without(1)
+	hero.evade_skill = 0
+	hero.exerting = true
+	for _try: int in 10:
+		hero.begin_dodge(Vector3.ZERO)
+		hero.receive_hit(0)
+	assert_eq(hero.conditions.size(), 6)
+	assert_eq(hero.hit_points, ArenaTuning.HERO_HIT_POINTS)
+	hero.restore()
+	assert_eq(hero.conditions.size(), 0)
+
+
+func test_hero_exerts_while_the_button_is_held() -> void:
+	var hero: ArenaHero = await _hero_alone()
+	Input.action_press("exert")
+	await wait_physics_frames(2)
+	assert_true(hero.exerting)
+	Input.action_release("exert")
+	await wait_physics_frames(2)
+	assert_false(hero.exerting)
+
+
 ## An arena with no enemies in it, so nothing interferes with the hero.
 func _hero_alone() -> ArenaHero:
 	var arena: Node3D = add_child_autofree(ARENA.instantiate())

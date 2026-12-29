@@ -20,22 +20,36 @@ class CheckResult:
 	extends RefCounted
 	var roll: int
 	var outcome: Outcome
+	## The failed roll that an exerted re-roll replaced, or 0 when there was no re-roll.
+	var first_roll: int = 0
+	## The condition the re-roll gave, or empty.
+	var gained: String = ""
 
 	func succeeded() -> bool:
 		return outcome == Outcome.CRITICAL or outcome == Outcome.SUCCESS
 
 
-static func check(dice: Dice, skill: int) -> CheckResult:
+## With [param worse_of_two], two dice are rolled and the higher one counts [D66].
+static func check(dice: Dice, skill: int, worse_of_two: bool = false) -> CheckResult:
 	var result: CheckResult = CheckResult.new()
 	result.roll = dice.roll(20)
+	if worse_of_two:
+		result.roll = maxi(result.roll, dice.roll(20))
 	result.outcome = _outcome(result.roll, skill)
 	return result
 
 
 static func attack(dice: Dice, skill: int, count: int, sides: int, armour: int) -> AttackResult:
+	return attack_with(check(dice, skill), dice, count, sides, armour)
+
+
+## The damage of an attack whose roll to hit has already been made.
+static func attack_with(
+	rolled_to_hit: CheckResult, dice: Dice, count: int, sides: int, armour: int
+) -> AttackResult:
 	var result: AttackResult = AttackResult.new()
-	result.roll = dice.roll(20)
-	result.outcome = _outcome(result.roll, skill)
+	result.roll = rolled_to_hit.roll
+	result.outcome = rolled_to_hit.outcome
 	var rolled: int = 0
 	if result.outcome == Outcome.SUCCESS:
 		rolled = dice.roll_sum(count, sides)

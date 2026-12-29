@@ -16,10 +16,11 @@ Add `-- --seed=7` to fix the dice, and `-- --shot=/some/file.png` to save a pict
 | Action | Mouse and keyboard | Gamepad                    |
 | ------ | ------------------ | -------------------------- |
 | Move   | W A S D            | Left stick                 |
-| Aim    | Mouse cursor       | Right stick; else the way you move |
+| Aim    | Mouse cursor       | Right stick, with soft lock-on |
 | Attack | Left mouse button  | X, or the right trigger    |
 | Parry  | Right mouse button | Left shoulder button       |
 | Dodge  | Space              | A                          |
+| Exert (hold) | Shift        | Left trigger               |
 | Start over | R              | Start                      |
 
 Holding attack keeps attacking.
@@ -76,6 +77,16 @@ open in the editor.
   - A critical hit cannot be parried or dodged [D62].
   - A parry or dodge can cut short the recovery of an attack, but not of a fumble.
 
+- Conditions and exert [D30, D66]. While exert is held, "Exerting" shows over the hero, and a
+  failed attack, parry or dodge roll is re-rolled once. Each re-roll gives the hero a condition
+  they do not have yet. A member with a condition rolls the worse of two dice on that
+  attribute's rolls: strength for attacks and parries, agility for dodges, constitution for
+  death rolls. Conditions are listed at the top of the screen and go when the party is restored.
+- Soft lock-on for the gamepad [D33]. With the right stick at rest, the hero faces the nearest
+  enemy within 5 metres and within a wide arc of the way the hero moves or faces. With the stick
+  held, only an enemy within a narrow arc of the stick is locked on to. A yellow disc marks the
+  enemy. The mouse has no lock-on.
+
 ## Choices made here that the rules do not settle
 
 These were needed to build the prototype and are for the navigator to confirm or change:
@@ -88,13 +99,18 @@ These were needed to build the prototype and are for the navigator to confirm or
   the dying is not decided.
 - A dead companion stays dead until the party is restored.
 - If everyone is dying, the death rolls go on; nothing starts over until the hero is dead.
+- The condition an exerted re-roll gives is picked by the dice from those the member does not
+  have. The re-roll itself is made with the conditions the member had before it.
+- Which attribute each skill is based on: weapon skill on strength, evade on agility.
+- Death rolls cannot be exerted. The companion never exerts [D41].
 
 ## What it does not have yet
 
-In the order planned:
+Everything planned for the prototype is in. Still standing in for the real thing:
 
-1. Conditions and the exert button [D30, D66].
-2. Soft lock-on for the gamepad [D33].
+- The rules: `stand_in_rules.gd` makes the rolls until epic `hg-gpq` delivers the rules core.
+- Companion orders and stances [D41], abilities and spells, and rests are not part of this
+  prototype.
 
 ## Findings
 
