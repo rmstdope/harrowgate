@@ -213,7 +213,7 @@ func test_exerting_rerolls_a_failed_parry_and_gives_a_condition() -> void:
 	hero.begin_parry()
 	hero.receive_hit(1)
 	assert_eq(hero.conditions.size(), 1)
-	# The re-roll failed too, and a parry that stops nothing costs nothing [D74].
+	# The re-roll failed too, and a parry that stops nothing costs nothing [D82].
 	assert_eq(hero.durability, hero.definition.weapon.durability)
 
 

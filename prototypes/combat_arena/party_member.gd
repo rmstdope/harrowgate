@@ -221,7 +221,7 @@ func strike() -> Attack:
 	return attack
 
 
-## Raises the parry, which holds until [method end_parry] [D74]. Does nothing when the weapon
+## Raises the parry, which holds until [method end_parry] [D82]. Does nothing when the weapon
 ## is worn out.
 func begin_parry() -> void:
 	if durability <= 0:
