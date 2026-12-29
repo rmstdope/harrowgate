@@ -8,6 +8,8 @@ var damage_count: int
 var damage_sides: int
 var durability: int
 
+var _starting_durability: int
+
 
 func _init(
 	weapon_skill: StringName, dice_count: int, dice_sides: int, starting_durability: int
@@ -16,3 +18,9 @@ func _init(
 	damage_count = dice_count
 	damage_sides = dice_sides
 	durability = starting_durability
+	_starting_durability = starting_durability
+
+
+## Back to the durability the weapon started with.
+func repair() -> void:
+	durability = _starting_durability
