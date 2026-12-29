@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SpellDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/rules/spell_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+skill = &"placeholder_school"
+willpower_cost_per_level = 2
+damage_count = 1
+damage_sides = 6
+can_be_defended = true

@@ -52,6 +52,8 @@ func test_the_placeholder_hero() -> void:
 	assert_eq([hero.max_hit_points, hero.armour], [14, 1])
 	assert_eq(_attribute_values(hero), [12, 12, 12, 12, 12, 12])
 	_assert_party_skills(hero, 12)
+	assert_eq(hero.skill_value(&"placeholder_school"), 12)
+	assert_eq(hero.skill_attribute(&"placeholder_school"), Combatant.Attribute.INTELLIGENCE)
 	_assert_weapon(hero, 1, 8, 12)
 
 
