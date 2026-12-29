@@ -555,20 +555,6 @@ Why: in the combat prototype a timed parry was extremely hard to hit. Holding it
 attack for the defence, which is a choice the player can make without fast reflexes, and paying
 only for a hit that was stopped keeps the hold from wearing gear down for nothing.
 
-### D81. The combat prototype's numbers are the slice's starting values
-
-This entry was first recorded as D75, a number that a decision about castings had already
-taken. It is D81 since 2026-12-29; D75 means the casting decision only.
-
-The grey-box combat prototype is closed: the navigator played it with mouse and keyboard and
-with a controller and found it good enough to build on. The values in
-`prototypes/combat_arena/tuning.gd` (attack timings, the dodge window and recovery, the
-death-roll timer, the save time, the fumble recovery, the camera, the soft lock-on) are what the
-slice starts from. They are tuned again once there is real art and animation.
-
-Why: capsules can show that the rules work in real time, which they did. They cannot show how a
-timing feels behind an animation, so tuning them further now would be wasted.
-
 ## Round 9: repair (2026-12-29)
 
 ### D78. A full rest repairs every weapon and shield
@@ -605,3 +591,19 @@ is refused, and the rest is not taken.
 
 Why: the road needs some way to mend what a parry wears, and one item a rest keeps the choice
 meaningful while repairing everything stays a reason to go to town [D78].
+
+## Round 12: closing the combat prototype (2026-12-29)
+
+### D81. The combat prototype's numbers are the slice's starting values
+
+This entry was first recorded as D75, a number that a decision about castings had already
+taken. It is D81 since 2026-12-29; D75 means the casting decision only.
+
+The grey-box combat prototype is closed: the navigator played it with mouse and keyboard and
+with a controller and found it good enough to build on. The values in
+`prototypes/combat_arena/tuning.gd` (attack timings, the dodge window and recovery, the
+death-roll timer, the save time, the fumble recovery, the camera, the soft lock-on) are what the
+slice starts from. They are tuned again once there is real art and animation.
+
+Why: capsules can show that the rules work in real time, which they did. They cannot show how a
+timing feels behind an animation, so tuning them further now would be wasted.
