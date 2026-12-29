@@ -16,6 +16,22 @@ class AttackResult:
 	var damage: int
 
 
+class CheckResult:
+	extends RefCounted
+	var roll: int
+	var outcome: Outcome
+
+	func succeeded() -> bool:
+		return outcome == Outcome.CRITICAL or outcome == Outcome.SUCCESS
+
+
+static func check(dice: Dice, skill: int) -> CheckResult:
+	var result: CheckResult = CheckResult.new()
+	result.roll = dice.roll(20)
+	result.outcome = _outcome(result.roll, skill)
+	return result
+
+
 static func attack(dice: Dice, skill: int, count: int, sides: int, armour: int) -> AttackResult:
 	var result: AttackResult = AttackResult.new()
 	result.roll = dice.roll(20)

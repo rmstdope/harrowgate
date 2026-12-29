@@ -16,8 +16,21 @@ const ATTACK_RANGE: float = 2.2
 ## Full width of the arc in front of the hero that an attack reaches, in degrees.
 const ATTACK_ARC: float = 110.0
 
+# Parry and dodge [D18]. A window is how long after the press a hit is still defended.
+const PARRY_WINDOW: float = 0.3
+const DODGE_WINDOW: float = 0.3
+## Time after a window closes in which the hero can neither attack nor defend.
+const DEFENCE_RECOVERY: float = 0.35
+## How far the hop of a dodge carries the hero. Zero makes a dodge stand still.
+const DODGE_DISTANCE: float = 2.0
+## Whether a parry or dodge may cut short the recovery of an attack.
+const DEFENCE_CANCELS_RECOVERY: bool = true
+
 # Stand-in character sheets.
 const HERO_WEAPON_SKILL: int = 12
+const HERO_EVADE_SKILL: int = 11
+## Each rolled parry costs one.
+const HERO_WEAPON_DURABILITY: int = 12
 const HERO_DAMAGE_COUNT: int = 1
 const HERO_DAMAGE_SIDES: int = 8
 const HERO_HIT_POINTS: int = 14

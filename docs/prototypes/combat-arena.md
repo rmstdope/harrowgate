@@ -18,6 +18,8 @@ Add `-- --seed=7` to fix the dice, and `-- --shot=/some/file.png` to save a pict
 | Move   | W A S D            | Left stick                 |
 | Aim    | Mouse cursor       | Right stick; else the way you move |
 | Attack | Left mouse button  | X, or the right trigger    |
+| Parry  | Right mouse button | Left shoulder button       |
+| Dodge  | Space              | A                          |
 
 Holding attack keeps attacking.
 
@@ -30,7 +32,7 @@ open in the editor.
 | -------------------- | ----------------------------------------------------------------- |
 | `tuning.gd`          | Every number under test: speeds, timings, reach, camera, stats    |
 | `arena.gd`           | The floor, camera, pack of dummies and the on-screen text         |
-| `hero.gd`            | Movement, aiming and the attack's wind-up, strike and recovery    |
+| `hero.gd`            | Movement, aiming, the attack, and parry and dodge                 |
 | `enemy.gd`           | The humanoid and the monster: chase, attack, take hits and die    |
 | `arena_input.gd`     | The input actions for both kinds of input                         |
 | `stand_in_rules.gd`  | A stand-in for the rules core, until epic `hg-gpq` delivers it    |
@@ -52,14 +54,32 @@ open in the editor.
 - Hero hit points and armour [D64]. At zero the hero is put back at the start with full hit
   points and the pack starts over. This stands in for dying.
 
+- Parry and dodge [D18]. Pressing either opens a window of 0.3 seconds; the hero turns cyan for
+  a parry and green for a dodge. A hit that arrives while the window is open is rolled against:
+  weapon skill for a parry, evade skill for a dodge. A failed roll means the hit lands. After the
+  window the hero is spent (dark) for a moment and can neither attack nor defend.
+  - Each rolled parry costs one weapon durability; at zero the hero cannot parry.
+  - A dodge also hops two metres, the way the hero is moving or else backwards. The hop can
+    carry the hero out of a monster's area, in which case nothing is rolled.
+  - A critical hit cannot be parried or dodged [D62].
+  - A parry or dodge can cut short the recovery of an attack, but not of a fumble.
+
+## Choices made here that the rules do not settle
+
+These were needed to build the prototype and are for the navigator to confirm or change:
+
+- A dodge moves the hero. The rules say only that a dodge is rolled against the evade skill.
+- Every hit that arrives in one window gets its own roll, and each rolled parry costs
+  durability.
+- Pressing parry with nothing to parry costs time but no durability.
+
 ## What it does not have yet
 
 In the order planned:
 
-1. Parry and dodge with timing windows [D18].
-2. Dying, death rolls on a timer and the save [D20, D65]. This needs a companion.
-3. Conditions and the exert button [D30, D66].
-4. Soft lock-on for the gamepad [D33].
+1. Dying, death rolls on a timer and the save [D20, D65]. This needs a companion.
+2. Conditions and the exert button [D30, D66].
+3. Soft lock-on for the gamepad [D33].
 
 ## Findings
 

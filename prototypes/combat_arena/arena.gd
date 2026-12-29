@@ -6,8 +6,9 @@ extends Node3D
 ## frames (20 unless given).
 
 const CONTROLS: String = (
-	"Move: WASD or left stick    Aim: mouse or right stick    "
-	+ "Attack: left mouse button, or X or right trigger"
+	"Move: WASD or left stick    Aim: mouse or right stick\n"
+	+ "Attack: left mouse button, or X or right trigger\n"
+	+ "Parry: right mouse button, or left shoulder    Dodge: space, or A"
 )
 
 ## Where a pack appears: up the screen from the hero, far enough to see it coming.
@@ -54,8 +55,8 @@ func _ready() -> void:
 	hero.dice = _dice
 	hero.camera = _camera
 	hero.enemies = enemies
-	hero.struck.connect(_on_hero_struck)
-	hero.hit_points_changed.connect(_show_hero_hit_points)
+	hero.roll_reported.connect(_on_hero_roll_reported)
+	hero.changed.connect(_show_hero_state)
 	hero.downed.connect(_on_hero_downed)
 	add_child(hero)
 
@@ -97,20 +98,8 @@ func _spawn_pack() -> void:
 	_respawn_left = ArenaTuning.PACK_RESPAWN_DELAY
 
 
-func _on_hero_struck(result: StandInRules.AttackResult) -> void:
-	var outcome: String = ""
-	match result.outcome:
-		StandInRules.Outcome.CRITICAL:
-			outcome = "critical, %d damage" % result.damage
-		StandInRules.Outcome.SUCCESS:
-			outcome = "hit, %d damage" % result.damage
-		StandInRules.Outcome.FAILURE:
-			outcome = "miss"
-		StandInRules.Outcome.FUMBLE:
-			outcome = "fumble"
-	_roll_label.text = (
-		"Rolled %d against skill %d: %s" % [result.roll, ArenaTuning.HERO_WEAPON_SKILL, outcome]
-	)
+func _on_hero_roll_reported(text: String) -> void:
+	_roll_label.text = text
 
 
 ## Stands in for dying [D20] until that is built: the hero is restored and the pack starts over.
@@ -124,9 +113,10 @@ func _on_hero_downed() -> void:
 	_respawn_left = ArenaTuning.PACK_RESPAWN_DELAY
 
 
-func _show_hero_hit_points() -> void:
+func _show_hero_state() -> void:
 	_hit_points_label.text = (
-		"Hit points: %d of %d" % [hero.hit_points, ArenaTuning.HERO_HIT_POINTS]
+		"Hit points: %d of %d    Weapon durability: %d"
+		% [hero.hit_points, ArenaTuning.HERO_HIT_POINTS, hero.durability]
 	)
 
 
@@ -202,12 +192,12 @@ func _build_hud() -> void:
 	var column: VBoxContainer = VBoxContainer.new()
 	column.position = Vector2(16.0, 12.0)
 	layer.add_child(column)
-	_roll_label = _hud_label("Attack an enemy to see the roll.")
+	_roll_label = _hud_label("Rolls are shown here.")
 	_hit_points_label = _hud_label("")
 	column.add_child(_hud_label(CONTROLS))
 	column.add_child(_hit_points_label)
 	column.add_child(_roll_label)
-	_show_hero_hit_points()
+	_show_hero_state()
 
 
 func _hud_label(text: String) -> Label:

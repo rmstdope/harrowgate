@@ -190,16 +190,16 @@ func _strike_with_a_roll() -> void:
 	)
 	match result.outcome:
 		StandInRules.Outcome.CRITICAL:
-			_text_over_hero("Critical -%d" % result.damage, TELEGRAPH_COLOR)
+			hero.receive_hit(result.damage, true)
 		StandInRules.Outcome.SUCCESS:
-			_text_over_hero("-%d" % result.damage, TELEGRAPH_COLOR)
+			hero.receive_hit(result.damage)
 		StandInRules.Outcome.FAILURE:
-			_text_over_hero("Missed you", Color(0.7, 0.7, 0.7))
+			var over_hero: Vector3 = hero.global_position + Vector3.UP * (ArenaHero.HEIGHT + 0.8)
+			FloatingText.spawn(get_parent(), over_hero, "Missed you", Color(0.7, 0.7, 0.7))
 		StandInRules.Outcome.FUMBLE:
 			_state_left = ArenaTuning.HUMANOID_FUMBLE_RECOVERY
 			var above: Vector3 = global_position + Vector3.UP * (height + 0.8)
 			FloatingText.spawn(get_parent(), above, "Fumble", Color(0.9, 0.6, 0.2))
-	hero.take_damage(result.damage)
 
 
 func _strike_the_area() -> void:
@@ -211,14 +211,7 @@ func _strike_the_area() -> void:
 	var rolled: int = dice.roll_sum(
 		ArenaTuning.MONSTER_DAMAGE_COUNT, ArenaTuning.MONSTER_DAMAGE_SIDES
 	)
-	var damage: int = maxi(rolled - hero.armour, 0)
-	_text_over_hero("-%d" % damage, TELEGRAPH_COLOR)
-	hero.take_damage(damage)
-
-
-func _text_over_hero(text: String, color: Color) -> void:
-	var above: Vector3 = hero.global_position + Vector3.UP * (ArenaHero.HEIGHT + 0.8)
-	FloatingText.spawn(get_parent(), above, text, color)
+	hero.receive_hit(maxi(rolled - hero.armour, 0))
 
 
 func _show_hit_points() -> void:
