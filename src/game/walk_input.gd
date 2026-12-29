@@ -14,6 +14,9 @@ const _STICK: Array[StringName] = [
 	&"walk_stick_left", &"walk_stick_right", &"walk_stick_up", &"walk_stick_down"
 ]
 
+## The keys that were let go of for the player, whose repeats must not press them again.
+static var _away: Dictionary[StringName, bool] = {}
+
 
 ## Adds the actions, unless they already exist.
 static func install() -> void:
@@ -37,9 +40,25 @@ static func direction() -> Vector2:
 	return (keys + stick).limit_length(1.0)
 
 
+## Lets go of the keys until each is pressed afresh. A key still down when the window comes back
+## only repeats itself, and a repeat would press its action again.
 static func release_keys() -> void:
 	for action: StringName in _KEYS:
+		_away[action] = true
 		Input.action_release(action)
+
+
+## To be given every input event, after [method release_keys].
+static func hear(event: InputEvent) -> void:
+	if not event is InputEventKey:
+		return
+	for action: StringName in _KEYS:
+		if not event.is_action(action):
+			continue
+		if not event.is_echo():
+			_away.erase(action)
+		elif _away.has(action):
+			Input.action_release(action)
 
 
 static func release_stick() -> void:

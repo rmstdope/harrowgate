@@ -32,6 +32,10 @@ func _ready() -> void:
 	_face(Vector3.BACK.rotated(Vector3.UP, screen_yaw))
 
 
+func _input(event: InputEvent) -> void:
+	WalkInput.hear(event)
+
+
 func _notification(what: int) -> void:
 	# A key let go while the window is away is never heard of.
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -41,8 +45,10 @@ func _notification(what: int) -> void:
 func _physics_process(delta: float) -> void:
 	var asked: Vector2 = WalkInput.direction()
 	var direction: Vector3 = Vector3(asked.x, 0.0, asked.y).rotated(Vector3.UP, screen_yaw)
-	velocity = direction * SPEED
-	_walk(velocity * delta)
+	var from: Vector3 = position
+	_walk(direction * SPEED * delta)
+	# What was covered, not what was asked: less than full speed, or nothing, at a wall.
+	velocity = (position - from) / delta
 	if not direction.is_zero_approx():
 		_face(direction.normalized())
 

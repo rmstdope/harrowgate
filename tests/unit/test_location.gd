@@ -72,14 +72,35 @@ func test_pushing_straight_into_a_wall_stops_the_hero() -> void:
 	assert_almost_eq(hero.position.z, 0.0, SLACK)
 
 
-func test_pushing_at_an_angle_slides_along_the_wall_more_slowly() -> void:
-	hero.position = Vector3(5.5, 0.0, -3.0)
+## Each key alone runs into two walls at 45 degrees: from against one, it slides along it.
+func test_pushing_at_an_angle_slides_along_each_wall_more_slowly() -> void:
+	var cases: Array[Array] = [
+		# The key, where the hero starts, and the way it slides.
+		[KEY_S, Vector3(REACH, 0.0, -3.0), Vector3.BACK],
+		[KEY_W, Vector3(-REACH, 0.0, 3.0), Vector3.FORWARD],
+		[KEY_A, Vector3(3.0, 0.0, REACH), Vector3.LEFT],
+		[KEY_D, Vector3(-3.0, 0.0, -REACH), Vector3.RIGHT],
+	]
+	for case: Array in cases:
+		var code: Key = case[0]
+		var start: Vector3 = case[1]
+		var along: Vector3 = case[2]
+		var title: String = OS.get_keycode_string(code)
+		hero.position = start
+		Play.key(code, true)
+		await wait_physics_frames(2)
+		var from: Vector3 = hero.position
+		await wait_physics_frames(30)
+		var moved: Vector3 = hero.position - from
+		Play.key(code, false)
+		assert_almost_eq(moved.dot(along), 6.0 * sqrt(0.5) / 2.0, 0.15, title)
+		assert_almost_eq(moved.length(), moved.dot(along), SLACK, "%s stays on the wall" % title)
+
+
+func test_the_front_keeps_the_way_pushed_while_sliding() -> void:
+	hero.position = Vector3(REACH, 0.0, -3.0)
 	Play.key(KEY_S, true)
-	await wait_physics_frames(2)
-	var from: Vector3 = hero.position
-	await wait_physics_frames(30)
-	assert_almost_eq(hero.position.z - from.z, 6.0 * sqrt(0.5) / 2.0, 0.15)
-	assert_almost_eq(hero.position.x, REACH, SLACK)
+	await wait_physics_frames(10)
 	var front: Vector3 = -hero.global_basis.z
 	assert_almost_eq(front, Vector3(1.0, 0.0, 1.0).normalized(), Vector3.ONE * 0.001)
 

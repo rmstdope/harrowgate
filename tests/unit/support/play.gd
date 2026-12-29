@@ -2,10 +2,11 @@ extends RefCounted
 ## Plays the game as a person's hands would, through real input events.
 
 
-static func key(code: Key, pressed: bool) -> void:
+static func key(code: Key, pressed: bool, echo: bool = false) -> void:
 	var event: InputEventKey = InputEventKey.new()
 	event.physical_keycode = code
 	event.pressed = pressed
+	event.echo = echo
 	_send(event)
 
 

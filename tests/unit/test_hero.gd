@@ -86,6 +86,15 @@ func test_losing_the_window_stops_the_hero_until_a_new_press() -> void:
 	hero.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	await wait_physics_frames(2)
 	assert_eq(hero.velocity, Vector3.ZERO)
+	# A key still down when the window comes back only repeats itself.
+	hero.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	Play.key(KEY_D, true, true)
+	await wait_physics_frames(2)
+	assert_eq(hero.velocity, Vector3.ZERO, "a repeat")
+	Play.key(KEY_D, false)
+	Play.key(KEY_D, true)
+	await wait_physics_frames(2)
+	assert_almost_eq(hero.velocity, SCREEN_RIGHT * 6.0, NEAR, "a new press")
 
 
 func test_unplugging_a_gamepad_stops_the_hero_and_another_can_be_used() -> void:
