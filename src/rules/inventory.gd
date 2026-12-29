@@ -3,20 +3,31 @@ extends RefCounted
 ## Everything one character carries, in their hands and otherwise, in a limited number of slots
 ## [D79].
 
-## A character has as many as their strength [D32].
+## A character has as many as their strength [D32], counted when the inventory is made.
 var slots: int
-## Held, and takes a slot. Null for a monster.
-var weapon: Weapon
-## Held, and takes a slot. Null when no shield is carried.
-var shield: Shield
+## Held, and takes a slot. Null for a monster. Set when the inventory is made: nothing changes
+## hands yet, and an assignment would get round the slot limit.
+var weapon: Weapon:
+	get:
+		return _weapon
+	set(_value):
+		push_error("What is held cannot be changed.")
+## Held, and takes a slot. Null when no shield is carried. Set like [member weapon].
+var shield: Shield:
+	get:
+		return _shield
+	set(_value):
+		push_error("What is held cannot be changed.")
 
+var _weapon: Weapon
+var _shield: Shield
 var _items: Array[Item] = []
 
 
 func _init(slot_count: int, held_weapon: Weapon, held_shield: Shield) -> void:
 	slots = slot_count
-	weapon = held_weapon
-	shield = held_shield
+	_weapon = held_weapon
+	_shield = held_shield
 
 
 ## Takes [param item] if there is room. Otherwise nothing changes and the answer is false.

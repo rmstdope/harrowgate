@@ -9,5 +9,6 @@ var stack_size: int
 
 
 func _init(item_id: StringName = &"", items_per_slot: int = 1) -> void:
+	assert(items_per_slot > 0, "A slot holds at least one of an item.")
 	id = item_id
 	stack_size = items_per_slot

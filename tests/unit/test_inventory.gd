@@ -104,9 +104,14 @@ func test_the_placeholder_items_are_one_that_stacks_and_one_that_does_not() -> v
 	assert_eq(single.build().stack_size, 1)
 
 
-func test_a_shield_put_down_frees_its_slot() -> void:
-	var combatant: Combatant = _combatant(3, _weapon(), Shield.new(15))
-	combatant.shield = null
+func test_what_is_held_cannot_be_assigned_past_the_limit() -> void:
+	var combatant: Combatant = _combatant(1)
+	combatant.inventory.add(_single())
+	combatant.shield = Shield.new(15)
+	combatant.inventory.weapon = _weapon()
+	assert_push_error_count(2)
+	assert_null(combatant.shield)
+	assert_null(combatant.weapon)
 	assert_eq(combatant.inventory.slots_used(), 1)
 
 

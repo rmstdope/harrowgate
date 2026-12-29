@@ -5,7 +5,7 @@ extends Resource
 ## Items with the same id stack together.
 @export var id: StringName
 ## How many of it go in one slot. 1 does not stack.
-@export var stack_size: int
+@export var stack_size: int = 1
 
 
 func build() -> Item:
