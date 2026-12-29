@@ -452,3 +452,40 @@ condition a re-roll from exerting costs counts from the next roll, not on the re
 
 Why: D66 speaks of skills, and a death roll rolls the attribute itself. A cost that burdened the
 re-roll it paid for would make exerting worthless whenever it named the roll's own attribute.
+
+## Round 7: willpower, rests and content as data (2026-12-29)
+
+### D69. A character has as many willpower points as their willpower attribute
+
+Why: one number to learn, and it makes the attribute matter to every character who spends
+willpower, not only to casters.
+
+### D70. A breather restores 1d6 willpower points, once between longer rests
+
+A breather can be taken once. A camp rest or a full rest makes it available again.
+
+Why: it is a small, uncertain top-up that cannot be repeated to refill the pool.
+
+### D71. What a camp rest and a full rest restore
+
+A camp rest restores all hit points and willpower points and costs one supply. Conditions stay.
+A full rest restores the same, heals every condition and makes the improvement checks [D72].
+Repairing durability is not part of a rest's rules yet.
+
+Why: it follows the table in D28 and keeps conditions as the cost that only a town removes.
+
+### D72. The improvement check
+
+At a full rest, each skill rolled at least once since the last full rest gets one d20 roll. A
+roll above the skill's value raises it by 1. A skill does not rise above 18.
+
+Why: use is what improves a skill [D21], and a roll above the value makes a weak skill grow
+fast and a strong one slowly, with no points to hand out.
+
+### D73. Weapons and enemies are defined as data
+
+Weapons and enemies are Godot text resources in `data/`, and a builder turns one into a
+combatant. The first entries are placeholders taken from the combat prototype.
+
+Why: content can then be added and tuned without touching code, and the numbers the prototype
+finds have one place to live.

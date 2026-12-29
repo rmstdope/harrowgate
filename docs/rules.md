@@ -53,8 +53,9 @@ A party wipe returns the party to the last rest point [D20].
 
 ## Advancement
 
-No levels. Skills used are checked for improvement at each rest. Heroic abilities are earned from
-quest milestones and trainers [D21].
+No levels. At a full rest, each skill rolled at least once since the last full rest gets one d20
+roll; a roll above the skill's value raises it by 1, to 18 at most [D72]. Heroic abilities are
+earned from quest milestones and trainers [D21].
 
 ## Attributes and skills
 
@@ -70,13 +71,17 @@ lock afterwards [D27].
 
 ## Willpower and rest
 
-Willpower points pay for heroic abilities and spells. They do not regenerate [D28].
+Willpower points pay for heroic abilities and spells. A character has as many as their willpower
+attribute [D69]. They do not regenerate [D28].
 
-| Rest      | Where                              | Restores                                    | Cost     |
-| --------- | ---------------------------------- | ------------------------------------------- | -------- |
-| Breather  | Anywhere out of combat, once       | A little willpower                          | Seconds  |
-| Camp rest | Marked safe spots, on the road     | Hit points and willpower                    | Supplies |
-| Full rest | Town                               | Everything; heals conditions; improves skills | To be set |
+| Rest      | Where                          | Restores                                               | Cost       |
+| --------- | ------------------------------ | ------------------------------------------------------ | ---------- |
+| Breather  | Anywhere out of combat         | 1d6 willpower points [D70]                             | Seconds    |
+| Camp rest | Marked safe spots, on the road | All hit points and willpower points [D71]              | One supply |
+| Full rest | Town                           | The same; heals every condition; improves skills [D71] | To be set  |
+
+A breather can be taken once; a camp rest or a full rest makes it available again [D70].
+Repairing durability is not part of a rest's rules yet [D71].
 
 ## Magic
 
