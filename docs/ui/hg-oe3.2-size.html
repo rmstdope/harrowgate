@@ -1,0 +1,238 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How big does the room become? · The view follows the hero as they walk</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<meta name="claude:search" content="A drawing of a game view that follows a hero around a plain room, with tabs to compare options. Each tab plays by itself and can be walked with W A S D or a gamepad stick.">
+<style>.sc{font-family:system-ui,sans-serif}.sc .view{display:block;width:100%;aspect-ratio:16/9;border-radius:4px}.pad{display:flex;gap:14px;align-items:center;margin-top:10px;font-size:13px;color:#52525b}.pad .inp{width:96px;height:64px;flex:none}</style>
+<script>
+// A stand-in for the game's picture: same camera, sizes, speed and colours as the agreed first room.
+const D = Math.PI / 180, SPEED = 6, SQ = Math.SQRT1_2, WORDS = 'Move: W A S D or left stick';
+const BACK = [Math.cos(50*D)*SQ, Math.sin(50*D), Math.cos(50*D)*SQ], RIGHT = [SQ, 0, -SQ];
+const UP = [BACK[1]*RIGHT[2]-BACK[2]*RIGHT[1], BACK[2]*RIGHT[0]-BACK[0]*RIGHT[2], BACK[0]*RIGHT[1]-BACK[1]*RIGHT[0]];
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const SUN = [0.35, -0.606]; // how far a shadow falls for each metre of height
+const AHEAD = +(location.hash.match(/t([\d.]+)/) || [])[1] || 0; // start the demo this many seconds in
+function hull(p){
+  p = p.slice().sort((a, b) => a[0]-b[0] || a[1]-b[1]);
+  const c = (o, a, b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]), half = q => { const h = []; q.forEach(v => { while (h.length > 1 && c(h[h.length-2], h[h.length-1], v) <= 0) h.pop(); h.push(v); }); h.pop(); return h; };
+  return half(p).concat(half(p.reverse()));
+}
+const held = {}; let lastKey = -1e9;
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ('wasd'.includes(k) && k.length === 1 && !e.metaKey && !e.ctrlKey){ held[k] = true; lastKey = performance.now(); } });
+addEventListener('keyup', e => { delete held[e.key.toLowerCase()]; });
+addEventListener('blur', () => { for (const k in held) delete held[k]; });
+function live(){
+  const now = performance.now(); let x = (held.d?1:0)-(held.a?1:0), y = (held.s?1:0)-(held.w?1:0);
+  if (Object.keys(held).length){ lastKey = now; const n = Math.hypot(x, y) || 1; return {x: x/n, y: y/n, kind: 'keys', keys: Object.keys(held)}; }
+  for (const g of (navigator.getGamepads ? navigator.getGamepads() : [])) if (g){
+    const l = Math.hypot(g.axes[0], g.axes[1]);
+    if (l > 0.2){ lastKey = now; const m = Math.min(1, (l-0.2)/0.8); return {x: g.axes[0]/l*m, y: g.axes[1]/l*m, kind: 'stick'}; }
+  }
+  return now - lastKey < 4000 ? {x: 0, y: 0, kind: 'keys', keys: []} : null;
+}
+function demo(steps, t){
+  for (const s of steps){ if (t < s[0]){ const k = s[1].split(''), x = k.includes('d')-k.includes('a'), y = k.includes('s')-k.includes('w'), n = Math.hypot(x, y) || 1; return {x: x/n, y: y/n, kind: 'keys', keys: k}; } t -= s[0]; }
+  return {x: 0, y: 0, kind: 'keys', keys: []};
+}
+// follow: middle | edge | loose | ahead; rate: how tightly the view keeps up, 0 = no delay at all
+function scene(id, o){
+  o = Object.assign({half: 18, follow: 'middle', rate: 8, blocks: [], steps: []}, o);
+  const HALF = o.half, host = document.getElementById(id); host.className = 'sc';
+  host.innerHTML = '<canvas class="view"></canvas><div class="pad"><canvas class="inp"></canvas><span></span></div>';
+  const cv = host.querySelector('.view'), ip = host.querySelector('.inp'), say = host.querySelector('span'), g = cv.getContext('2d'), q = ip.getContext('2d');
+  const total = o.steps.reduce((a, s) => a + s[0], 0);
+  let p, face, cam, lead, T, last = null, W, H, started = false;
+  function reset(){ p = [0, 0]; face = [SQ, SQ]; cam = [0, 0]; lead = [0, 0]; T = 0; }
+  const P = a => { const r = [a[0]-cam[0], a[1], a[2]-cam[1]], z = 48 - dot(r, BACK), f = H/2/Math.tan(10*D)/z; return [W/2 + dot(r, RIGHT)*f, H/2 - dot(r, UP)*f]; };
+  const poly = (pts, c) => { g.beginPath(); pts.forEach((a, i) => i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1])); g.closePath(); g.fillStyle = c; g.fill(); g.strokeStyle = c; g.lineWidth = 0.6; g.stroke(); };
+  function box(c, s, rgb, dir){ // centre, size, colour, facing (x, z)
+    const f = dir || [0, -1], ax = [[-f[1], 0, f[0]], [0, 1, 0], [-f[0], 0, -f[1]]];
+    const at = (i, j, k) => [0,1,2].map(n => c[n] + ax[0][n]*s[0]/2*i + ax[1][n]*s[1]/2*j + ax[2][n]*s[2]/2*k);
+    const eye = [cam[0]+BACK[0]*48, BACK[1]*48, cam[1]+BACK[2]*48];
+    [[0,1],[0,-1],[1,1],[2,1],[2,-1]].forEach(([a, d]) => {
+      const n = ax[a].map(m => m*d), mid = c.map((m, i) => m + n[i]*s[a]/2);
+      if (dot(n, eye.map((m, i) => m - mid[i])) <= 0) return;
+      const u = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i, j]) => a === 0 ? at(d, i, j) : a === 1 ? at(i, d, j) : at(i, j, d));
+      const lit = Math.max(0, dot(n, [-0.287, 0.819, 0.497])), l = 0.42 + 0.62*lit;
+      poly(u.map(P), `rgb(${rgb.map(m => Math.min(255, m*l*1.05|0))})`);
+    });
+  }
+  function shade(c, s){ const pts = []; for (const i of [-1,1]) for (const j of [-1,1]){ const x = c[0]+s[0]/2*i, z = c[2]+s[2]/2*j; pts.push(P([x,0,z]), P([x+SUN[0]*s[1],0,z+SUN[1]*s[1]])); } return hull(pts); }
+  const L = HALF*2+1, m = HALF+0.25, wall = [104,108,118];
+  const walls = [[[-m,0.75,0],[0.5,1.5,L]],[[0,0.75,-m],[L,1.5,0.5]],[[m,0.25,0],[0.5,0.5,L]],[[0,0.25,m],[L,0.5,0.5]]];
+  const blk = o.blocks.map(a => [[a[0],0.4,a[1]],[1.6,0.8,1.6]]);
+  function hero(){
+    const pts = [], cap = (y, s) => { for (let a = 0; a < 16; a++) for (let b = 0; b <= 4; b++){ const th = a*Math.PI/8, ph = b*Math.PI/8; pts.push(P([p[0]+0.5*Math.cos(ph)*Math.cos(th), y+s*0.5*Math.sin(ph), p[1]+0.5*Math.cos(ph)*Math.sin(th)])); } };
+    cap(0.5, -1); cap(1.3, 1);
+    const h = hull(pts), xs = h.map(a => a[0]), ys = h.map(a => a[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const nose = () => box([p[0]+face[0]*0.5, 1.35, p[1]+face[1]*0.5], [0.25,0.25,0.5], [232,232,245], face);
+    const away = face[0]*BACK[0] + face[1]*BACK[2] < 0;
+    if (away) nose();
+    const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, '#5a9cec'); gr.addColorStop(0.45, '#3f7fce'); gr.addColorStop(1, '#1d4677');
+    poly(h, gr); if (!away) nose();
+  }
+  function draw(){
+    g.fillStyle = '#1f2126'; g.fillRect(0, 0, W, H);
+    for (let x = -HALF; x < HALF; x += 2) for (let z = -HALF; z < HALF; z += 2) if (Math.hypot(x+1-cam[0], z+1-cam[1]) < 24) poly([[x,0,z],[x+2,0,z],[x+2,0,z+2],[x,0,z+2]].map(P), ((x+z)/2) & 1 ? '#b4b9c1' : '#a1a6ad');
+    g.save(); g.beginPath(); [[-HALF,0,-HALF],[HALF,0,-HALF],[HALF,0,HALF],[-HALF,0,HALF]].map(P).forEach((a, i) => i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1])); g.clip();
+    g.beginPath();
+    const ring = h => { const r = []; for (let a = 0; a < 16; a++) r.push(P([p[0]+0.5*Math.cos(a*Math.PI/8)+SUN[0]*h, 0, p[1]+0.5*Math.sin(a*Math.PI/8)+SUN[1]*h])); return r; };
+    const areas = walls.map(w => shade(...w)).concat(blk.map(w => shade(...w)), [hull(ring(0).concat(ring(1.4)))]);
+    areas.forEach(r => { const s = r.reduce((n, a, i) => { const b = r[(i+1)%r.length]; return n + a[0]*b[1]-b[0]*a[1]; }, 0) < 0 ? r.slice().reverse() : r; s.forEach((a, i) => i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1])); g.closePath(); });
+    g.fillStyle = '#4e525c'; g.fill('nonzero'); g.restore();
+    box(...walls[0], wall); box(...walls[1], wall);
+    blk.map(w => [w[0][0]+w[0][2], () => box(...w, [150,142,130])]).concat([[p[0]+p[1], hero]]).sort((a, b) => a[0]-b[0]).forEach(a => a[1]());
+    box(...walls[2], wall); box(...walls[3], wall);
+    const s = Math.max(9, 16*H/648); g.font = `500 ${s}px "Open Sans","Noto Sans",system-ui,sans-serif`; g.lineJoin = 'round'; g.lineWidth = s/3; g.strokeStyle = '#000'; g.fillStyle = '#fff'; g.strokeText(WORDS, 16*H/648, 12*H/648+s); g.fillText(WORDS, 16*H/648, 12*H/648+s);
+  }
+  function input(i){
+    const r = devicePixelRatio || 1; ip.width = 96*r; ip.height = 64*r; q.scale(r, r); q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = '600 13px system-ui';
+    if (i.kind === 'keys') [['w',36,4],['a',8,34],['s',36,34],['d',64,34]].forEach(([k, x, y]) => { const on = i.keys.includes(k); q.fillStyle = on ? '#2563eb' : '#fff'; q.strokeStyle = on ? '#2563eb' : '#a1a1aa'; q.beginPath(); q.roundRect(x, y, 24, 26, 5); q.fill(); q.stroke(); q.fillStyle = on ? '#fff' : '#52525b'; q.fillText(k.toUpperCase(), x+12, y+14); });
+    else { q.strokeStyle = '#a1a1aa'; q.beginPath(); q.arc(48, 32, 28, 0, 7); q.stroke(); q.fillStyle = Math.hypot(i.x, i.y) > 0.01 ? '#2563eb' : '#a1a1aa'; q.beginPath(); q.arc(48+i.x*18, 32+i.y*18, 11, 0, 7); q.fill(); }
+  }
+  function hit(x, z){
+    const lim = HALF-0.5; let nx = Math.max(-lim, Math.min(lim, x)), nz = Math.max(-lim, Math.min(lim, z));
+    o.blocks.forEach(a => { const cx = Math.max(a[0]-.8, Math.min(a[0]+.8, nx)), cz = Math.max(a[1]-.8, Math.min(a[1]+.8, nz)), dx = nx-cx, dz = nz-cz, d = Math.hypot(dx, dz); if (d < 0.5 && d > 0){ nx = cx+dx/d*0.5; nz = cz+dz/d*0.5; } });
+    return [nx, nz];
+  }
+  function step(i, dt){
+    const k = Math.hypot(i.x, i.y), want = [SQ*i.x+SQ*i.y, -SQ*i.x+SQ*i.y].map(n => n*SPEED);
+    p = hit(p[0]+want[0]*dt, p[1]+want[1]*dt);
+    if (k > 0.01){ const l = Math.hypot(...want); face = want.map(n => n/l); }
+    let to = p.slice();
+    if (o.follow === 'edge'){ const e = HALF - 5.5; to = to.map(n => Math.max(-e, Math.min(e, n))); }
+    if (o.follow === 'loose'){ const d = [p[0]-cam[0], p[1]-cam[1]], l = Math.hypot(...d), r = 3.5; to = l > r ? [p[0]-d[0]/l*r, p[1]-d[1]/l*r] : cam.slice(); }
+    if (o.follow === 'ahead'){ const w = 1-Math.exp(-2.5*dt); lead = lead.map((n, j) => n + ((k > 0.01 ? face[j]*4 : 0)-n)*w); to = [p[0]+lead[0], p[1]+lead[1]]; }
+    const w = o.rate ? 1-Math.exp(-o.rate*dt) : 1; cam = cam.map((n, j) => n + (to[j]-n)*w);
+  }
+  function frame(now){
+    requestAnimationFrame(frame);
+    if (!cv.clientWidth){ started = false; return; }
+    if (!started){ started = true; last = now; reset(); for (; T < AHEAD; T += 1/60) step(demo(o.steps, T), 1/60); }
+    const dt = Math.max(0, Math.min(0.05, (now-last)/1000)); last = now;
+    const hand = live();
+    if (hand) T = 1e9; else { T += dt; if (T >= total) reset(); }
+    const i = hand || demo(o.steps, T);
+    step(i, dt);
+    const r = devicePixelRatio || 1; W = cv.clientWidth; H = W*9/16; if (cv.width !== Math.round(W*r)){ cv.width = Math.round(W*r); cv.height = Math.round(H*r); } g.setTransform(r, 0, 0, r, 0, 0);
+    draw(); input(i); say.textContent = hand ? 'You are playing' : 'Playing by itself. On a computer, press W A S D or push a gamepad stick to take over.';
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+<script>const TOUR = [[.8,""],[4.6,"w"],[.8,""],[3,"d"],[.8,""],[4,"s"],[1.2,""]];</script>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">The view follows the hero as they walk</div>
+<h1 class="ux-heading">How big does the room become?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="false" tabindex="-1">A — 36 metres, as in the prototype<span class="ux-tag ux-rec">Recommended</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — 24 metres</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="C" id="ux-tab-C" aria-controls="ux-panel-C" aria-selected="true" tabindex="0">C — 36 metres with low blocks<span class="ux-tag ux-agreed">Agreed</span></button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">A — 36 metres, as in the prototype<span class="ux-tag ux-rec">Recommended</span></h2>
+<p class="ux-cost">In the middle you see hardly any wall, mostly floor</p>
+<p class="ux-why">Recommended: six seconds from wall to wall is room enough to feel the view follow, and the prototype&#39;s fights were played at this size</p>
+</div>
+<div class="ux-draw">
+<div id="s0"></div><script>scene("s0", {steps: TOUR});</script>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — 24 metres</h2>
+<p class="ux-cost">Four seconds from wall to wall; a wall is soon in sight, so the view has less to do</p>
+</div>
+<div class="ux-draw">
+<div id="s1"></div><script>scene("s1", {half: 12, steps: TOUR});</script>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-C" aria-labelledby="ux-tab-C">
+<div class="ux-intro">
+<h2 class="ux-name">C — 36 metres with low blocks<span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">Something to tell places apart by, but also things in the way in a room that was agreed to be plain</p>
+</div>
+<div class="ux-draw">
+<div id="s2"></div><script>scene("s2", {blocks: [[-4,-7],[7,-6],[-9,3],[8,8],[1,-13],[13,1],[-13,-9],[3,12]], steps: TOUR});</script>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
