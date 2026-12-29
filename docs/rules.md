@@ -82,6 +82,7 @@ attribute [D69]. They come back only by resting [D28].
 
 The party takes a breather together, and each living member rolls their own 1d6. It can be taken
 once; a camp rest or a full rest makes it available again [D70].
+A camp rest brings a dying member back to full hit points. A dead member stays dead.
 Repairing durability is not part of a rest's rules yet [D71].
 
 ## Magic

@@ -94,6 +94,16 @@ func restore_willpower(points: int) -> void:
 	willpower_points = mini(willpower_points + points, attributes[Attribute.WILLPOWER])
 
 
+## Back to full hit points and willpower points, which also ends dying. Conditions stay. The
+## dead are beyond it.
+func recover_fully() -> void:
+	assert(not is_dead(), "The dead do not recover.")
+	if is_dying():
+		_revive()
+	hit_points = max_hit_points
+	willpower_points = attributes[Attribute.WILLPOWER]
+
+
 func is_dying() -> bool:
 	return hit_points == 0 and not is_dead()
 

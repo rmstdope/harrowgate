@@ -167,6 +167,24 @@ func test_a_revived_combatant_who_falls_again_starts_from_no_counts() -> void:
 	assert_eq([combatant.death_successes, combatant.death_failures], [0, 0])
 
 
+func test_full_recovery_ends_dying_at_full_hit_points() -> void:
+	var combatant: Combatant = _dying()
+	combatant.death_roll(_dice_showing(20))
+	combatant.recover_fully()
+	assert_eq(combatant.hit_points, 10)
+	assert_false(combatant.is_dying())
+	assert_eq([combatant.death_successes, combatant.death_failures], [0, 0])
+
+
+func test_full_recovery_restores_hit_points_and_willpower() -> void:
+	var combatant: Combatant = _combatant(10, 0)
+	combatant.take_damage(4)
+	combatant.spend_willpower(5)
+	combatant.recover_fully()
+	assert_eq(combatant.hit_points, 10)
+	assert_eq(combatant.willpower_points, 11)
+
+
 func _combatant(max_hit_points: int, armour: int) -> Combatant:
 	return Combatant.new(max_hit_points, armour, _attributes(), {}, Weapon.new(SWORDS, 1, 8, 12))
 
