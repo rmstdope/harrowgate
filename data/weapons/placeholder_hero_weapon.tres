@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/rules/weapon_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+skill = &"weapon"
+damage_count = 1
+damage_sides = 8
+durability = 12
