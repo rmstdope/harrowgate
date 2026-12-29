@@ -54,7 +54,7 @@ func _check_weapon(weapon: Weapon, path: String) -> void:
 
 func _check_spell(spell: Spell, path: String) -> void:
 	assert_ne(spell.skill, &"", path)
-	assert_gt(spell.willpower_cost_per_level, 0, path)
+	assert_eq(spell.willpower_cost_per_level, 2, "%s: a level costs 2 [D76]" % path)
 	assert_gt(spell.damage_count, 0, path)
 	assert_gt(spell.damage_sides, 0, path)
 

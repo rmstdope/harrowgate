@@ -512,3 +512,16 @@ action. The caster must still have the willpower to begin the casting.
 
 Why: a critical should pay off for a caster as it does for an attack [D62], and the saved
 willpower is a reward that needs no new action or timing.
+
+### D76. A stronger casting has a level
+
+A casting has a level from 1 to 3 [D29]. Each level costs 2 willpower points, so 2, 4 or 6 in
+all, and each level above the first adds one damage die. Level 1 rolls the spell's own dice.
+
+The whole cost is taken whether or not the roll succeeds, except on a critical, which costs
+nothing at any level. A critical doubles all the dice, the added ones included. A casting the
+caster cannot pay for in full is refused: nothing is rolled or spent. An exerted re-roll is part
+of the same casting and costs no more [D75].
+
+Why: a stronger casting is one choice with a known price, and one die a level keeps the damage in
+the small numbers [D19].

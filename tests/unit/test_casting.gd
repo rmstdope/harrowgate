@@ -143,6 +143,84 @@ func test_the_casters_condition_worsens_the_school_skill() -> void:
 	assert_null(casting.hit)
 
 
+func test_each_level_costs_more_and_adds_one_die() -> void:
+	for level: int in [1, 2, 3]:
+		for face: int in [2, SKILL + 1, 20]:
+			var rng_seed: int = _seed_rolling(face)
+			var caster: Combatant = _combatant()
+			var casting: Casting = _cast_at(level, caster, Dice.new(rng_seed))
+			assert_eq(caster.willpower_points, WILLPOWER - COST * level)
+			var dice_count: int = DICE_COUNT + level - 1
+			var damage: int = _damage_after_the_d20(rng_seed, dice_count) if face == 2 else 0
+			assert_eq(casting.damage_rolled(), damage, "level %d, face %d" % [level, face])
+
+
+func test_a_critical_at_any_level_doubles_every_die_and_costs_nothing() -> void:
+	for level: int in [1, 2, 3]:
+		var rng_seed: int = _seed_rolling(1)
+		var dice: Dice = Dice.new(rng_seed)
+		var caster: Combatant = _combatant()
+		var casting: Casting = _cast_at(level, caster, dice)
+		var dice_count: int = (DICE_COUNT + level - 1) * 2
+		assert_eq(caster.willpower_points, WILLPOWER)
+		assert_eq(casting.damage_rolled(), _damage_after_the_d20(rng_seed, dice_count))
+		var twin: Dice = Dice.new(rng_seed)
+		twin.roll(20)
+		twin.roll_sum(dice_count, DICE_SIDES)
+		assert_eq(dice.roll(20), twin.roll(20), "level %d rolls every die" % level)
+
+
+func test_a_level_the_caster_cannot_pay_for_in_full_is_refused() -> void:
+	for level: int in [2, 3]:
+		# A critical would cost nothing, but the whole cost is needed to begin.
+		for face: int in [1, 2]:
+			var caster: Combatant = _combatant()
+			caster.spend_willpower(WILLPOWER - COST * level + 1)
+			_assert_refused(level, caster, _seed_rolling(face))
+
+
+func test_a_level_outside_one_to_three_is_refused() -> void:
+	# Enough willpower for four levels, so only the level can be what refuses it.
+	for level: int in [-1, 0, 4]:
+		var caster: Combatant = _combatant(COST * 4)
+		_assert_refused(level, caster, _seed_rolling(2))
+
+
+func test_the_highest_level_can_be_paid_with_the_last_points() -> void:
+	var caster: Combatant = _combatant()
+	caster.spend_willpower(WILLPOWER - COST * 3)
+	assert_not_null(_cast_at(3, caster, Dice.new(_seed_rolling(2))))
+	assert_eq(caster.willpower_points, 0)
+
+
+func test_an_exerted_reroll_of_a_stronger_casting_pays_its_level_once() -> void:
+	var caster: Combatant = _combatant()
+	var rng_seed: int = _seed_rolling(19, 2)
+	var casting: Casting = _cast_at(2, caster, Dice.new(rng_seed), Combatant.Attribute.STRENGTH)
+	var dice: Dice = Dice.new(rng_seed)
+	dice.roll(20)
+	dice.roll(20)
+	assert_true(casting.exerted)
+	assert_eq(casting.damage_rolled(), dice.roll_sum(DICE_COUNT + 1, DICE_SIDES))
+	assert_eq(caster.willpower_points, WILLPOWER - COST * 2)
+
+
+func _cast_at(
+	level: int, caster: Combatant, dice: Dice, exert_condition: int = SkillRoll.NOT_EXERTING
+) -> Casting:
+	return Casting.roll(caster, _spell(), _combatant(), dice, exert_condition, level)
+
+
+func _assert_refused(level: int, caster: Combatant, rng_seed: int) -> void:
+	var points: int = caster.willpower_points
+	var dice: Dice = Dice.new(rng_seed)
+	assert_null(_cast_at(level, caster, dice, Combatant.Attribute.STRENGTH), "level %d" % level)
+	assert_eq(caster.willpower_points, points)
+	assert_false(caster.has_condition(Combatant.Attribute.STRENGTH))
+	assert_eq(dice.roll(20), Dice.new(rng_seed).roll(20), "a refusal rolls nothing")
+	assert_eq(caster.check_for_improvement(Dice.new(1)).size(), 0, "no skill was rolled")
+
+
 ## The first seed whose first d20 shows [param first], and whose second shows [param second]
 ## unless that is 0.
 func _seed_rolling(first: int, second: int = 0) -> int:
@@ -164,11 +242,11 @@ func _spell(defendable: bool = true) -> Spell:
 	return Spell.new(SCHOOL, COST, DICE_COUNT, DICE_SIDES, defendable)
 
 
-func _combatant() -> Combatant:
+func _combatant(willpower: int = WILLPOWER) -> Combatant:
 	var attributes: Dictionary[Combatant.Attribute, int] = {}
 	for attribute: Combatant.Attribute in Combatant.Attribute.values():
 		attributes[attribute] = 10
-	attributes[Combatant.Attribute.WILLPOWER] = WILLPOWER
+	attributes[Combatant.Attribute.WILLPOWER] = willpower
 	return Combatant.new(
 		HIT_POINTS,
 		ARMOUR,

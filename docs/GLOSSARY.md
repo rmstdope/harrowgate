@@ -16,6 +16,7 @@ The project's own terms. Use these words, with these meanings, in docs and code.
 | Monster        | An enemy whose attacks are telegraphed and hit unless avoided.                       |
 | Telegraph      | The visible warning before a monster attack lands.                                   |
 | Critical       | A rolled 1. On an attack: double damage dice, and no parry or dodge against it. On a casting: the same, and no willpower cost.      |
+| Casting level  | How strong a casting is, 1 to 3: each level costs willpower, and each above the first adds a die.                                   |
 | Fumble         | A rolled 20. On an attack: a long recovery.                                          |
 | Death roll     | A roll against constitution made by a dying character.                               |
 | Dying          | The state at zero hit points, resolved by death rolls.                               |
