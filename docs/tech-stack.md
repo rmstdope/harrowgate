@@ -57,8 +57,9 @@ Planned paths, not yet created: `src/game/` (scenes and their scripts),
 - `Dice` in `src/rules/dice.gd` is the rules core's only source of randomness and is created
   from a seed.
 - GDScript warnings for untyped declarations are errors in `project.godot`.
-- Git LFS is not set up yet: it is not installed on the development machine, and no binary
-  assets exist so far.
+- Git LFS holds the binary files under `assets/` and `audio/`; `.gitattributes` lists the kinds.
+  The push hook in `.beads/hooks/pre-push` uploads them, since the hooks folder is beads'. A new
+  clone needs `git lfs install` once on the machine.
 
 ## Agent fleet: Cerebro
 
