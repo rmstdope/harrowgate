@@ -24,6 +24,20 @@ func test_a_spend_past_the_points_left_is_refused_and_takes_nothing() -> void:
 	assert_eq(combatant.willpower_points, 7)
 
 
+func test_restored_willpower_comes_back() -> void:
+	var combatant: Combatant = _combatant(11)
+	combatant.spend_willpower(8)
+	combatant.restore_willpower(5)
+	assert_eq(combatant.willpower_points, 8)
+
+
+func test_restored_willpower_never_passes_the_maximum() -> void:
+	var combatant: Combatant = _combatant(11)
+	combatant.spend_willpower(2)
+	combatant.restore_willpower(6)
+	assert_eq(combatant.willpower_points, 11)
+
+
 func _combatant(willpower: int) -> Combatant:
 	var attributes: Dictionary[Combatant.Attribute, int] = {
 		Combatant.Attribute.STRENGTH: 15,

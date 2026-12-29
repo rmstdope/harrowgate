@@ -11,7 +11,7 @@ const DEATH_ROLLS_NEEDED: int = 3
 
 var max_hit_points: int
 var hit_points: int
-## Spent on spells and heroic abilities. Nothing brings them back by itself.
+## Spent on spells and heroic abilities. Only resting brings them back.
 var willpower_points: int
 ## Death rolls counted since the combatant fell; both are 0 again once it is back up.
 var death_successes: int
@@ -86,6 +86,12 @@ func spend_willpower(points: int) -> bool:
 		return false
 	willpower_points -= points
 	return true
+
+
+## Gives back [param points] willpower points, never above the willpower attribute.
+func restore_willpower(points: int) -> void:
+	assert(points >= 0, "Restoring cannot take willpower points away.")
+	willpower_points = mini(willpower_points + points, attributes[Attribute.WILLPOWER])
 
 
 func is_dying() -> bool:
