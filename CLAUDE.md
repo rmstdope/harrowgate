@@ -65,7 +65,8 @@ created unranked and ranked later with the navigator; a bead is planned in one s
 implemented in another.
 
 The board syncs through the Dolt remote on `origin`, not through git. A fresh clone runs
-`bd bootstrap` once; after that it is `bd dolt pull` and `bd dolt push`.
+`git submodule update --init --recursive` once, then `bd bootstrap` once; after that it is
+`bd dolt pull` and `bd dolt push`.
 
 ## Development practices
 
