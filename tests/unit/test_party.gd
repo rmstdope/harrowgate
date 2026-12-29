@@ -60,6 +60,72 @@ func test_a_breather_is_available_again_after_a_longer_rest() -> void:
 	assert_true(party.take_breather(Dice.new(SEED)))
 
 
+func test_a_camp_rest_spends_one_supply() -> void:
+	var party: Party = _party_with_nothing_left(2)
+	party.supplies = 3
+	assert_true(party.take_camp_rest())
+	assert_eq(party.supplies, 2)
+
+
+func test_a_camp_rest_restores_each_living_member_in_full() -> void:
+	var party: Party = _party_with_nothing_left(2)
+	party.supplies = 1
+	party.members[0].take_damage(5)
+	party.members[1].take_damage(14)
+	party.members[1].death_failures = 2
+	party.take_camp_rest()
+	for member: Combatant in party.members:
+		assert_eq([member.hit_points, member.willpower_points], [14, 18])
+		assert_false(member.is_dying())
+		assert_eq(member.death_failures, 0)
+
+
+func test_a_camp_rest_leaves_conditions() -> void:
+	var party: Party = _party_with_nothing_left(1)
+	party.supplies = 1
+	party.members[0].gain_condition(Combatant.Attribute.AGILITY)
+	party.take_camp_rest()
+	for attribute: Combatant.Attribute in Combatant.Attribute.values():
+		assert_eq(
+			party.members[0].has_condition(attribute), attribute == Combatant.Attribute.AGILITY
+		)
+
+
+func test_a_camp_rest_leaves_a_dead_member_dead() -> void:
+	var party: Party = _party_with_nothing_left(2)
+	party.supplies = 1
+	var dead: Combatant = party.members[0]
+	dead.hit_points = 0
+	dead.death_failures = Combatant.DEATH_ROLLS_NEEDED
+	party.take_camp_rest()
+	assert_true(dead.is_dead())
+	assert_eq([dead.hit_points, dead.willpower_points], [0, 0])
+	assert_eq(party.members[1].willpower_points, 18)
+
+
+func test_a_breather_is_available_again_after_a_camp_rest() -> void:
+	var party: Party = _party_with_nothing_left(1)
+	party.supplies = 1
+	party.take_breather(Dice.new(SEED))
+	party.take_camp_rest()
+	assert_true(party.breather_available)
+
+
+func test_a_camp_rest_without_supplies_is_refused_and_changes_nothing() -> void:
+	var party: Party = _party_with_nothing_left(1)
+	party.take_breather(Dice.new(SEED))
+	var member: Combatant = party.members[0]
+	member.take_damage(14)
+	member.death_successes = 1
+	member.death_failures = 2
+	var points: int = member.willpower_points
+	assert_false(party.take_camp_rest())
+	assert_eq(party.supplies, 0)
+	assert_eq([member.hit_points, member.willpower_points], [0, points])
+	assert_eq([member.death_successes, member.death_failures], [1, 2])
+	assert_false(party.breather_available)
+
+
 func _party_with_nothing_left(size: int) -> Party:
 	var members: Array[Combatant] = []
 	for _i: int in size:

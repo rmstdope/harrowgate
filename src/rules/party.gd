@@ -6,6 +6,8 @@ extends RefCounted
 const BREATHER_DIE: int = 6
 
 var members: Array[Combatant]
+## The party's one counter, spent on travel and camp rests.
+var supplies: int = 0
 ## A breather can be taken once between longer rests.
 var breather_available: bool = true
 
@@ -25,6 +27,20 @@ func take_breather(dice: Dice) -> bool:
 	for member: Combatant in members:
 		if not member.is_dead():
 			member.restore_willpower(dice.roll(BREATHER_DIE))
+	return true
+
+
+## Spends one supply to bring each living member back to full hit points and willpower points,
+## and makes the breather available again. With no supplies nothing changes and the answer is
+## false. Whether the party is at a safe spot is the caller's to judge.
+func take_camp_rest() -> bool:
+	if supplies <= 0:
+		return false
+	supplies -= 1
+	for member: Combatant in members:
+		if not member.is_dead():
+			member.recover_fully()
+	make_breather_available()
 	return true
 
 
