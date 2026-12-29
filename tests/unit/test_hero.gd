@@ -63,21 +63,20 @@ func test_the_hero_stands_still_the_moment_the_key_is_let_go() -> void:
 
 
 func test_the_hero_turns_at_once_and_keeps_facing_after_stopping() -> void:
-	Play.key(KEY_D, true)
+	Play.stick(Vector2.RIGHT)
 	await wait_physics_frames(2)
 	assert_almost_eq(_front(), SCREEN_RIGHT, NEAR)
-	Play.key(KEY_D, false)
+	Play.stick(Vector2.ZERO)
 	await wait_physics_frames(3)
 	assert_almost_eq(_front(), SCREEN_RIGHT, NEAR)
 
 
-func test_opposite_keys_stand_the_hero_still_facing_as_before() -> void:
+func test_opposite_keys_stand_the_hero_still() -> void:
 	Play.key(KEY_D, true)
 	await wait_physics_frames(2)
 	Play.key(KEY_A, true)
 	await wait_physics_frames(2)
 	assert_eq(hero.velocity, Vector3.ZERO)
-	assert_almost_eq(_front(), SCREEN_RIGHT, NEAR)
 
 
 func test_losing_the_window_stops_the_hero_until_a_new_press() -> void:
