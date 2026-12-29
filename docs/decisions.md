@@ -540,7 +540,10 @@ always picks a mishap that can happen.
 
 ## Round 8: findings from the combat prototype (2026-12-29)
 
-### D74. A parry is held, and costs durability only when it stops a hit
+### D82. A parry is held, and costs durability only when it stops a hit
+
+This entry was first recorded as D74, a number that a decision about spells had already
+taken. It is D82 since 2026-12-29; D74 means the spell decision only.
 
 The parry is up for as long as its button is held, and every hit that arrives meanwhile is
 rolled against. While it is up the character cannot attack; the button must be released first.
@@ -571,7 +574,7 @@ A full rest repairs every weapon and shield the party holds or carries to the du
 started with, at no cost. A dead member's gear is repaired with the rest. This settles what D71
 left open for the full rest; repair in camp [D32] is still not part of the camp rest.
 
-Why: durability only wears down by the held parry [D74], so a party needs a sure way to get it
+Why: durability only wears down by the held parry [D82], so a party needs a sure way to get it
 back, and a rest in town is where the other costs of a fight are already removed.
 
 ## Round 10: carrying items (2026-12-29)
