@@ -7,13 +7,17 @@ enum Kind { HUMANOID, MONSTER }
 enum State { CHASE, WINDUP, RECOVERY }
 
 const TELEGRAPH_COLOR: Color = Color(0.9, 0.15, 0.1)
+const HUMANOID: CombatantDefinition = preload("res://data/combatants/placeholder_humanoid.tres")
+const MONSTER: CombatantDefinition = preload("res://data/combatants/placeholder_monster.tres")
 
 var kind: Kind = Kind.HUMANOID
 ## The node whose children are the party's members.
 var party: Node3D
 var dice: Dice
+## What the enemy is built from [D73].
+var definition: CombatantDefinition = HUMANOID
 ## The enemy as the rules core knows it.
-var combatant: Combatant = _humanoid_combatant()
+var combatant: Combatant = definition.build()
 var hit_points: int:
 	get:
 		return combatant.hit_points
@@ -38,10 +42,8 @@ static func humanoid() -> ArenaEnemy:
 static func monster() -> ArenaEnemy:
 	var enemy: ArenaEnemy = ArenaEnemy.new()
 	enemy.kind = Kind.MONSTER
-	# A monster's attack lands without a roll, so it holds no weapon and no skills.
-	enemy.combatant = Combatant.new(
-		ArenaTuning.MONSTER_HIT_POINTS, ArenaTuning.MONSTER_ARMOUR, _attributes(), {}, null
-	)
+	enemy.definition = MONSTER
+	enemy.combatant = MONSTER.build()
 	enemy.radius = 0.9
 	enemy.height = 2.6
 	enemy._color = Color(0.5, 0.25, 0.6)
@@ -171,28 +173,6 @@ func after_hit(taken: int) -> void:
 	tween.tween_property(_material, "albedo_color", back_to, 0.2)
 
 
-static func _humanoid_combatant() -> Combatant:
-	var weapon_skill: StringName = ArenaPartyMember.WEAPON
-	var skills: Dictionary[StringName, Skill] = {
-		weapon_skill: Skill.new(Combatant.Attribute.STRENGTH, ArenaTuning.HUMANOID_WEAPON_SKILL),
-	}
-	# Enemies do not parry, so the durability is never spent.
-	var weapon: Weapon = Weapon.new(
-		weapon_skill, ArenaTuning.HUMANOID_DAMAGE_COUNT, ArenaTuning.HUMANOID_DAMAGE_SIDES, 1
-	)
-	return Combatant.new(
-		ArenaTuning.HUMANOID_HIT_POINTS, ArenaTuning.HUMANOID_ARMOUR, _attributes(), skills, weapon
-	)
-
-
-## Enemies make no attribute rolls here, so every attribute is an even 10.
-static func _attributes() -> Dictionary[Combatant.Attribute, int]:
-	var attributes: Dictionary[Combatant.Attribute, int] = {}
-	for index: int in Combatant.Attribute.size():
-		attributes[index as Combatant.Attribute] = 10
-	return attributes
-
-
 func _chase() -> void:
 	if _weapon != null:
 		_weapon.visible = false
@@ -248,10 +228,7 @@ func _strike_the_area() -> void:
 		if offset.length() <= ArenaTuning.MONSTER_AREA_RADIUS:
 			member.receive(
 				Hit.telegraphed(
-					member.combatant,
-					ArenaTuning.MONSTER_DAMAGE_COUNT,
-					ArenaTuning.MONSTER_DAMAGE_SIDES,
-					dice
+					member.combatant, definition.damage_count, definition.damage_sides, dice
 				)
 			)
 

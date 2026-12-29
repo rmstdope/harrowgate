@@ -1,6 +1,7 @@
 class_name ArenaTuning
 extends RefCounted
-## Every number the prototype is meant to answer lives here, so tuning is one file.
+## The prototype's timings, reach, speeds and camera. What a combatant is (hit points, armour,
+## skills and damage dice) is defined under data/ [D73].
 
 # Movement and aiming.
 const HERO_SPEED: float = 6.0
@@ -40,30 +41,13 @@ const DEATH_ROLL_INTERVAL: float = 4.0
 const SAVE_TIME: float = 2.5
 const SAVE_REACH: float = 1.6
 
-# Stand-in character sheets.
-const HERO_CONSTITUTION: int = 12
-const COMPANION_HIT_POINTS: int = 12
-const COMPANION_WEAPON_SKILL: int = 10
-const COMPANION_CONSTITUTION: int = 11
+# The companion.
 const COMPANION_SPEED: float = 5.5
 ## How close to the hero the companion stays when there is nothing to fight.
 const COMPANION_FOLLOW_DISTANCE: float = 2.5
-const HERO_WEAPON_SKILL: int = 12
-const HERO_EVADE_SKILL: int = 11
-## Each rolled parry costs one.
-const HERO_WEAPON_DURABILITY: int = 12
-const HERO_DAMAGE_COUNT: int = 1
-const HERO_DAMAGE_SIDES: int = 8
-const HERO_HIT_POINTS: int = 14
-const HERO_ARMOUR: int = 1
 
 # The humanoid enemy: it rolls to hit [D17].
-const HUMANOID_HIT_POINTS: int = 8
-const HUMANOID_ARMOUR: int = 1
 const HUMANOID_SPEED: float = 3.5
-const HUMANOID_WEAPON_SKILL: int = 9
-const HUMANOID_DAMAGE_COUNT: int = 1
-const HUMANOID_DAMAGE_SIDES: int = 6
 ## Distance to the hero at which it stops and starts an attack.
 const HUMANOID_ATTACK_FROM: float = 1.7
 ## Distance its strike reaches. The gap to ATTACK_FROM is how far the hero must back off.
@@ -74,11 +58,7 @@ const HUMANOID_RECOVERY: float = 0.9
 const HUMANOID_FUMBLE_RECOVERY: float = 2.0
 
 # The monster: no roll, a telegraphed area that hits whoever stands in it [D17].
-const MONSTER_HIT_POINTS: int = 16
-const MONSTER_ARMOUR: int = 2
 const MONSTER_SPEED: float = 2.4
-const MONSTER_DAMAGE_COUNT: int = 1
-const MONSTER_DAMAGE_SIDES: int = 10
 const MONSTER_ATTACK_FROM: float = 3.2
 ## How far in front of the monster the centre of the area is, and the area's radius.
 const MONSTER_AREA_AHEAD: float = 2.6

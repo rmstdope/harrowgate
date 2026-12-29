@@ -32,7 +32,7 @@ open in the editor.
 
 | File                 | What it holds                                                     |
 | -------------------- | ----------------------------------------------------------------- |
-| `tuning.gd`          | Every number under test: speeds, timings, reach, camera, stats    |
+| `tuning.gd`          | Speeds, timings, reach, the pack and the camera                   |
 | `arena.gd`           | The floor, camera, pack of dummies and the on-screen text         |
 | `party_member.gd`    | What every party member does: attack, parry, dodge, dying         |
 | `hero.gd`            | The player's input: movement, aiming and the buttons              |
@@ -40,6 +40,10 @@ open in the editor.
 | `enemy.gd`           | The humanoid and the monster: chase, attack, take hits and die    |
 | `arena_input.gd`     | The input actions for both kinds of input                         |
 | `tests/`             | Smoke tests, run by `tools/check.sh`                              |
+
+Hit points, armour, skills, attributes and damage dice are not in that folder. The hero,
+companion, humanoid and monster are built from the definitions in `data/combatants/`, and their
+weapons from `data/weapons/` [D73].
 
 ## What it has so far
 
