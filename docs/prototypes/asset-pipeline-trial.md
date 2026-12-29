@@ -51,21 +51,51 @@ Findings:
 
 ## Step 2: image to mesh
 
-Not run yet. The TRELLIS.2 Mac port (`trellis-mac`) is installed beside the repository.
+Made with TRELLIS.2-4B through its Mac port (`trellis-mac`, installed beside the repository), at
+the `512` pipeline setting with 1024 by 1024 textures. The meshes are in `assets/trial/mesh/` and
+four-view renders of them in `assets/trial/review/`.
 
-Setting it up took three fixes that its instructions do not mention:
+| Mesh                    | Seed | Generation | Texture bake | Raw triangles | After the port's simplifying |
+| ----------------------- | ---- | ---------- | ------------ | ------------- | ---------------------------- |
+| `humanoid_warrior.glb`  | 11   | 31 s       | 6 s          | 672,000       | 198,000                      |
+| `monster_beast.glb`     | 21   | 54 s       | 8 s          | 2,588,000     | 192,000                      |
+| `prop_chest.glb`        | 31   | 140 s      | 9 s          | 6,570,000     | 198,000                      |
+
+Loading the model takes another 75 seconds for each run of the script, so a mesh takes two to
+four minutes in all. A script that keeps the model loaded would make a batch much faster.
+
+Findings:
+
+- All three came out usable on the first seed. The humanoid kept its A-pose with arms, legs and
+  fingers apart, which is what rigging needs. The chest's bands, rivets and lock are modelled,
+  not only painted.
+- A mesh faces the way its picture did. The humanoid, drawn from the front, faces forward; the
+  monster and the chest, drawn in three-quarter view, came out turned. Concept images should be
+  drawn from the front, or the clean-up step must turn the mesh.
+- The monster has its four legs apart although the far ones overlapped in the picture. Its
+  texture is much darker and shinier than the picture; the cause is not found yet.
+- Every mesh has about 200,000 triangles, far too many for a game seen from a distant camera.
+  The clean-up step must reduce them and bake the detail into the texture.
+- The background was made transparent by `tools/assets/cut_out.py`, which uses no model: it
+  removes the near-white area that touches the picture's edge. It was enough for pictures on a
+  plain white background.
+
+Setting the port up took four fixes that its instructions do not mention:
 
 - Xcode's Metal toolchain is a separate download (`xcodebuild -downloadComponent
   MetalToolchain`, 840 MB). Without it the port falls back to slower code.
 - The Metal backends are written for C++17, and the PyTorch the setup installs (2.16) needs
   C++20. Changing `-std=c++17` to `-std=c++20` in the five `setup.py` files let them build.
 - The voxel package needs the Eigen submodule, which the setup's shallow clone leaves out.
+- The port calls `rope_embeddings` on the DINOv3 model, which transformers 5.27 names
+  `rotary_emb`. One line in `trellis2/modules/image_feature_extractor.py` was changed.
 
-Blocked on one thing: the port needs Meta's gated DINOv3 model, and access to it is reviewed by
-hand. The request was made on 2026-12-29 and is waiting.
+Two models are gated:
 
-The port's default background remover, RMBG-2.0, is licensed for non-commercial use only and is
-not used. An MIT replacement is still to be chosen [D22].
+- DINOv3 (Meta) is needed. Access is reviewed by hand and was given within a few hours.
+- RMBG-2.0, the port's default background remover, is licensed for non-commercial use only. It
+  is not used and was never downloaded: `tools/assets/trellis_generate.py` runs the port's
+  generator with the remover replaced by one that refuses to run.
 
 ## Steps 3 to 6
 
