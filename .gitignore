@@ -25,3 +25,6 @@ __pycache__/
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+# Worktrees of direct sessions
+.claude/worktrees/

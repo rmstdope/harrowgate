@@ -13,10 +13,10 @@ log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
 
 echo "== Format"
-uvx --from "$GDTOOLKIT" gdformat --check src tests
+uvx --from "$GDTOOLKIT" gdformat --check src tests prototypes
 
 echo "== Lint"
-uvx --from "$GDTOOLKIT" gdlint src tests
+uvx --from "$GDTOOLKIT" gdlint src tests prototypes
 
 # The import builds the class cache the tests need. Its output is long, so it is shown only when
 # the import fails.

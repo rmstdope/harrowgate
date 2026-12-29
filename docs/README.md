@@ -13,6 +13,7 @@ tabletop-style rules with small, flat numbers.
 | `open-questions.md`  | What is not yet decided, and what will settle it          |
 | `GLOSSARY.md`        | The project's own terms                                   |
 | `research/`          | Research notes with sources                               |
+| `prototypes/`        | One file per experiment: how to run it and what it found  |
 
 The area files describe the current state. `decisions.md` is the history: a decision is changed
 by adding a new entry, and the area files are then updated to match.

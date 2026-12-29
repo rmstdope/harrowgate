@@ -12,6 +12,7 @@ config_version=5
 
 config/name="Harrowgate"
 config/description="A real-time action RPG built on tabletop-style rules."
+run/main_scene="res://prototypes/combat_arena/arena.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [debug]
