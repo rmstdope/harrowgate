@@ -1,7 +1,7 @@
 class_name LockOn
 extends RefCounted
 ## The gamepad's soft lock-on [D33]: which target on the ground the hero takes. The numbers are
-## the combat prototype's [D75].
+## the combat prototype's [D81].
 
 ## Metres.
 const RANGE: float = 5.0

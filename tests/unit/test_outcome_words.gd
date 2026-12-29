@@ -1,0 +1,92 @@
+extends GutTest
+## The words that rise, one row of the agreed table each.
+
+const LoadedDice := preload("res://tests/unit/support/loaded_dice.gd")
+const HERO: CombatantDefinition = preload("res://data/combatants/placeholder_hero.tres")
+const HUMANOID: CombatantDefinition = preload("res://data/combatants/placeholder_humanoid.tres")
+const GREY: Color = Color("b9b9b9")
+
+var dice: LoadedDice
+
+
+func before_each() -> void:
+	dice = LoadedDice.new()
+
+
+## The hero's d20 and damage dice, against a fresh humanoid: 8 hit points, armour 1.
+func _words(faces: Array[int]) -> OutcomeWords:
+	dice.load_faces(faces)
+	var attack: Attack = Attack.roll(HERO.build(), HUMANOID.build(), dice)
+	if attack.hit != null:
+		attack.hit.apply()
+	return autofree(OutcomeWords.new(attack))
+
+
+func _assert_words(words: OutcomeWords, text: String, color: Color, size: int) -> void:
+	assert_eq(words.text, text)
+	assert_eq(words.modulate, color, text)
+	assert_eq(words.font_size, size, text)
+	assert_eq(words.outline_modulate, Color.BLACK)
+	assert_gt(words.outline_size, 0)
+
+
+func test_a_miss_is_small_and_grey() -> void:
+	_assert_words(_words([19]), "Miss", GREY, 52)
+
+
+func test_a_hit_is_the_damage_past_armour_white() -> void:
+	_assert_words(_words([5, 6]), "5", Color.WHITE, 72)
+
+
+func test_damage_beyond_what_was_left_is_still_shown_in_full() -> void:
+	# A critical rolls two dice: 16, less 1, against 8 hit points.
+	_assert_words(_words([1, 8, 8]), "Critical 15", Color("ffd933"), 110)
+
+
+func test_a_hit_armour_takes_whole_says_no_damage_like_a_miss() -> void:
+	_assert_words(_words([5, 1]), "No damage", GREY, 52)
+
+
+func test_a_fumble_is_orange() -> void:
+	_assert_words(_words([20]), "Fumble", Color("ffa040"), 72)
+	assert_true(OutcomeWords.over_the_striker(SkillCheck.Outcome.FUMBLE))
+	assert_false(OutcomeWords.over_the_striker(SkillCheck.Outcome.FAILURE))
+
+
+func test_the_words_rise_fade_in_the_second_half_and_are_gone() -> void:
+	var words: OutcomeWords = OutcomeWords.new(_attack_missing())
+	words.position = Vector3(1.0, 2.75, 2.0)
+	add_child_autofree(words)
+	await wait_seconds(0.3)
+	assert_gt(words.position.y, 3.0)
+	assert_eq(words.position.x, 1.0)
+	assert_eq(words.modulate.a, 1.0)
+	await wait_seconds(0.4)
+	assert_lt(words.modulate.a, 0.8)
+	assert_eq(words.outline_modulate.a, words.modulate.a)
+	await wait_seconds(0.35)
+	assert_false(is_instance_valid(words))
+
+
+func test_newer_words_are_drawn_in_front_of_older_ones() -> void:
+	var older: OutcomeWords = autofree(OutcomeWords.new(_attack_missing()))
+	var newer: OutcomeWords = autofree(OutcomeWords.new(_attack_missing()))
+	assert_true(older.no_depth_test)
+	assert_gt(newer.outline_render_priority, older.render_priority)
+	assert_gt(older.render_priority, older.outline_render_priority)
+
+
+## Also after very many words, with only the last two up at any time.
+func test_the_newer_stays_in_front_however_many_words_have_been() -> void:
+	var older: OutcomeWords = OutcomeWords.new(_attack_missing())
+	for number: int in 150:
+		var newer: OutcomeWords = OutcomeWords.new(_attack_missing())
+		assert_gt(newer.outline_render_priority, older.render_priority, str(number))
+		older.free()
+		older = newer
+	older.free()
+
+
+func _attack_missing() -> Attack:
+	dice.load_faces([19])
+	return Attack.roll(HERO.build(), HUMANOID.build(), dice)

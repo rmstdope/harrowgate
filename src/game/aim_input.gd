@@ -54,12 +54,16 @@ func hear(event: InputEvent) -> void:
 		if event.is_pressed():
 			source = Source.GAMEPAD
 	elif event is InputEventJoypadMotion:
-		if _out_of_rest((event as InputEventJoypadMotion).axis):
+		if _out_of_rest(event as InputEventJoypadMotion):
 			source = Source.GAMEPAD
 
 
-## Whether the stick that [param axis] belongs to is pushed. Triggers are no stick.
-static func _out_of_rest(axis: JoyAxis) -> bool:
+## Whether the stick that [param event] moved is pushed, or the right trigger, which attacks,
+## is pulled. The left trigger does nothing.
+static func _out_of_rest(event: InputEventJoypadMotion) -> bool:
+	var axis: JoyAxis = event.axis
+	if axis == JOY_AXIS_TRIGGER_RIGHT:
+		return event.axis_value > AttackInput.TRIGGER_DEAD_ZONE
 	if axis == JOY_AXIS_RIGHT_X or axis == JOY_AXIS_RIGHT_Y:
 		return stick() != Vector2.ZERO
 	if axis == JOY_AXIS_LEFT_X or axis == JOY_AXIS_LEFT_Y:

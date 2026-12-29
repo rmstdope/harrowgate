@@ -67,14 +67,22 @@ func test_a_stick_out_of_its_rest_or_a_button_is_the_gamepad() -> void:
 	assert_eq(aim.source, AimInput.Source.GAMEPAD, "button")
 
 
-func test_a_stick_at_rest_and_a_trigger_do_not_count() -> void:
+func test_sticks_at_rest_and_the_left_trigger_do_not_count() -> void:
 	aim.source = AimInput.Source.MOUSE
 	Play.right_stick(Vector2(0.29, 0.0))
 	aim.hear(_tilted(JOY_AXIS_RIGHT_X, 0.29))
 	Play.stick(Vector2(0.19, 0.0))
 	aim.hear(_tilted(JOY_AXIS_LEFT_X, 0.19))
-	aim.hear(_tilted(JOY_AXIS_TRIGGER_RIGHT, 1.0))
+	aim.hear(_tilted(JOY_AXIS_TRIGGER_LEFT, 1.0))
+	aim.hear(_tilted(JOY_AXIS_TRIGGER_RIGHT, 0.29))
 	assert_eq(aim.source, AimInput.Source.MOUSE)
+
+
+## It attacks, so pulling it is using the gamepad.
+func test_the_right_trigger_pulled_is_the_gamepad() -> void:
+	aim.source = AimInput.Source.MOUSE
+	aim.hear(_tilted(JOY_AXIS_TRIGGER_RIGHT, 0.5))
+	assert_eq(aim.source, AimInput.Source.GAMEPAD)
 
 
 func test_the_right_stick_rests_up_to_three_tenths() -> void:

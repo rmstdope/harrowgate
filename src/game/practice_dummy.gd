@@ -1,7 +1,7 @@
 class_name PracticeDummy
-extends StaticBody3D
-## A stand-in for an enemy, to aim at: a straw-coloured body on a wooden post with a crossbar.
-## It stands still and nothing happens to it.
+extends Enemy
+## A stand-in for an enemy: a straw-coloured body on a wooden post with a crossbar. It does
+## nothing.
 
 const RADIUS: float = 0.5
 const HEIGHT: float = 1.8
@@ -10,7 +10,8 @@ const CROSSBAR_COLOR: Color = Color(0.73, 0.53, 0.33)
 const STRAW_COLOR: Color = Color(0.81, 0.67, 0.39)
 
 
-func _init() -> void:
+func _init(built_from: CombatantDefinition) -> void:
+	super(built_from)
 	_add_box(Vector3(0.28, HEIGHT, 0.28), HEIGHT / 2.0, POST_COLOR)
 	_add_box(Vector3(1.3, 0.22, 0.22), 1.25, CROSSBAR_COLOR)
 	_add_box(Vector3(0.62, 0.8, 0.5), 1.1, STRAW_COLOR)
@@ -32,4 +33,4 @@ func _add_box(size: Vector3, height: float, color: Color) -> void:
 	var instance: MeshInstance3D = MeshInstance3D.new()
 	instance.mesh = mesh
 	instance.position.y = height
-	add_child(instance)
+	body.add_child(instance)

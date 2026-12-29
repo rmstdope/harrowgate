@@ -1,0 +1,91 @@
+class_name OutcomeWords
+extends Label3D
+## What one attack gave, as words that rise from where they appear and fade. Of two, the newer
+## is drawn in front.
+
+## Seconds the words live, and how far they rise in that time, in metres.
+const LIFE: float = 0.9
+const RISE: float = 1.6
+## Font sizes: the middle one is the combat prototype's.
+const SMALL: int = 52
+const MIDDLE: int = 72
+const LARGE: int = 110
+const GREY: Color = Color("b9b9b9")
+const YELLOW: Color = Color("ffd933")
+const ORANGE: Color = Color("ffa040")
+## Render priorities are bounded: this many words can be told apart, far more than are ever up.
+const _ORDERS: int = 64
+
+## The words that are up, oldest first.
+static var _up: Array[OutcomeWords] = []
+
+var _age: float = 0.0
+var _from: float = 0.0
+
+
+func _init(attack: Attack) -> void:
+	_say(attack)
+	outline_modulate = Color.BLACK
+	outline_size = font_size * 16 / MIDDLE
+	pixel_size = 0.01
+	billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	no_depth_test = true
+	_up.append(self)
+	_order()
+
+
+## A fumble is told over the one who attacked, all else over the one attacked.
+static func over_the_striker(outcome: SkillCheck.Outcome) -> bool:
+	return outcome == SkillCheck.Outcome.FUMBLE
+
+
+func _ready() -> void:
+	_from = position.y
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_up.erase(self)
+
+
+## Numbers the words that are up by their age, so that the newer is always in front.
+static func _order() -> void:
+	for index: int in _up.size():
+		var place: int = mini(index, _ORDERS - 1)
+		_up[index].outline_render_priority = place * 2
+		_up[index].render_priority = place * 2 + 1
+
+
+func _process(delta: float) -> void:
+	_age += delta
+	if _age >= LIFE:
+		queue_free()
+		return
+	position.y = _from + RISE * _age / LIFE
+	# Whole for the first half.
+	var alpha: float = minf(1.0, 2.0 * (1.0 - _age / LIFE))
+	modulate.a = alpha
+	outline_modulate.a = alpha
+
+
+func _say(attack: Attack) -> void:
+	text = "Miss"
+	modulate = GREY
+	font_size = SMALL
+	if attack.outcome == SkillCheck.Outcome.FUMBLE:
+		text = "Fumble"
+		modulate = ORANGE
+		font_size = MIDDLE
+	if attack.hit == null:
+		return
+	var damage: int = attack.hit.damage_past_armour()
+	if damage == 0:
+		text = "No damage"
+	elif attack.outcome == SkillCheck.Outcome.CRITICAL:
+		text = "Critical %d" % damage
+		modulate = YELLOW
+		font_size = LARGE
+	else:
+		text = str(damage)
+		modulate = Color.WHITE
+		font_size = MIDDLE

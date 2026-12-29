@@ -40,6 +40,28 @@ static func pad_button(pressed: bool) -> void:
 	_send(event)
 
 
+static func click(pressed: bool) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	# Where the cursor already is, so that a click does not move it.
+	var window: Window = (Engine.get_main_loop() as SceneTree).root
+	event.position = window.get_final_transform() * window.get_mouse_position()
+	event.global_position = event.position
+	_send(event)
+
+
+static func pad_x(pressed: bool) -> void:
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.button_index = JOY_BUTTON_X
+	event.pressed = pressed
+	_send(event)
+
+
+static func right_trigger(value: float) -> void:
+	_tilt(JOY_AXIS_TRIGGER_RIGHT, value, 0)
+
+
 ## Lets go of every key and button and centres the sticks.
 static func let_go() -> void:
 	for code: Key in [KEY_W, KEY_A, KEY_S, KEY_D]:
@@ -47,6 +69,9 @@ static func let_go() -> void:
 	stick(Vector2.ZERO)
 	right_stick(Vector2.ZERO)
 	pad_button(false)
+	click(false)
+	pad_x(false)
+	right_trigger(0.0)
 
 
 static func _tilt(axis: JoyAxis, value: float, device: int) -> void:
