@@ -72,7 +72,7 @@ lock afterwards [D27].
 ## Willpower and rest
 
 Willpower points pay for heroic abilities and spells. A character has as many as their willpower
-attribute [D69]. They do not regenerate [D28].
+attribute [D69]. They come back only by resting [D28].
 
 | Rest      | Where                          | Restores                                               | Cost       |
 | --------- | ------------------------------ | ------------------------------------------------------ | ---------- |
