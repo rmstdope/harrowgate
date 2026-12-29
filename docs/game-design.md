@@ -31,7 +31,7 @@ human players take companion slots [D10].
 - Hit points and damage stay small for the whole game; enemies fall in one to three blows [D19].
 - No character level. Skills improve through use; abilities are earned [D21].
 - Attacks can miss; the parry is held and the dodge is timed, both backed by skill rolls
-  [D16, D18, D74].
+  [D16, D18, D82].
 - Monsters do not roll: their attacks are telegraphed and must be avoided [D17].
 - Attrition and journeys matter: supplies, rests and the road between POIs [D11].
 

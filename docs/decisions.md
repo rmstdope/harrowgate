@@ -540,7 +540,10 @@ always picks a mishap that can happen.
 
 ## Round 8: findings from the combat prototype (2026-12-29)
 
-### D74. A parry is held, and costs durability only when it stops a hit
+### D82. A parry is held, and costs durability only when it stops a hit
+
+This entry was first recorded as D74, a number that a decision about spells had already
+taken. It is D82 since 2026-12-29; D74 means the spell decision only.
 
 The parry is up for as long as its button is held, and every hit that arrives meanwhile is
 rolled against. While it is up the character cannot attack; the button must be released first.
@@ -562,3 +565,40 @@ slice starts from. They are tuned again once there is real art and animation.
 
 Why: capsules can show that the rules work in real time, which they did. They cannot show how a
 timing feels behind an animation, so tuning them further now would be wasted.
+
+## Round 9: repair (2026-12-29)
+
+### D78. A full rest repairs every weapon and shield
+
+A full rest repairs every weapon and shield the party holds or carries to the durability it
+started with, at no cost. A dead member's gear is repaired with the rest. This settles what D71
+left open for the full rest; repair in camp [D32] is still not part of the camp rest.
+
+Why: durability only wears down by the held parry [D82], so a party needs a sure way to get it
+back, and a rest in town is where the other costs of a fight are already removed.
+
+## Round 10: carrying items (2026-12-29)
+
+### D79. An item takes a slot, and like items stack
+
+A character has as many item slots as their strength [D32]. An item's definition says how many of
+it stack in one slot; items of the same kind share a slot up to that number. A weapon or a shield
+takes one slot each and does not stack. The weapon and shield a character holds count against the
+slots like any other item. An item that does not fit is refused and nothing changes, and an item
+taken out frees its room. Items are Godot text resources in `data/`, as in D73; the first two are
+placeholders.
+
+Why: one count of slots is easy to read and to plan around, and counting what is in the hands
+means carrying a shield is a choice with a price.
+
+## Round 11: repair in camp (2026-12-29)
+
+### D80. A camp rest repairs one weapon or shield
+
+A camp rest repairs one weapon or shield of the player's choice to the durability it started
+with. It needs no crafting skill for now, which changes D32. With none chosen nothing is
+repaired. A dead member's gear can be chosen. A choice the party does not hold or carry
+is refused, and the rest is not taken.
+
+Why: the road needs some way to mend what a parry wears, and one item a rest keeps the choice
+meaningful while repairing everything stays a reason to go to town [D78].

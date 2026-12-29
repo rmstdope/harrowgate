@@ -39,19 +39,21 @@ validated by automated tests [D37].
 | `data/`                    | Game content as Godot text resources [D73]                 |
 | `tests/unit/`              | GUT unit tests; files are named `test_*.gd`                |
 | `addons/gut/`              | GUT 9.7.1, vendored (MIT)                                  |
+| `src/game/`                | Scenes and their scripts                                   |
 | `tools/check.sh`           | Runs formatting, linting and unit tests                    |
 | `tools/play.sh`            | Imports the project, then starts the game                  |
 | `prototypes/combat_arena/` | The grey-box combat prototype [D51]; see `prototypes/combat-arena.md` |
 | `.github/workflows/ci.yml` | Runs `tools/check.sh` on pull requests and pushes to `main` |
 
-Planned paths, not yet created: `src/game/` (scenes and their scripts),
-`assets/` (generated art), `audio/` (Content Studio's output), `tools/blender/`.
+Planned paths, not yet created: `assets/` (generated art), `audio/` (Content Studio's output), `tools/blender/`.
 
 - `tools/check.sh` also formats, lints and tests `prototypes/`, so a prototype breaks the build
   when the rules core changes under it.
-- The project's main scene is the combat arena until a real game scene exists. It builds its
-  combatants from `data/combatants/`; its timings, reach, speeds and camera are in its
-  `tuning.gd` [D73].
+- The project's main scene is `src/game/location.tscn`: one plain room the hero walks around,
+  seen by the following camera in `src/game/follow_camera.gd`.
+- The combat arena builds its combatants from `data/combatants/`; its timings, reach, speeds and
+  camera are in its `tuning.gd` [D73].
+- The window stretches the 2D layer (`canvas_items`, `expand`), so text scales with the window.
 - gdtoolkit is pinned to 4.8.0 and run through `uvx`; there is no 4.7 release of it.
 - CI downloads the Godot 4.7.2 Linux build and caches it.
 - `Dice` in `src/rules/dice.gd` is the rules core's only source of randomness and is created

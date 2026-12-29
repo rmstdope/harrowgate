@@ -1,9 +1,3 @@
 class_name Shield
-extends RefCounted
+extends Gear
 ## A shield as one combatant holds it. Its durability wears, so two combatants never share one.
-
-var durability: int
-
-
-func _init(starting_durability: int) -> void:
-	durability = starting_durability

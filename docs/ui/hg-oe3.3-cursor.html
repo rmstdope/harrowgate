@@ -1,0 +1,283 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What happens to the mouse cursor while a gamepad is used? · Aiming the hero, and locking on with a gamepad</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<meta name="claude:search" content="A drawing of a game view where a hero turns to the aim and locks on to a target, with tabs to compare options. Each tab plays by itself and can be taken over with keys or a gamepad.">
+<style>.sc{font-family:system-ui,sans-serif}.sc .view{display:block;width:100%;aspect-ratio:16/9;border-radius:4px;touch-action:pan-y}.sc .pad{display:flex;gap:14px;align-items:center;margin-top:10px;font-size:14px;color:#3f3f46;min-height:66px}.sc .inp{width:176px;height:64px;flex:none}.sc .how{font-size:13px;color:#71717a;margin-top:6px}.sc .sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:13px;color:#71717a;align-items:center}.sc .sw button{font:inherit;padding:6px 10px;border:1px solid #d4d4d8;border-radius:6px;background:#fff;color:#18181b;cursor:pointer}.sc .sw button[aria-pressed=true]{background:#ede9fe;border-color:#7c3aed}</style>
+<script>
+// A stand-in for the game's picture: same camera, sizes, speed and colours as the agreed room.
+const D = Math.PI/180, SPEED = 6, SQ = Math.SQRT1_2, HALF = 18, RANGE = 5;
+const BACK = [Math.cos(50*D)*SQ, Math.sin(50*D), Math.cos(50*D)*SQ], RIGHT = [SQ, 0, -SQ];
+const UP = [BACK[1]*RIGHT[2]-BACK[2]*RIGHT[1], BACK[2]*RIGHT[0]-BACK[0]*RIGHT[2], BACK[0]*RIGHT[1]-BACK[1]*RIGHT[0]];
+const dot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2], SUN = [0.35, -0.606];
+const BLOCKS = [[-4,-7,1.6,1.6],[7,-6,3.2,1.2],[-9,3,1,1],[8,8,1.2,4],[1,-13,4,1.2],[13,1,2.6,2.6],[-13,-9,1,1],[3,12,2.4,1.2]];
+const TARGETS = [[4,-4.2],[-6,-0.5],[-3.6,-3.4]];
+const toGround = (x, y) => [SQ*x+SQ*y, -SQ*x+SQ*y]; // a way on the screen, as a way on the floor
+function hull(p){
+  p = p.slice().sort((a, b) => a[0]-b[0] || a[1]-b[1]);
+  const c = (o, a, b) => (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]), half = q => { const h = []; q.forEach(v => { while (h.length > 1 && c(h[h.length-2], h[h.length-1], v) <= 0) h.pop(); h.push(v); }); h.pop(); return h; };
+  return half(p).concat(half(p.reverse()));
+}
+const held = {}; let keyAt = -1e9;
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k.length === 1 && 'wasdijkl'.includes(k) && !e.metaKey && !e.ctrlKey){ held[k] = true; keyAt = performance.now(); } });
+addEventListener('keyup', e => { delete held[e.key.toLowerCase()]; });
+addEventListener('blur', () => { for (const k in held) delete held[k]; });
+const ways = (keys, u, l, d, r) => { const x = keys.includes(r)-keys.includes(l), y = keys.includes(d)-keys.includes(u), n = Math.hypot(x, y) || 1; return [x/n, y/n]; };
+function stickOf(x, y, dead){ const l = Math.hypot(x, y); if (l <= dead) return [0, 0]; const m = Math.min(1, (l-dead)/(1-dead)); return [x/l*m, y/l*m]; }
+const between = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0]*b[0]+a[1]*b[1])))/D;
+// kind: what the demo and the letter keys stand for, 'pad' or 'mouse'
+function scene(id, o){
+  o = Object.assign({kind: 'pad', look: 'post', mark: 'ring', away: 'keep', pick: 'clear', stick: 'snap', cursor: 'hide', words: ['Move: W A S D or left stick'], targets: TARGETS, start: [0, 0], steps: [[2, '', null, '']], free: false}, o);
+  const host = document.getElementById(id); host.className = 'sc';
+  host.innerHTML = '<canvas class="view"></canvas><div class="pad"><canvas class="inp"></canvas><span class="say"></span></div>' + (o.free ? '<div class="sw"><span>On this page the letter keys stand for:</span><button data-k="mouse">keyboard and mouse</button><button data-k="pad">a gamepad (W A S D left stick, I J K L right stick)</button></div>' : '') + '<div class="how"></div>';
+  const cv = host.querySelector('.view'), ip = host.querySelector('.inp'), say = host.querySelector('.say'), how = host.querySelector('.how'), g = cv.getContext('2d'), q = ip.getContext('2d');
+  const total = o.steps.reduce((a, s) => a+s[0], 0);
+  let p, face, cam, T, lock, mode, seen, last = null, W = 1, H = 1, started = false, mouse = null, mouseAt = -1e9, padAt = -1e9, keysAre = o.kind, spot = [2, 2], ghost = null;
+  function reset(){ p = o.start.slice(); face = [SQ, SQ]; cam = p.slice(); T = 0; lock = -1; mode = o.kind; seen = !o.free; spot = [p[0]+2, p[1]+2]; }
+  reset();
+  host.querySelectorAll('.sw button').forEach(b => { const show = () => host.querySelectorAll('.sw button').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === keysAre)); b.onclick = () => { keysAre = b.dataset.k; b.blur(); show(); }; show(); });
+  cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || (o.kind === 'pad' && !o.free)) return; const r = cv.getBoundingClientRect(); mouse = [(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height]; mouseAt = performance.now(); });
+  const P = a => { const r = [a[0]-cam[0], a[1], a[2]-cam[1]], z = 48-dot(r, BACK), f = H/2/Math.tan(10*D)/z; return [W/2+dot(r, RIGHT)*f, H/2-dot(r, UP)*f]; };
+  function floorAt(sx, sy){ const f = H/2/Math.tan(10*D), a = (sx-W/2)/f, b = (H/2-sy)/f, d = [0,1,2].map(i => -BACK[i]+RIGHT[i]*a+UP[i]*b), k = -BACK[1]*48/d[1]; return [cam[0]+BACK[0]*48+d[0]*k, cam[1]+BACK[2]*48+d[2]*k]; }
+  const trace = pts => { pts.forEach((a, i) => i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1])); g.closePath(); };
+  const poly = (pts, c) => { g.beginPath(); trace(pts); g.fillStyle = c; g.fill(); if (c[0] !== 'r' || !c.startsWith('rgba')){ g.strokeStyle = c; g.lineWidth = .6; g.stroke(); } };
+  function box(c, s, rgb, dir){
+    const f = dir || [0, -1], ax = [[-f[1], 0, f[0]], [0, 1, 0], [-f[0], 0, -f[1]]];
+    const at = (i, j, k) => [0,1,2].map(n => c[n]+ax[0][n]*s[0]/2*i+ax[1][n]*s[1]/2*j+ax[2][n]*s[2]/2*k);
+    const eye = [cam[0]+BACK[0]*48, BACK[1]*48, cam[1]+BACK[2]*48];
+    [[0,1],[0,-1],[1,1],[2,1],[2,-1]].forEach(([a, d]) => {
+      const n = ax[a].map(m => m*d), mid = c.map((m, i) => m+n[i]*s[a]/2);
+      if (dot(n, eye.map((m, i) => m-mid[i])) <= 0) return;
+      const u = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i, j]) => a === 0 ? at(d, i, j) : a === 1 ? at(i, d, j) : at(i, j, d));
+      const l = 0.42+0.62*Math.max(0, dot(n, [-0.287, 0.819, 0.497]));
+      poly(u.map(P), `rgb(${rgb.map(m => Math.min(255, m*l*1.05|0))})`);
+    });
+  }
+  const circle = (c, r, y) => { const a = []; for (let i = 0; i < 40; i++) a.push(P([c[0]+r*Math.cos(i*Math.PI/20), y || 0, c[1]+r*Math.sin(i*Math.PI/20)])); return a; };
+  function shade(c, s){ const pts = []; for (const i of [-1,1]) for (const j of [-1,1]){ const x = c[0]+s[0]/2*i, z = c[2]+s[2]/2*j; pts.push(P([x,0,z]), P([x+SUN[0]*s[1],0,z+SUN[1]*s[1]])); } return hull(pts); }
+  const round = (c, r, h) => hull(circle(c, r).concat(circle([c[0]+SUN[0]*h, c[1]+SUN[1]*h], r)));
+  const L = HALF*2+1, m = HALF+.25, wall = [104,108,118];
+  const walls = [[[-m,.75,0],[.5,1.5,L]],[[0,.75,-m],[L,1.5,.5]],[[m,.25,0],[.5,.5,L]],[[0,.25,m],[L,.5,.5]]];
+  const blk = BLOCKS.map(a => [[a[0],.25,a[1]],[a[2],.5,a[3]]]);
+  function capsule(c, dir, cols, nose){
+    const pts = [], cap = (y, s) => { for (let a = 0; a < 16; a++) for (let b = 0; b <= 4; b++){ const th = a*Math.PI/8, ph = b*Math.PI/8; pts.push(P([c[0]+.5*Math.cos(ph)*Math.cos(th), y+s*.5*Math.sin(ph), c[1]+.5*Math.cos(ph)*Math.sin(th)])); } };
+    cap(.5, -1); cap(1.3, 1);
+    const h = hull(pts), xs = h.map(a => a[0]), ys = h.map(a => a[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const front = () => nose && box([c[0]+dir[0]*.5, 1.35, c[1]+dir[1]*.5], [.25,.25,.5], nose, dir), away = dir[0]+dir[1] < 0;
+    if (away) front();
+    const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, cols[0]); gr.addColorStop(.45, cols[1]); gr.addColorStop(1, cols[2]);
+    poly(h, gr); if (!away) front();
+  }
+  function target(c){
+    if (o.look === 'enemy') capsule(c, [SQ, SQ], ['#e0675c','#bf4338','#6d221c'], [60,60,62]);
+    else if (o.look === 'grey') capsule(c, [SQ, SQ], ['#d3d5da','#a9acb3','#62656c'], null);
+    else { box([c[0],.9,c[1]], [.28,1.8,.28], [170,122,74], [SQ,SQ]); box([c[0],1.25,c[1]], [1.3,.22,.22], [186,136,84], [SQ,SQ]); box([c[0],1.1,c[1]], [.62,.8,.5], [206,170,100], [SQ,SQ]); }
+  }
+  function mark(c){
+    const s = H/648;
+    if (o.mark === 'disc') return poly(circle(c, .9, .03), 'rgba(255,217,51,.6)');
+    g.strokeStyle = '#ffd933'; g.lineWidth = 3.4*s; g.lineJoin = 'round';
+    g.beginPath(); trace(circle(c, .9, .03)); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 6*s; g.stroke(); g.strokeStyle = '#ffd933'; g.lineWidth = 3.4*s; g.stroke();
+  }
+  function over(c){ if (o.mark !== 'both') return; const a = P([c[0], 2.35, c[1]]), s = H/648*9; g.beginPath(); trace([[a[0]-s, a[1]-s], [a[0]+s, a[1]-s], [a[0], a[1]+s*.6]]); g.fillStyle = '#ffd933'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 2; g.stroke(); g.fill(); }
+  function arrow(x, y){ const s = Math.max(.8, H/648); g.save(); g.translate(x, y); g.scale(s, s); g.beginPath(); [[0,0],[0,19],[4.5,15],[8,22.5],[11,21],[7.6,13.8],[13.5,13.8]].forEach((a, i) => i ? g.lineTo(...a) : g.moveTo(...a)); g.closePath(); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.fill(); g.stroke(); g.restore(); }
+  function draw(hand){
+    g.fillStyle = '#1f2126'; g.fillRect(0, 0, W, H);
+    for (let x = -HALF; x < HALF; x += 2) for (let z = -HALF; z < HALF; z += 2) if (Math.hypot(x+1-cam[0], z+1-cam[1]) < 24) poly([[x,0,z],[x+2,0,z],[x+2,0,z+2],[x,0,z+2]].map(P), ((x+z)/2) & 1 ? '#b4b9c1' : '#a1a6ad');
+    g.save(); g.beginPath(); trace([[-HALF,0,-HALF],[HALF,0,-HALF],[HALF,0,HALF],[-HALF,0,HALF]].map(P)); g.clip(); g.beginPath();
+    walls.concat(blk).map(w => shade(...w)).concat([round(p, .5, 1.4)], o.targets.map(t => round(t, o.look === 'post' ? .3 : .5, 1.4))).forEach(r => { const s = r.reduce((n, a, i) => { const b = r[(i+1)%r.length]; return n+a[0]*b[1]-b[0]*a[1]; }, 0) < 0 ? r.slice().reverse() : r; trace(s); });
+    g.fillStyle = '#4e525c'; g.fill('nonzero'); g.restore();
+    box(...walls[0], wall); box(...walls[1], wall);
+    if (lock >= 0) mark(o.targets[lock]);
+    const behind = w => p[0] > w[0][0]+w[1][0]/2 || p[1] > w[0][2]+w[1][2]/2, near = blk.slice().sort((a, b) => a[0][0]+a[0][2]-b[0][0]-b[0][2]), bc = [150,142,130];
+    near.filter(behind).forEach(w => box(...w, bc));
+    o.targets.map(t => [t[0]+t[1], () => target(t)]).concat([[p[0]+p[1], () => capsule(p, face, ['#5a9cec','#3f7fce','#1d4677'], [232,232,245])]]).sort((a, b) => a[0]-b[0]).forEach(a => a[1]());
+    near.filter(w => !behind(w)).forEach(w => box(...w, bc));
+    box(...walls[2], wall); box(...walls[3], wall);
+    if (lock >= 0) over(o.targets[lock]);
+    const s = Math.max(9, 16*H/648); g.font = `500 ${s}px "Open Sans","Noto Sans",system-ui,sans-serif`; g.lineJoin = 'round'; g.textBaseline = 'alphabetic';
+    o.words.forEach((w, i) => { const y = 12*H/648+s+i*s*1.45; g.lineWidth = s/3; g.strokeStyle = '#000'; g.fillStyle = '#fff'; g.strokeText(w, 16*H/648, y); g.fillText(w, 16*H/648, y); });
+    const real = hand && mouse && performance.now()-mouseAt < 1e8 && (o.free || o.kind === 'mouse');
+    cv.style.cursor = o.free || o.kind === 'mouse' ? (mode === 'pad' && o.cursor === 'hide' ? 'none' : 'default') : 'default';
+    if (!real && (mode === 'mouse' || o.cursor === 'show')){ const a = mode === 'mouse' ? (ghost = P([spot[0], 0, spot[1]])) : ghost || [W*.7, H*.3]; arrow(a[0], a[1]); }
+  }
+  function input(move, aim){
+    const r = devicePixelRatio || 1; ip.width = 176*r; ip.height = 64*r; q.scale(r, r); q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = '600 13px system-ui';
+    if (mode === 'mouse'){
+      [['W',36,4,move[1] < -.1],['A',8,34,move[0] < -.1],['S',36,34,move[1] > .1],['D',64,34,move[0] > .1]].forEach(([k, x, y, on]) => { q.fillStyle = on ? '#2563eb' : '#fff'; q.strokeStyle = on ? '#2563eb' : '#a1a1aa'; q.beginPath(); q.roundRect(x, y, 24, 26, 5); q.fill(); q.stroke(); q.fillStyle = on ? '#fff' : '#52525b'; q.fillText(k, x+12, y+14); });
+      q.strokeStyle = '#2563eb'; q.lineWidth = 2; q.beginPath(); q.roundRect(118, 8, 32, 48, 15); q.moveTo(134, 8); q.lineTo(134, 26); q.stroke();
+    } else [[40, move, 'L'], [128, aim || [0, 0], 'R']].forEach(([x, v, n]) => { q.strokeStyle = '#a1a1aa'; q.beginPath(); q.arc(x, 32, 28, 0, 7); q.stroke(); q.fillStyle = Math.hypot(...v) > .01 ? '#2563eb' : '#a1a1aa'; q.beginPath(); q.arc(x+v[0]*17, 32+v[1]*17, 11, 0, 7); q.fill(); q.fillStyle = '#fff'; q.fillText(n, x+v[0]*17, 33+v[1]*17); });
+  }
+  function hit(x, z){
+    const lim = HALF-.5; let nx = Math.max(-lim, Math.min(lim, x)), nz = Math.max(-lim, Math.min(lim, z));
+    const push = (cx, cz, r) => { const dx = nx-cx, dz = nz-cz, d = Math.hypot(dx, dz); if (d < r && d > 0){ nx = cx+dx/d*r; nz = cz+dz/d*r; } };
+    BLOCKS.forEach(a => push(Math.max(a[0]-a[2]/2, Math.min(a[0]+a[2]/2, nx)), Math.max(a[1]-a[3]/2, Math.min(a[1]+a[3]/2, nz)), .5));
+    o.targets.forEach(t => push(t[0], t[1], 1));
+    return [nx, nz];
+  }
+  const far = i => Math.hypot(o.targets[i][0]-p[0], o.targets[i][1]-p[1]);
+  const wayTo = i => { const d = far(i) || 1; return [(o.targets[i][0]-p[0])/d, (o.targets[i][1]-p[1])/d]; };
+  function choose(ref, arc){
+    let best = -1; o.targets.forEach((t, i) => { if (far(i) <= RANGE && between(ref, wayTo(i)) <= arc/2+.001 && (best < 0 || far(i) < far(best))) best = i; });
+    if (lock >= 0 && best >= 0 && best !== lock && far(lock) <= RANGE && between(ref, wayTo(lock)) <= arc/2+.001){
+      if (o.pick === 'hold' || (o.pick === 'clear' && far(best) > far(lock)-1)) return lock;
+    }
+    return best;
+  }
+  function step(move, aim, dt){
+    const w = toGround(...move), k = Math.hypot(...w); p = hit(p[0]+w[0]*SPEED*dt, p[1]+w[1]*SPEED*dt);
+    const go = k > .01 ? w.map(n => n/k) : null; let want = null;
+    if (seen && mode === 'mouse'){ lock = -1; const d = [aim[0]-p[0], aim[1]-p[1]], l = Math.hypot(...d); if (l > .1) want = d.map(n => n/l); }
+    else if (seen){
+      const st = aim && Math.hypot(...aim) > .01 ? toGround(...aim) : null;
+      if (st){ const l = Math.hypot(...st); want = st.map(n => n/l); lock = o.stick === 'snap' ? choose(want, 50) : -1; }
+      else { want = go; lock = choose(o.away === 'keep' && lock >= 0 ? wayTo(lock) : go || face, o.away === 'round' ? 360 : 140); }
+      if (lock >= 0) want = wayTo(lock);
+    }
+    if (want) face = want;
+    const e = 1-Math.exp(-8*dt); cam = cam.map((n, j) => n+(p[j]-n)*e);
+  }
+  function demo(t, dt){
+    for (const s of o.steps){ if (t < s[0]){
+      const kd = s[4] || o.kind; if (kd !== mode) mode = kd;
+      const mv = ways(s[1].split(''), 'w', 'a', 's', 'd'); let aim = s[2];
+      if (mode === 'mouse'){ if (s[2]){ const e = 1-Math.exp(-7*dt); spot = spot.map((n, j) => n+(s[2][j]-n)*e); } aim = spot; }
+      return [mv, aim, s[3]]; } t -= s[0]; }
+    return [[0, 0], mode === 'mouse' ? spot : null, ''];
+  }
+  function live(now){
+    if (o.how) return null;
+    const keys = Object.keys(held), pad = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(Boolean);
+    let l = pad ? stickOf(pad.axes[0], pad.axes[1], .2) : [0, 0], r = pad ? stickOf(pad.axes[2], pad.axes[3], .3) : [0, 0];
+    const padUsed = pad && (Math.hypot(...l) > 0 || Math.hypot(...r) > 0 || pad.buttons.some(b => b.pressed));
+    const allowMouse = o.free || o.kind === 'mouse', mv = ways(keys, 'w', 'a', 's', 'd'), rv = ways(keys, 'i', 'j', 'k', 'l');
+    if (padUsed && (o.free || o.kind === 'pad')) padAt = now;
+    if (keys.length && keysAre === 'pad'){ padAt = now; l = mv; r = rv; }
+    const mAt = allowMouse ? Math.max(mouseAt, keysAre === 'mouse' && keys.length ? now : -1e9) : -1e9;
+    const newest = Math.max(padAt, mAt);
+    if (newest < 0 || (!o.free && now-newest > 5000)) return null;
+    mode = padAt > mAt ? 'pad' : 'mouse'; seen = true;
+    if (mode === 'mouse') return [keysAre === 'mouse' || !o.free ? mv : [0, 0], mouse ? floorAt(mouse[0]*W, mouse[1]*H) : [p[0]+face[0], p[1]+face[1]]];
+    return [l, r];
+  }
+  function frame(now){
+    requestAnimationFrame(frame);
+    if (!cv.clientWidth){ started = false; return; }
+    const ahead = +(location.hash.match(/t([\d.]+)/) || [])[1] || 0;
+    if (!started){ started = true; last = now; reset(); for (; T < ahead && !o.free; T += 1/60){ const d = demo(T, 1/60); step(d[0], d[1], 1/60); } }
+    const dt = Math.max(0, Math.min(.05, (now-last)/1000)); last = now;
+    const r = devicePixelRatio || 1; W = cv.clientWidth; H = W*9/16; if (cv.width !== Math.round(W*r)){ cv.width = Math.round(W*r); cv.height = Math.round(H*r); } g.setTransform(r, 0, 0, r, 0, 0);
+    const hand = live(now); let d = hand;
+    if (hand) T = 1e9; else { T += dt; if (T >= total){ reset(); } d = demo(T, dt); if (o.free && d[2]) seen = true; }
+    step(d[0], d[1], dt); draw(!!hand); input(d[0], mode === 'pad' ? d[1] : null);
+    say.textContent = hand ? 'You are playing. ' + (mode === 'mouse' ? 'Mouse and keyboard.' : lock >= 0 ? 'Gamepad: locked on.' : 'Gamepad: not locked on.') : d[2] || '';
+    how.textContent = o.how ? o.how : o.free ? 'Move the mouse over the picture, press the keys, or use a real gamepad.' : o.kind === 'pad' ? 'Playing by itself. On a computer, take over with a gamepad, or with W A S D for the left stick and I J K L for the right stick.' : 'Playing by itself. On a computer, take over by moving the mouse over the picture and pressing W A S D.';
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">Aiming the hero, and locking on with a gamepad</div>
+<h1 class="ux-heading">What happens to the mouse cursor while a gamepad is used?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — it is hidden until the mouse is moved<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — it stays where it was</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — it is hidden until the mouse is moved<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">A player who wants to see the cursor must nudge the mouse</p>
+<p class="ux-why">Recommended: only what aims is on the screen, so it is always clear which input the hero follows</p>
+</div>
+<div class="ux-draw">
+<div id="s0"></div><script>scene("s0", {"kind": "mouse", "cursor": "hide", "steps": [[1.2, "", [1, -3.5], "The mouse aims", "mouse"], [1, "", [4, 1], "The mouse aims", "mouse"], [0.5, "d", null, "The left stick is pushed", "pad"], [2.2, "", null, "On the gamepad: locked on", "pad"], [1.2, "", [2, -7.5], "The mouse is moved again", "mouse"], [1, "", [6, -1], "The mouse aims", "mouse"]], "how": "Playing by itself, changing between the mouse and a gamepad."});</script>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — it stays where it was</h2>
+<p class="ux-cost">Nothing appears or goes away, but a cursor that aims at nothing lies over the picture</p>
+</div>
+<div class="ux-draw">
+<div id="s1"></div><script>scene("s1", {"kind": "mouse", "cursor": "show", "steps": [[1.2, "", [1, -3.5], "The mouse aims", "mouse"], [1, "", [4, 1], "The mouse aims", "mouse"], [0.5, "d", null, "The left stick is pushed", "pad"], [2.2, "", null, "On the gamepad: locked on", "pad"], [1.2, "", [2, -7.5], "The mouse is moved again", "mouse"], [1, "", [6, -1], "The mouse aims", "mouse"]], "how": "Playing by itself, changing between the mouse and a gamepad."});</script>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>

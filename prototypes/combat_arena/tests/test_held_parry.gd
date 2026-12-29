@@ -1,5 +1,5 @@
 extends GutTest
-## Tests of the held parry as the player uses it [D74].
+## Tests of the held parry as the player uses it [D82].
 
 const ARENA: PackedScene = preload("res://prototypes/combat_arena/arena.tscn")
 
