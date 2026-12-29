@@ -40,6 +40,7 @@ validated by automated tests [D37].
 | `tests/unit/`              | GUT unit tests; files are named `test_*.gd`                |
 | `addons/gut/`              | GUT 9.7.1, vendored (MIT)                                  |
 | `tools/check.sh`           | Runs formatting, linting and unit tests                    |
+| `tools/play.sh`            | Imports the project, then starts the game                  |
 | `prototypes/combat_arena/` | The grey-box combat prototype [D51]; see `prototypes/combat-arena.md` |
 | `.github/workflows/ci.yml` | Runs `tools/check.sh` on pull requests and pushes to `main` |
 

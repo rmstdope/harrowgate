@@ -551,3 +551,14 @@ parry costs nothing.
 Why: in the combat prototype a timed parry was extremely hard to hit. Holding it trades the
 attack for the defence, which is a choice the player can make without fast reflexes, and paying
 only for a hit that was stopped keeps the hold from wearing gear down for nothing.
+
+### D75. The combat prototype's numbers are the slice's starting values
+
+The grey-box combat prototype is closed: the navigator played it with mouse and keyboard and
+with a controller and found it good enough to build on. The values in
+`prototypes/combat_arena/tuning.gd` (attack timings, the dodge window and recovery, the
+death-roll timer, the save time, the fumble recovery, the camera, the soft lock-on) are what the
+slice starts from. They are tuned again once there is real art and animation.
+
+Why: capsules can show that the rules work in real time, which they did. They cannot show how a
+timing feels behind an animation, so tuning them further now would be wasted.

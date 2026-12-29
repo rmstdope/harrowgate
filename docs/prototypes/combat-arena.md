@@ -1,16 +1,16 @@
 # Grey-box combat arena
 
-The first of the two experiments in D51: capsules on a floor, no art. Its output is answers to
-the questions under "Answered by the grey-box combat prototype" in `../open-questions.md`, not
-code to keep. Findings are written at the end of this file as they come.
+The first of the two experiments in D51: capsules on a floor, no art. It is closed [D75]: its
+findings are at the end of this file, and what it left open is in `../open-questions.md`. Its
+code is not kept code, but it stays playable.
 
 ## Running it
 
 ```sh
-godot --path .
+sh tools/play.sh
 ```
 
-Add `-- --seed=7` to fix the dice, and `-- --shot=/some/file.png` to save a picture and quit
+Add `--seed=7` to fix the dice, and `--shot=/some/file.png` to save a picture and quit
 (`--shot-after=300` sets after how many frames).
 
 | Action | Mouse and keyboard | Gamepad                    |
@@ -124,4 +124,5 @@ Everything planned for the prototype is in, and every roll is made by the rules 
 
 - The timed parry, with a window of 0.3 seconds, was extremely hard to hit (the navigator, with
   a controller). It became a held parry that costs durability only when it stops a hit [D74].
-- Otherwise the prototype is good enough to build on (the navigator).
+- Otherwise the prototype is good enough to build on (the navigator, after playing with mouse
+  and keyboard and with a controller). Its numbers are the slice's starting values [D75].
