@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CombatantDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/rules/combatant_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+max_hit_points = 16
+armour = 2
+strength = 10
+constitution = 10
+agility = 10
+intelligence = 10
+willpower = 10
+charisma = 10
+damage_count = 1
+damage_sides = 10

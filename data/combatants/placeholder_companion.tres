@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CombatantDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/rules/combatant_definition.gd" id="1"]
+[ext_resource type="Script" path="res://src/rules/skill_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/weapons/placeholder_hero_weapon.tres" id="3"]
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("2")
+attribute = 0
+value = 10
+
+[sub_resource type="Resource" id="evade"]
+script = ExtResource("2")
+attribute = 2
+value = 11
+
+[resource]
+script = ExtResource("1")
+max_hit_points = 12
+armour = 1
+strength = 12
+constitution = 11
+agility = 12
+intelligence = 12
+willpower = 12
+charisma = 12
+skills = {
+&"weapon": SubResource("weapon"),
+&"evade": SubResource("evade")
+}
+weapon = ExtResource("3")
