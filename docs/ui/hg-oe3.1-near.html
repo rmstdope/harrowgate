@@ -1,0 +1,222 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How high are the two walls nearest to us? · Walking the hero around the first plain room</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>.sc{font-family:system-ui,sans-serif}.sc .view{display:block;width:100%;aspect-ratio:16/9;border-radius:4px}.pad{display:flex;gap:14px;align-items:center;margin-top:10px;font-size:13px;color:#52525b}.pad .inp{width:96px;height:64px;flex:none}</style>
+<script>
+// A stand-in for the game's picture: same camera, sizes, speed and colours as the prototype.
+const D = Math.PI / 180, HALF = 6, SPEED = 6, SQ = Math.SQRT1_2;
+const BACK = [Math.cos(50*D)*SQ, Math.sin(50*D), Math.cos(50*D)*SQ], RIGHT = [SQ, 0, -SQ];
+const UP = [BACK[1]*RIGHT[2]-BACK[2]*RIGHT[1], BACK[2]*RIGHT[0]-BACK[0]*RIGHT[2], BACK[0]*RIGHT[1]-BACK[1]*RIGHT[0]];
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const SUN = [0.35, -0.606]; // how far a shadow falls for each metre of height
+function hull(p){
+  p = p.slice().sort((a, b) => a[0]-b[0] || a[1]-b[1]);
+  const c = (o, a, b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]), half = q => { const h = []; q.forEach(v => { while (h.length > 1 && c(h[h.length-2], h[h.length-1], v) <= 0) h.pop(); h.push(v); }); h.pop(); return h; };
+  return half(p).concat(half(p.reverse()));
+}
+const PILLARS = [[-3,-3],[3,-3],[-3,3],[3,3]];
+const held = {}; let lastKey = -1e9;
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ('wasd'.includes(k) && k.length === 1 && !e.metaKey && !e.ctrlKey){ held[k] = true; lastKey = performance.now(); } });
+addEventListener('keyup', e => { delete held[e.key.toLowerCase()]; });
+addEventListener('blur', () => { for (const k in held) delete held[k]; });
+function live(){
+  const now = performance.now(); let x = (held.d?1:0)-(held.a?1:0), y = (held.s?1:0)-(held.w?1:0);
+  if (Object.keys(held).length){ lastKey = now; const n = Math.hypot(x, y) || 1; return {x: x/n, y: y/n, kind: 'keys', keys: Object.keys(held)}; }
+  for (const g of (navigator.getGamepads ? navigator.getGamepads() : [])) if (g){
+    const l = Math.hypot(g.axes[0], g.axes[1]);
+    if (l > 0.2){ lastKey = now; const m = Math.min(1, (l-0.2)/0.8); return {x: g.axes[0]/l*m, y: g.axes[1]/l*m, kind: 'stick'}; }
+  }
+  return now - lastKey < 4000 ? {x: 0, y: 0, kind: 'keys', keys: []} : null;
+}
+function demo(steps, t){
+  const total = steps.reduce((a, s) => a + s[0], 0); t = t % total;
+  for (const s of steps){ if (t < s[0]){
+    if (typeof s[1] === 'string'){ const k = s[1].split(''), x = k.includes('d')-k.includes('a'), y = k.includes('s')-k.includes('w'), n = Math.hypot(x, y) || 1; return {x: x/n, y: y/n, kind: 'keys', keys: k}; }
+    return {x: s[1], y: s[2], kind: 'stick'}; } t -= s[0]; }
+}
+function scene(id, o){
+  o = Object.assign({floor: 'check', pillars: false, ease: 0, walls: 'slide', face: 'snap', analog: true, words: '', wordsGo: false, near: 1.5, start: [0, 0], steps: []}, o);
+  const host = document.getElementById(id); host.className = 'sc';
+  host.innerHTML = '<canvas class="view"></canvas><div class="pad"><canvas class="inp"></canvas><span></span></div>';
+  const cv = host.querySelector('.view'), ip = host.querySelector('.inp'), say = host.querySelector('span'), g = cv.getContext('2d'), q = ip.getContext('2d');
+  let p = o.start.slice(), v = [0, 0], face = [SQ, SQ], t0 = null, last = null, W, H, seen = 1;
+  const P = a => { const z = 48 - dot(a, BACK), f = H/2/Math.tan(10*D)/z; return [W/2 + dot(a, RIGHT)*f, H/2 - dot(a, UP)*f]; };
+  const poly = (pts, c) => { g.beginPath(); pts.forEach((a, i) => i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1])); g.closePath(); g.fillStyle = c; g.fill(); g.strokeStyle = c; g.lineWidth = 0.6; g.stroke(); };
+  function box(c, s, rgb, dir){ // centre, size, colour, facing (x, z)
+    const f = dir || [0, -1], ax = [[-f[1], 0, f[0]], [0, 1, 0], [-f[0], 0, -f[1]]];
+    const at = (i, j, k) => [0,1,2].map(n => c[n] + ax[0][n]*s[0]/2*i + ax[1][n]*s[1]/2*j + ax[2][n]*s[2]/2*k);
+    const eye = BACK.map(n => n*48);
+    [[0,1],[0,-1],[1,1],[2,1],[2,-1]].forEach(([a, d]) => {
+      const n = ax[a].map(m => m*d), mid = c.map((m, i) => m + n[i]*s[a]/2);
+      if (dot(n, eye.map((m, i) => m - mid[i])) <= 0) return;
+      const u = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i, j]) => a === 0 ? at(d, i, j) : a === 1 ? at(i, d, j) : at(i, j, d));
+      const lit = Math.max(0, dot(n, [-0.287, 0.819, 0.497])), l = 0.42 + 0.62*lit;
+      poly(u.map(P), `rgb(${rgb.map(m => Math.min(255, m*l*1.05|0))})`);
+    });
+  }
+  function shade(c, s){ const pts = []; for (const i of [-1,1]) for (const j of [-1,1]){ const x = c[0]+s[0]/2*i, z = c[2]+s[2]/2*j; pts.push(P([x,0,z]), P([x+SUN[0]*s[1],0,z+SUN[1]*s[1]])); } return hull(pts); }
+  const L = HALF*2+1, m = HALF+0.25, wall = [104,108,118];
+  const walls = [[[-m,0.75,0],[0.5,1.5,L]],[[0,0.75,-m],[L,1.5,0.5]],[[m,o.near/2,0],[0.5,o.near,L]],[[0,o.near/2,m],[L,o.near,0.5]]];
+  const pil = o.pillars ? PILLARS.map(a => [[a[0],1.5,a[1]],[1.5,3,1.5]]) : [];
+  function hero(){
+    const pts = [], cap = (y, s) => { for (let a = 0; a < 16; a++) for (let b = 0; b <= 4; b++){ const th = a*Math.PI/8, ph = b*Math.PI/8; pts.push(P([p[0]+0.5*Math.cos(ph)*Math.cos(th), y+s*0.5*Math.sin(ph), p[1]+0.5*Math.cos(ph)*Math.sin(th)])); } };
+    cap(0.5, -1); cap(1.3, 1);
+    const h = hull(pts), xs = h.map(a => a[0]), ys = h.map(a => a[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const nose = () => { if (o.face !== 'none') box([p[0]+face[0]*0.5, 1.35, p[1]+face[1]*0.5], [0.25,0.25,0.5], [232,232,245], face); };
+    const away = face[0]*BACK[0] + face[1]*BACK[2] < 0;
+    if (away) nose();
+    const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, '#5a9cec'); gr.addColorStop(0.45, '#3f7fce'); gr.addColorStop(1, '#1d4677');
+    poly(h, gr); if (!away) nose();
+  }
+  function draw(){
+    g.fillStyle = '#1f2126'; g.fillRect(0, 0, W, H);
+    if (o.floor === 'flat') poly([[-HALF,0,-HALF],[HALF,0,-HALF],[HALF,0,HALF],[-HALF,0,HALF]].map(P), '#abb0b7');
+    else for (let x = -HALF; x < HALF; x += 2) for (let z = -HALF; z < HALF; z += 2) poly([[x,0,z],[x+2,0,z],[x+2,0,z+2],[x,0,z+2]].map(P), ((x+z)/2) & 1 ? '#b4b9c1' : '#a1a6ad');
+    g.save(); g.beginPath(); [[-HALF,0,-HALF],[HALF,0,-HALF],[HALF,0,HALF],[-HALF,0,HALF]].map(P).forEach((a, i) => i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1])); g.clip();
+    g.beginPath();
+    const ring = h => { for (let a = 0, r = []; a <= 16; a++){ r.push(P([p[0]+0.5*Math.cos(a*Math.PI/8), 0, p[1]+0.5*Math.sin(a*Math.PI/8)].map((n, i) => i === 0 ? n+SUN[0]*h : i === 2 ? n+SUN[1]*h : n))); if (a === 16) return r; } };
+    const areas = walls.map(w => shade(...w)).concat(pil.map(w => shade(...w)), [hull(ring(0).concat(ring(1.4)))]);
+    areas.forEach(r => { const s = r.reduce((n, a, i) => { const b = r[(i+1)%r.length]; return n + a[0]*b[1]-b[0]*a[1]; }, 0) < 0 ? r.slice().reverse() : r; s.forEach((a, i) => i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1])); g.closePath(); });
+    g.fillStyle = '#4e525c'; g.fill('nonzero'); g.restore();
+    box(...walls[0], wall); box(...walls[1], wall);
+    pil.map(w => [w[0][0]+w[0][2], () => box(...w, [150,142,130])]).concat([[p[0]+p[1], hero]]).sort((a, b) => a[0]-b[0]).forEach(a => a[1]());
+    box(...walls[2], wall); box(...walls[3], wall);
+    if (o.words && seen > 0){ g.globalAlpha = seen; const s = Math.max(9, 16*H/648); g.font = `500 ${s}px "Open Sans","Noto Sans",system-ui,sans-serif`; g.lineJoin = 'round'; g.lineWidth = s/3; g.strokeStyle = '#000'; g.fillStyle = '#fff'; g.strokeText(o.words, 16*H/648, 12*H/648+s); g.fillText(o.words, 16*H/648, 12*H/648+s); g.globalAlpha = 1; }
+  }
+  function input(i){
+    const r = devicePixelRatio || 1; ip.width = 96*r; ip.height = 64*r; q.scale(r, r); q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = '600 13px system-ui';
+    if (i.kind === 'keys') [['w',36,4],['a',8,34],['s',36,34],['d',64,34]].forEach(([k, x, y]) => { const on = i.keys.includes(k); q.fillStyle = on ? '#2563eb' : '#fff'; q.strokeStyle = on ? '#2563eb' : '#a1a1aa'; q.beginPath(); q.roundRect(x, y, 24, 26, 5); q.fill(); q.stroke(); q.fillStyle = on ? '#fff' : '#52525b'; q.fillText(k.toUpperCase(), x+12, y+14); });
+    else { q.strokeStyle = '#a1a1aa'; q.beginPath(); q.arc(48, 32, 28, 0, 7); q.stroke(); q.fillStyle = Math.hypot(i.x, i.y) > 0.01 ? '#2563eb' : '#a1a1aa'; q.beginPath(); q.arc(48+i.x*18, 32+i.y*18, 11, 0, 7); q.fill(); }
+  }
+  function hit(x, z){
+    const lim = HALF-0.5; let nx = Math.max(-lim, Math.min(lim, x)), nz = Math.max(-lim, Math.min(lim, z));
+    if (o.pillars) PILLARS.forEach(a => { const cx = Math.max(a[0]-.75, Math.min(a[0]+.75, nx)), cz = Math.max(a[1]-.75, Math.min(a[1]+.75, nz)), dx = nx-cx, dz = nz-cz, d = Math.hypot(dx, dz); if (d < 0.5 && d > 0){ nx = cx+dx/d*0.5; nz = cz+dz/d*0.5; } });
+    return [nx, nz];
+  }
+  function frame(now){
+    requestAnimationFrame(frame);
+    if (!cv.clientWidth){ t0 = null; last = null; return; }
+    if (t0 === null){ t0 = now; last = now; p = o.start.slice(); v = [0, 0]; face = [SQ, SQ]; }
+    const dt = Math.min(0.05, (now-last)/1000); last = now;
+    const hand = live(), total = o.steps.reduce((a, s) => a+s[0], 0);
+    if (hand) t0 = 0; else if (t0 === 0 || (now-t0)/1000 >= total){ t0 = now; p = o.start.slice(); v = [0, 0]; face = [SQ, SQ]; seen = 1; }
+    const i = hand || demo(o.steps, (now-t0)/1000);
+    let k = Math.hypot(i.x, i.y), mx = i.x, my = i.y; if (!o.analog && k > 0.01){ mx /= k; my /= k; }
+    const want = [SQ*mx+SQ*my, -SQ*mx+SQ*my].map(n => n*SPEED);
+    if (o.wordsGo && (k > 0.01 || seen < 1)) seen = Math.max(0, seen-dt/0.5);
+    if (o.ease){ const st = SPEED/o.ease*dt, d = [want[0]-v[0], want[1]-v[1]], l = Math.hypot(...d); v = l <= st ? want : [v[0]+d[0]/l*st, v[1]+d[1]/l*st]; } else v = want;
+    const to = [p[0]+v[0]*dt, p[1]+v[1]*dt], ok = hit(...to), blocked = Math.hypot(ok[0]-to[0], ok[1]-to[1]) > 1e-6;
+    if (!(blocked && o.walls === 'stop')) p = ok;
+    if (k > 0.01){ const a = Math.atan2(want[1], want[0]); if (o.face === 'swing'){ const c = Math.atan2(face[1], face[0]); let d = a-c; d = Math.atan2(Math.sin(d), Math.cos(d)); const st = Math.PI/0.25*dt, n = c + Math.max(-st, Math.min(st, d)); face = [Math.cos(n), Math.sin(n)]; } else face = [Math.cos(a), Math.sin(a)]; }
+    const r = devicePixelRatio || 1; W = cv.clientWidth; H = W*9/16; if (cv.width !== Math.round(W*r)){ cv.width = Math.round(W*r); cv.height = Math.round(H*r); } g.setTransform(r, 0, 0, r, 0, 0);
+    draw(); input(i); say.textContent = hand ? 'You are playing' : 'Playing by itself. On a computer, press W A S D or push a gamepad stick to take over.';
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">Walking the hero around the first plain room</div>
+<h1 class="ux-heading">How high are the two walls nearest to us?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — low, half a metre<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — as high as the others</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — low, half a metre<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">The room looks a little uneven: two low walls and two full ones</p>
+<p class="ux-why">Recommended: the hero is always in full view, wherever it stands</p>
+</div>
+<div class="ux-draw">
+<div id="s0"></div><script>scene("s0", {near:.5,start:[3.5,3.5],steps:[[.8,""],[.9,"s"],[.8,""],[.5,"w"],[.5,""],[1.3,"as"],[.8,""],[1.2,"wd"],[.8,""]]});</script>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — as high as the others</h2>
+<p class="ux-cost">An even room, but the hero is about a third hidden when it stands against them</p>
+</div>
+<div class="ux-draw">
+<div id="s1"></div><script>scene("s1", {start:[3.5,3.5],steps:[[.8,""],[.9,"s"],[.8,""],[.5,"w"],[.5,""],[1.3,"as"],[.8,""],[1.2,"wd"],[.8,""]]});</script>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
