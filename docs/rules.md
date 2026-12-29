@@ -116,4 +116,5 @@ the condition it costs counts from the next roll [D68]. A character with all six
 
 ## Open
 
-The skill list, the three schools, the mishaps, the condition names, the property pool, all numeric tuning.
+The skill list, the three schools, the mishaps, the condition names, the property pool, all numeric
+tuning.
