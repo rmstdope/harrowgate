@@ -8,7 +8,7 @@ Things not yet decided, grouped by what unblocks them. When one is settled it mo
 The prototype is closed and its numbers are the slice's starting values [D81]. It did not answer
 these:
 
-- Whether the held parry [D74] is too strong, and whether it should stop only hits from the front.
+- Whether the held parry [D82] is too strong, and whether it should stop only hits from the front.
 - Whether damage taken while dying does anything [D20, D65].
 - Which condition a re-roll from exerting gives [D30].
 - Whether the condition penalty [D66] feels right.

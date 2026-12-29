@@ -73,7 +73,7 @@ weapons from `data/weapons/` [D73].
   - When the hero is dead, the whole party is restored and the pack starts over. This stands in
     for the return to the last rest point.
 
-- Parry [D74]. The parry is up for as long as its button is held, and the hero turns cyan. Every
+- Parry [D82]. The parry is up for as long as its button is held, and the hero turns cyan. Every
   hit that arrives meanwhile is rolled against the weapon skill; a failed roll means the hit
   lands. While it is up the hero moves at half speed and cannot attack.
   - A parry that stops a hit costs one weapon durability; at zero the parry drops and cannot be
@@ -125,6 +125,6 @@ Everything planned for the prototype is in, and every roll is made by the rules 
 ## Findings
 
 - The timed parry, with a window of 0.3 seconds, was extremely hard to hit (the navigator, with
-  a controller). It became a held parry that costs durability only when it stops a hit [D74].
+  a controller). It became a held parry that costs durability only when it stops a hit [D82].
 - Otherwise the prototype is good enough to build on (the navigator, after playing with mouse
   and keyboard and with a controller). Its numbers are the slice's starting values [D81].

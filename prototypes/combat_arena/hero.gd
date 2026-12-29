@@ -55,7 +55,7 @@ func _act(move_direction: Vector3) -> void:
 		exerting = wants_to_exert
 		_show_status()
 	# The parry is up for as long as its button is held, and nothing else is done meanwhile but a
-	# dodge [D74].
+	# dodge [D82].
 	var holds_parry: bool = Input.is_action_pressed("parry")
 	if state == State.PARRY and not holds_parry:
 		end_parry()
