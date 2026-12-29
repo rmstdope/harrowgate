@@ -1,8 +1,7 @@
 extends GutTest
 
 const SWORDS: StringName = &"placeholder_swords"
-## A 1 and a 20 are the only faces that stop or make a check, so skills of 19 make any other face
-## a success.
+## At 19, every face but a 20 makes a defence succeed.
 const SKILL: int = 19
 const DICE_COUNT: int = 2
 const DICE_SIDES: int = 6
