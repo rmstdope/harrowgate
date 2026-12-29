@@ -31,15 +31,19 @@ func take_breather(dice: Dice) -> bool:
 
 
 ## Spends one supply to bring each living member back to full hit points and willpower points,
-## and makes the breather available again. With no supplies nothing changes and the answer is
-## false. Whether the party is at a safe spot is the caller's to judge.
-func take_camp_rest() -> bool:
-	if supplies <= 0:
+## makes the breather available again and repairs [param repaired], one weapon or shield of the
+## player's choice, or nothing when none is named. With no supplies, or with gear no member has,
+## nothing changes and the answer is false. Whether the party is at a safe spot is the caller's to
+## judge.
+func take_camp_rest(repaired: Gear = null) -> bool:
+	if supplies <= 0 or (repaired != null and not _has_gear(repaired)):
 		return false
 	supplies -= 1
 	for member: Combatant in members:
 		if not member.is_dead():
 			member.recover_fully()
+	if repaired != null:
+		repaired.repair()
 	make_breather_available()
 	return true
 
@@ -61,13 +65,21 @@ func take_full_rest(dice: Dice) -> Array[ImprovementCheck]:
 
 
 func _repair_gear(member: Combatant) -> void:
-	var gear: Array[Item] = member.inventory.items()
-	gear.append_array([member.weapon, member.shield])
-	for item: Item in gear:
-		if item is Weapon:
-			(item as Weapon).repair()
-		elif item is Shield:
-			(item as Shield).repair()
+	for item: Item in _items_of(member):
+		if item is Gear:
+			(item as Gear).repair()
+
+
+## A dead member's gear counts too.
+func _has_gear(gear: Gear) -> bool:
+	return members.any(func(member: Combatant) -> bool: return _items_of(member).has(gear))
+
+
+## Everything [param member] holds or carries. A hand with nothing in it gives a null.
+func _items_of(member: Combatant) -> Array[Item]:
+	var items: Array[Item] = member.inventory.items()
+	items.append_array([member.weapon, member.shield])
+	return items
 
 
 ## For the camp rest and the full rest to call.

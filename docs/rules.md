@@ -80,14 +80,16 @@ attribute [D69]. They come back only by resting [D28].
 | Rest      | Where                          | Restores                                                                  | Cost       |
 | --------- | ------------------------------ | ------------------------------------------------------------------------- | ---------- |
 | Breather  | Anywhere out of combat         | 1d6 willpower points [D70]                                                | Seconds    |
-| Camp rest | Marked safe spots, on the road | All hit points and willpower points [D71]                                 | One supply |
+| Camp rest | Marked safe spots, on the road | All hit points and willpower points; repairs one item [D71, D80]          | One supply |
 | Full rest | Town                           | The same; heals every condition; improves skills; repairs gear [D71, D78] | To be set  |
 
 The party takes a breather together, and each living member rolls their own 1d6. It can be taken
 once; a camp rest or a full rest makes it available again [D70].
 A camp rest brings a dying member back to full hit points. A dead member stays dead.
 A full rest repairs every weapon and shield the party holds or carries to the durability it
-started with, at no cost [D78]. A camp rest does not repair yet [D71].
+started with, at no cost [D78]. A camp rest repairs one weapon or shield of the player's choice to
+the durability it started with, with no crafting skill; a dead member's gear can be chosen, and a
+choice the party does not have is refused, with no rest taken [D80].
 
 ## Magic
 
@@ -115,8 +117,8 @@ the condition it costs counts from the next roll [D68]. A character with all six
 
 - Mundane gear: type, material, condition, plus a quality and up to two properties from a small
   pool. Magical items are hand-designed [D31].
-- Weapons and shields have durability, worn by parrying, repaired by a full rest
-  in town [D78] or by a crafting skill in camp [D32].
+- Weapons and shields have durability, worn by parrying, repaired by a full rest in town [D78],
+  or one at a time by a camp rest [D80].
 - A character has as many item slots as their strength [D32]. Items of one kind that stack share
   a slot, up to the item's stack size; a weapon or shield takes a slot of its own. The weapon and
   shield held count like any other item. An item that does not fit is refused, and taking an item
