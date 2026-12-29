@@ -69,8 +69,9 @@ const MONSTER_TELEGRAPH: float = 0.9
 const MONSTER_RECOVERY: float = 1.3
 
 # The pack.
-const PACK_HUMANOIDS: int = 3
-const PACK_MONSTERS: int = 1
+## The packs, each as (humanoids, monsters). The arena starts with the first, and the start-over
+## button moves on to the next, round and round.
+const PACKS: Array[Vector2i] = [Vector2i(3, 1), Vector2i(4, 0), Vector2i(8, 0)]
 const PACK_RESPAWN_DELAY: float = 1.5
 
 # Camera.

@@ -52,8 +52,9 @@ weapons from `data/weapons/` [D73].
 - The main attack: a wind-up, a roll against the weapon skill for the nearest enemy in reach, and
   a recovery. A miss, a hit, a critical [D62] and a fumble with its long recovery [D63] are shown
   as text over the target or the hero, and the roll is shown at the top of the screen.
-- A pack of three humanoids and one monster, which walk up to the hero and attack, and which
-  returns when all are dead [D17, D43].
+- A pack of enemies, which walk up to the hero and attack, and which returns when all are dead
+  [D17, D43]. The arena starts with three humanoids and one monster. Each press of start over
+  brings the next pack in turn: four humanoids, eight humanoids, then the first again.
   - A humanoid stops, winds up (it turns pale) and strikes along the way it was facing. If the
     hero is still in reach, it rolls against its weapon skill.
   - A monster stops and shows a red area on the floor that fills up. When it is full, whoever
