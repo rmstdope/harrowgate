@@ -49,7 +49,8 @@ Planned paths, not yet created: `assets/` (generated art), `audio/` (Content Stu
 
 - `tools/check.sh` also formats, lints and tests `prototypes/`, so a prototype breaks the build
   when the rules core changes under it.
-- The project's main scene is `src/game/location.tscn`: one plain room the hero walks around.
+- The project's main scene is `src/game/location.tscn`: one plain room the hero walks around,
+  seen by the following camera in `src/game/follow_camera.gd`.
 - The combat arena builds its combatants from `data/combatants/`; its timings, reach, speeds and
   camera are in its `tuning.gd` [D73].
 - The window stretches the 2D layer (`canvas_items`, `expand`), so text scales with the window.
