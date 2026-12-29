@@ -78,11 +78,15 @@ func test_a_critical_rolls_the_dice_twice_costs_nothing_and_cannot_be_defended()
 
 
 func test_a_caster_with_just_enough_willpower_can_cast() -> void:
-	var caster: Combatant = _combatant()
-	caster.spend_willpower(WILLPOWER - COST)
-	var casting: Casting = Casting.roll(caster, _spell(), _combatant(), Dice.new(_seed_rolling(2)))
-	assert_not_null(casting.hit)
-	assert_eq(caster.willpower_points, 0)
+	# A success spends the last points; a critical keeps them.
+	for face: int in [1, 2]:
+		var caster: Combatant = _combatant()
+		caster.spend_willpower(WILLPOWER - COST)
+		var casting: Casting = Casting.roll(
+			caster, _spell(), _combatant(), Dice.new(_seed_rolling(face))
+		)
+		assert_not_null(casting.hit)
+		assert_eq(caster.willpower_points, COST if face == 1 else 0)
 
 
 func test_a_caster_with_too_little_willpower_cannot_cast_and_loses_nothing() -> void:
