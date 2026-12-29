@@ -571,5 +571,5 @@ A full rest repairs every weapon and shield the party holds or carries to the du
 started with, at no cost. A dead member's gear is repaired with the rest. This settles what D71
 left open for the full rest; repair in camp [D32] is still not part of the camp rest.
 
-Why: durability only wears down by parrying [D74], so a party needs a sure way to get it back, and
+Why: durability only wears down by the held parry [D74], so a party needs a sure way to get it back, and
 a rest in town is where the other costs of a fight are already removed.
