@@ -6,9 +6,14 @@ enum Attribute { STRENGTH, CONSTITUTION, AGILITY, INTELLIGENCE, WILLPOWER, CHARI
 
 ## The skill a dodge rolls against.
 const EVADE: StringName = &"evade"
+## How many death rolls must succeed to live, or fail to die.
+const DEATH_ROLLS_NEEDED: int = 3
 
 var max_hit_points: int
 var hit_points: int
+## Death rolls counted since the combatant fell; both are 0 again once it is back up.
+var death_successes: int
+var death_failures: int
 ## Taken off the damage of every hit.
 var armour: int
 var attributes: Dictionary[Attribute, int]
@@ -50,4 +55,40 @@ func take_damage(damage: int) -> int:
 
 
 func is_dying() -> bool:
-	return hit_points == 0
+	return hit_points == 0 and not is_dead()
+
+
+func is_dead() -> bool:
+	return death_failures == DEATH_ROLLS_NEEDED
+
+
+## One death roll, against constitution. A critical counts two successes and a fumble two
+## failures. When to roll is the caller's to decide.
+func death_roll(dice: Dice) -> SkillCheck.Outcome:
+	assert(is_dying(), "Only a dying combatant makes death rolls.")
+	var outcome: SkillCheck.Outcome = SkillCheck.roll(attributes[Attribute.CONSTITUTION], dice)
+	match outcome:
+		SkillCheck.Outcome.CRITICAL:
+			death_successes += 2
+		SkillCheck.Outcome.SUCCESS:
+			death_successes += 1
+		SkillCheck.Outcome.FAILURE:
+			death_failures += 1
+		SkillCheck.Outcome.FUMBLE:
+			death_failures += 2
+	death_failures = mini(death_failures, DEATH_ROLLS_NEEDED)
+	if death_successes >= DEATH_ROLLS_NEEDED:
+		_revive()
+	return outcome
+
+
+## Ends dying without a roll. Whether an ally earned the save is the caller's to judge.
+func save_by_ally() -> void:
+	assert(is_dying(), "Only a dying combatant can be saved.")
+	_revive()
+
+
+func _revive() -> void:
+	hit_points = 1
+	death_successes = 0
+	death_failures = 0
