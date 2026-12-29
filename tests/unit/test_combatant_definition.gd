@@ -40,12 +40,10 @@ func test_each_built_combatant_is_its_own() -> void:
 	assert_eq(second.attributes[Combatant.Attribute.STRENGTH], 15)
 
 
-func test_a_monster_has_no_weapon_and_names_its_damage_dice() -> void:
+func test_a_definition_with_no_weapon_builds_a_combatant_without_one() -> void:
 	var definition: CombatantDefinition = _definition()
 	definition.weapon = null
 	definition.skills = {}
-	definition.damage_count = 1
-	definition.damage_sides = 10
 	assert_null(definition.build().weapon)
 
 

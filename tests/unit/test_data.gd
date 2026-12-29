@@ -1,12 +1,15 @@
 extends GutTest
 ## Every definition under data/ loads and builds something playable. Godot drops a misspelt
-## property without a word, leaving its default, so building alone would not catch a broken entry.
+## property without a word, leaving its default, so building alone would not catch a broken entry:
+## the names written in each file are checked too. A misspelt skill name is not caught.
 
 
 func test_every_definition_under_data_builds() -> void:
 	var paths: PackedStringArray = _resources_under("res://data")
 	assert_gt(paths.size(), 0)
+	var known: PackedStringArray = _definition_properties()
 	for path: String in paths:
+		_check_property_names(path, known)
 		var definition: Resource = load(path)
 		if definition is WeaponDefinition:
 			_check_weapon((definition as WeaponDefinition).build(), path)
@@ -16,6 +19,27 @@ func test_every_definition_under_data_builds() -> void:
 			_check_combatant(definition as CombatantDefinition, path)
 		else:
 			fail_test("%s is not a definition this test knows" % path)
+
+
+## Every name a definition file may set.
+func _definition_properties() -> PackedStringArray:
+	var names: PackedStringArray = []
+	for definition: Resource in [
+		WeaponDefinition.new(),
+		ShieldDefinition.new(),
+		CombatantDefinition.new(),
+		SkillDefinition.new(),
+	]:
+		for property: Dictionary in definition.get_property_list():
+			names.append(property["name"])
+	return names
+
+
+func _check_property_names(path: String, known: PackedStringArray) -> void:
+	var assignment: RegEx = RegEx.create_from_string("(?m)^(\\w+) = ")
+	for found: RegExMatch in assignment.search_all(FileAccess.get_file_as_string(path)):
+		var property: String = found.get_string(1)
+		assert_true(known.has(property), "%s: unknown property %s" % [path, property])
 
 
 func _check_weapon(weapon: Weapon, path: String) -> void:
