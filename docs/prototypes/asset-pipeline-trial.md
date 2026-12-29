@@ -97,7 +97,92 @@ Two models are gated:
   is not used and was never downloaded: `tools/assets/trellis_generate.py` runs the port's
   generator with the remover replaced by one that refuses to run.
 
-## Steps 3 to 6
+## Step 3: Clean-up
 
-Not started: clean-up and rigging in Blender, the stress-pose review, the import to Godot with
-retargeted animation, and the lock entry.
+Two scripts turn a generated mesh into one the game can use:
+
+```sh
+uv run --with trimesh --with scipy --with scikit-image --with numpy \
+    python tools/assets/solidify.py <generated.glb> <solid.ply>
+blender --background --python tools/blender/normalise.py -- <generated.glb> <solid.ply> \
+    <clean.glb> --height <metres> --triangles <count> [--turn <degrees>]
+```
+
+| Asset    | Generated triangles | Cleaned | Height | Gaps closed | File size        |
+| -------- | ------------------- | ------- | ------ | ----------- | ---------------- |
+| Humanoid | 197,880             | 12,000  | 1.8 m  | 4 voxels    | 9.3 MB to 1.2 MB |
+| Monster  | 192,219             | 12,000  | 1.4 m  | 1 voxel     | 13.5 MB to 1.6 MB |
+| Chest    | 197,958             | 3,000   | 0.7 m  | 2 voxels    | 12.1 MB to 1.1 MB |
+
+The cleaned meshes are in `assets/trial/clean/` and their contact sheets in
+`assets/trial/review/*_clean.png`. Each step takes a few seconds. The triangle counts were picked
+for the trial and are not a decided budget.
+
+Findings:
+
+- **A generated mesh is not a solid.** It is layers of open surfaces: the humanoid has 4,457
+  open edges and 6,570 edges shared by three or more faces. Blender's reduction stopped at
+  33,000 triangles on it, and Blender's own voxel remesh kept only the tunic and dropped the
+  rest of the body. Neither can be used on the raw mesh.
+- What works is to make a solid first. `solidify.py` draws the surface into a voxel grid (256
+  along the longest side), closes its gaps, fills what is enclosed and takes the outside of that
+  as a new mesh. The gaps differ per mesh, so it tries each closing width and takes the smallest
+  at which the inside fills. The result is one closed surface every time (no open edges).
+- The solid has no colour. `normalise.py` reduces it, gives it a new texture layout and bakes
+  the colour from the generated mesh onto a 1024 pixel texture. The colour carries over well;
+  fine modelled detail such as the fingers and the chest's rivets is softened.
+- Only the base colour is kept. The generated roughness and metallic textures are dropped and
+  the material is plain and matt, which suits the painted style [D14]. No normal map is baked;
+  at the game's camera distance none was missed, but nobody has looked in the game yet.
+- The clean-up also turns the mesh to face forward (the turn is given by hand, see step 2),
+  stands it on the ground, and scales it to a height in metres.
+- The monster's dark patches are in the generated texture itself: only a third of its texels
+  are filled, against nearly all of the humanoid's. Why the generator left them empty is still
+  not known. A second seed, or a concept image drawn from the front, is the next thing to try.
+- The solid's faces came out pointing inwards. Nothing showed it in the renders; it only
+  appeared as broken skinning in step 4. The clean-up now turns them outwards.
+
+## Step 4: Rigging the humanoid
+
+```sh
+blender --background --python tools/blender/rig_humanoid.py -- <clean.glb> <rigged.glb> <poses.png>
+```
+
+The script finds the joints from the mesh's shape, builds a skeleton of 22 bones named as Godot's
+humanoid profile names them (no fingers or face), skins the mesh with Blender's automatic
+weights, and renders eight stress poses from the front and the back. The rigged humanoid is
+`assets/trial/rigged/humanoid_warrior.glb` and its pose sheet is
+`assets/trial/review/humanoid_warrior_poses.png`. It runs in about ten seconds with no manual
+step.
+
+Answers to what `docs/research/blender-agent-rigging.md` asked the trial to record:
+
+- **Automatic weights on the raw generated mesh: not possible**, for the reason in step 3.
+- **Automatic weights on the cleaned mesh: succeed**, on three conditions the script now meets.
+  The texture seams must be welded after import (a GLB stores the surface cut along them, and
+  the weights then fail for every vertex). The faces must point outwards (pointing inwards, a
+  fifth of the arm and leg weight landed on the wrong side of the body and raising an arm
+  dragged the trunk along). And the mesh must be one closed surface.
+- Because the cleaned mesh is itself the closed surface, no separate proxy and no copying of
+  weights is needed. This is simpler than the research proposed.
+- **Joints are found from geometry alone.** The mesh is sliced horizontally: the crotch is where
+  two legs become one, the neck is the narrowest slice above the chest, the hands are the points
+  furthest out to each side. MediaPipe was not needed for this mesh and was not installed.
+- Clothes mislead the geometry. The tunic's sleeves hide the armpits, so the shoulders are
+  placed from the neck by proportion instead. The tunic's skirt hides the crotch, and the hip
+  joints came out about ten centimetres low. The poses still read correctly.
+- The result: no unweighted vertex, and 0.3 per cent of limb weight on the wrong side. In the
+  pose sheet the arms raise, lower and reach forward cleanly, the elbows and knees bend, and
+  the trunk twists. The visible flaws are the tunic's skirt stretching with the thigh in the
+  step and crouch poses, and some pinching at the elbow. Both are expected of one mesh with
+  clothes modelled on, and are small at the game's camera distance.
+
+Not tried: a second humanoid. One mesh says the method can work, not how often it does. The
+joint finder's proportions were tuned on this mesh alone, and a robed or bulky character is the
+real test.
+
+## Steps 5 and 6
+
+Not started: the import to Godot with a shared animation library and bone map, and the lock
+entry. The animation library is a download from outside (the research suggests the Quaternius
+Universal Animation Library, CC0), and its licence is to be checked before it is added.
