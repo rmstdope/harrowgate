@@ -131,7 +131,7 @@ func test_a_full_rest_restores_each_living_member_in_full() -> void:
 	party.members[0].take_damage(5)
 	party.members[1].take_damage(14)
 	party.members[1].death_failures = 2
-	party.take_full_rest()
+	party.take_full_rest(Dice.new(SEED))
 	for member: Combatant in party.members:
 		assert_eq([member.hit_points, member.willpower_points], [14, 18])
 		assert_false(member.is_dying())
@@ -143,7 +143,7 @@ func test_a_full_rest_heals_every_condition() -> void:
 	for member: Combatant in party.members:
 		for attribute: Combatant.Attribute in Combatant.Attribute.values():
 			member.gain_condition(attribute)
-	party.take_full_rest()
+	party.take_full_rest(Dice.new(SEED))
 	for member: Combatant in party.members:
 		for attribute: Combatant.Attribute in Combatant.Attribute.values():
 			assert_false(member.has_condition(attribute))
@@ -152,13 +152,13 @@ func test_a_full_rest_heals_every_condition() -> void:
 func test_a_full_rest_spends_no_supply() -> void:
 	var party: Party = _party_with_nothing_left(1)
 	party.supplies = 3
-	party.take_full_rest()
+	party.take_full_rest(Dice.new(SEED))
 	assert_eq(party.supplies, 3)
 
 
 func test_a_full_rest_needs_no_supplies() -> void:
 	var party: Party = _party_with_nothing_left(1)
-	party.take_full_rest()
+	party.take_full_rest(Dice.new(SEED))
 	assert_eq(party.members[0].willpower_points, 18)
 
 
@@ -167,7 +167,7 @@ func test_a_full_rest_leaves_a_dead_member_dead() -> void:
 	var dead: Combatant = party.members[0]
 	dead.hit_points = 0
 	dead.death_failures = Combatant.DEATH_ROLLS_NEEDED
-	party.take_full_rest()
+	party.take_full_rest(Dice.new(SEED))
 	assert_true(dead.is_dead())
 	assert_eq([dead.hit_points, dead.willpower_points], [0, 0])
 	assert_eq(party.members[1].willpower_points, 18)
@@ -176,7 +176,7 @@ func test_a_full_rest_leaves_a_dead_member_dead() -> void:
 func test_a_breather_is_available_again_after_a_full_rest() -> void:
 	var party: Party = _party_with_nothing_left(1)
 	party.take_breather(Dice.new(SEED))
-	party.take_full_rest()
+	party.take_full_rest(Dice.new(SEED))
 	assert_true(party.breather_available)
 
 

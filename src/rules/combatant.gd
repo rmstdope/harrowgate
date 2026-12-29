@@ -26,6 +26,8 @@ var shield: Shield
 
 ## The attributes whose condition the combatant has.
 var _conditions: Dictionary[Attribute, bool] = {}
+## The skills rolled since the last full rest, in the order first rolled.
+var _rolled_skills: Dictionary[StringName, bool] = {}
 
 
 ## Starts at full hit points and willpower points. The two tables are copied.
@@ -54,6 +56,28 @@ func skill_value(skill: StringName) -> int:
 
 func skill_attribute(skill: StringName) -> Attribute:
 	return _skill(skill).attribute
+
+
+## Remembers that [param skill] was rolled, for the next improvement check.
+func note_skill_rolled(skill: StringName) -> void:
+	_rolled_skills[skill] = true
+
+
+## One d20 for each skill rolled since the last call: a roll above the skill's value raises it by
+## 1, never past [constant Skill.HIGHEST_VALUE]. Conditions do not touch it. For the full rest to
+## call.
+func check_for_improvement(dice: Dice) -> Array[ImprovementCheck]:
+	var checks: Array[ImprovementCheck] = []
+	for skill: StringName in _rolled_skills:
+		var held: Skill = _skill(skill)
+		var face: int = dice.roll(20)
+		var rose: bool = face > held.value and held.value < Skill.HIGHEST_VALUE
+		if rose:
+			# A new Skill: the old one may be shared with another combatant's table.
+			skills[skill] = Skill.new(held.attribute, held.value + 1)
+		checks.append(ImprovementCheck.new(self, skill, face, rose))
+	_rolled_skills.clear()
+	return checks
 
 
 ## A condition is named by the attribute whose skills it worsens.

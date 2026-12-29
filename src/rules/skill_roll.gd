@@ -36,6 +36,7 @@ static func roll(
 		"Exerting needs a condition the combatant does not have."
 	)
 	var based_on: Combatant.Attribute = combatant.skill_attribute(skill)
+	combatant.note_skill_rolled(skill)
 	var worse_of_two: bool = combatant.has_condition(based_on)
 	var target_value: int = combatant.skill_value(skill)
 	var rolled_face: int = SkillCheck.roll_face(dice, worse_of_two)
