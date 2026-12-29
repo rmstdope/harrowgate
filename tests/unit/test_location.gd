@@ -70,6 +70,8 @@ func test_pushing_straight_into_a_wall_stops_the_hero() -> void:
 	await wait_physics_frames(30)
 	assert_almost_eq(hero.position.x, REACH, SLACK)
 	assert_almost_eq(hero.position.z, 0.0, SLACK)
+	# Nothing but the millimetres a second of the physics safety margin.
+	assert_lt(hero.velocity.length(), 0.1)
 
 
 ## Each key alone runs into two walls at 45 degrees: from against one, it slides along it.
@@ -92,6 +94,7 @@ func test_pushing_at_an_angle_slides_along_each_wall_more_slowly() -> void:
 		var from: Vector3 = hero.position
 		await wait_physics_frames(30)
 		var moved: Vector3 = hero.position - from
+		assert_almost_eq(hero.velocity.length(), 6.0 * sqrt(0.5), 0.1, title)
 		Play.key(code, false)
 		assert_almost_eq(moved.dot(along), 6.0 * sqrt(0.5) / 2.0, 0.15, title)
 		assert_almost_eq(moved.length(), moved.dot(along), SLACK, "%s stays on the wall" % title)

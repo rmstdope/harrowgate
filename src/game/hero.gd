@@ -47,7 +47,7 @@ func _physics_process(delta: float) -> void:
 	var direction: Vector3 = Vector3(asked.x, 0.0, asked.y).rotated(Vector3.UP, screen_yaw)
 	var from: Vector3 = position
 	_walk(direction * SPEED * delta)
-	# What was covered, not what was asked: less than full speed, or nothing, at a wall.
+	# What was covered, not what was asked: less than full speed at a wall, or next to nothing.
 	velocity = (position - from) / delta
 	if not direction.is_zero_approx():
 		_face(direction.normalized())
