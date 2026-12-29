@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CombatantDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/rules/combatant_definition.gd" id="1"]
+[ext_resource type="Script" path="res://src/rules/skill_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://data/weapons/placeholder_humanoid_weapon.tres" id="3"]
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("2")
+attribute = 0
+value = 9
+
+[resource]
+script = ExtResource("1")
+max_hit_points = 8
+armour = 1
+strength = 10
+constitution = 10
+agility = 10
+intelligence = 10
+willpower = 10
+charisma = 10
+skills = {
+&"weapon": SubResource("weapon")
+}
+weapon = ExtResource("3")
