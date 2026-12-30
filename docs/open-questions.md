@@ -27,7 +27,8 @@ end of `prototypes/asset-pipeline-trial.md`. It did not answer these:
   since removed them; the look is not yet approved (`prototypes/asset-pipeline-proving.md`).
 - Why the monster's generated texture has large dark patches.
 - Rigging anything that is not a humanoid [D54].
-- Whether a baked normal map is missed in the game, and the triangle budgets.
+- Whether a baked normal map is missed in the game, and the triangle budgets. Step 8 of
+  `prototypes/asset-pipeline-proving.md` recommends answers; the navigator has not chosen.
 - Whether the free tier of the animation library is enough. It has no parry and no shield
   animation, which the held parry needs [D82].
 - Which MIT background remover to use when a concept image does not come on plain white.

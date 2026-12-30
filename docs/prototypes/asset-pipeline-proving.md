@@ -299,7 +299,145 @@ one quadruped is tried as an extra with five or six cycles before the boss is pr
 Before that: put the script into the batch command as a kind of its own, draw quadrupeds in
 three-quarter view, and run three seeds each of two shapes to get a pass rate.
 
-## Steps 3 to 5 and 8
+## Step 8: the look at game distance
 
-Not started: the twelve humanoids, their animation in Godot, five props, and what the look
-needs at game distance.
+Done as an experiment; what the player sees is the navigator's to decide, so this section ends in
+options and a recommendation, not a decision. The scene is
+`prototypes/asset_trial/game_distance.tscn`: a plain room, the game's camera as
+`src/game/follow_camera.gd` and the combat arena have it (pitch -50, yaw 45, 48 m away, a 20
+degree field of view), the arena's light, the two humanoids standing and walking, the chest, the
+barrel and the monster.
+
+```sh
+godot --path . --resolution 1920x1080 prototypes/asset_trial/game_distance.tscn
+godot --path . --resolution 1280x800 prototypes/asset_trial/game_distance.tscn -- --shot=/tmp/deck.png
+```
+
+After `--` it takes `--shot=<png>`, `--texture=<n>`, `--meshes=half`, `--look=contrast|rim|outline`,
+`--floor=dark`, `--layout=detail|generated`, `--crowd=<n>`, `--lod=0` and `--measure`; the
+script's first lines say what each does. One thing was changed at a time, and every variant was
+compared with the plain picture both by eye, magnified four times, and by the difference between
+the two pictures' pixels. The differences were taken by hand over the whole picture, most of
+which is floor, so only the largest difference says much; no script for it is kept.
+
+The six pictures have their own lock entry, `trial/game-distance`, written by hand: they show
+all five trial assets, so no one asset's prompt and seed describes them.
+
+### How large things are
+
+| Window                   | A 1.8 m humanoid, middle | 7 m nearer to 7 m farther | One metre across | One pixel |
+| ------------------------ | ------------------------ | --------------------- | ---------------- | --------- |
+| 1920 x 1080              | 76 pixels tall           | 72 to 78              | 64 pixels        | 1.6 cm    |
+| 1280 x 800 (Steam Deck)  | 56 pixels tall           | 53 to 58              | 47 pixels        | 2.1 cm    |
+
+The whole pictures are `assets/trial/review/game_distance_1080.png` and
+`game_distance_deck.png`. A head is about 14 pixels across at 1080 and 10 on the Deck. The
+guard is near black in all of them: that is step 1's fault, not a finding here. The pictures
+were taken before the colour step of step 6 existed; the guard has been remade since and the
+pictures have not.
+
+### Texture size
+
+`game_distance_texture.png`. Every asset's colour texture was shrunk in the scene from 1024 to
+512, 256 and 128, with its smaller copies (mipmaps) made again.
+
+| Size | Largest difference from 1024, of 255 | Mean difference |
+| ---- | ------------------------------------ | --------------- |
+| 512  | 1                                    | 0.03            |
+| 256  | 3                                    | 0.06            |
+| 128  | 10                                   | 0.16            |
+
+Nothing in the 1024 texture is seen. At this size Godot already reads one of the texture's
+smaller copies, so 512 and 256 give the same picture and 128 only softens it a little.
+
+### Triangle counts
+
+`game_distance_triangles.png`. The copies with half the triangles (6,000 for a humanoid and the
+monster, 1,500 for a prop) were made with Blender's decimate modifier on the cleaned and rigged
+meshes, in the git-ignored folder `assets/trial/solid/game_distance/`, because the generated
+meshes that `tools/blender/normalise.py --triangles` needs are in `work/` folders that are not
+in the repository. The humanoids got the rigged meshes' import settings, so they animate.
+
+- No silhouette fault shows at 12,000 and 3,000, and none at half. The outlines are the same to
+  the pixel in most places.
+- Godot was already drawing half. Its import makes lighter copies of each mesh and uses them
+  from a distance: counted over a frame, a 12,000-triangle humanoid is drawn as 6,000 from this
+  camera, and with `--lod=0` as 12,000. The 3,000-triangle props are drawn nearly whole.
+- **Reducing a mesh after its colour is baked leaves dark specks.** They show on the halved
+  copies and, fewer, on the warrior's arm as Godot draws it today. The likely cause is the
+  unpainted texture between the texture's pieces coming into view when triangles next to a seam
+  are merged; this was not confirmed. `normalise.py` reduces before it bakes, so a mesh made at
+  6,000 by the pipeline should not have them, but Godot's lighter copies may, unless the bake
+  paints a wider margin round each piece or the lighter copies are turned off in the import.
+  Whether Godot reduces a 6,000-triangle mesh further from this camera is not settled: the
+  halved copies were drawn at about 6,000 each, so it did not reduce those.
+
+### Reading against the ground
+
+`game_distance_look.png`: the top row is the arena's grey floor, the bottom row a dark floor
+(`--floor=dark`). Three treatments were tried, as the task allowed at most three; a toon shader
+was not.
+
+| Treatment | What it is | What it showed | Cost |
+| --------- | ---------- | -------------- | ---- |
+| Plain | The arena's sun, with shadows, and its ambient light | On the grey floor everything reads, by being darker than the floor and by its shadow. On the dark floor the guard and the monster nearly vanish; the warrior reads by his skin and tunic | - |
+| Light contrast | The sun at 1.8 and warm, the ambient light at 0.35 and blue | The best of the three on both floors: the lit floor is lighter than the figures, the shadows are darker than the floor, and the figures get a lit and an unlit side | None |
+| Rim light | The standard material's rim, on every asset | Light figures get a bright edge and stand out more; skin starts to glow. Dark figures gain almost nothing | A material setting |
+| Outline | A dark shell 2.5 cm larger than each mesh, drawn from inside | A strong edge on the grey floor, none on the dark one. It is heavy on a figure 76 pixels tall, hides the little inner detail there is, and leaves dotted lines across the body where the texture's pieces meet | One more draw of every mesh: 112 draw calls became 215 with 30 humanoids |
+
+What makes a figure read at this size is its shadow and its being lighter or darker than the
+ground. None of the treatments mends a dark figure on a dark floor except more light.
+
+### The normal map
+
+`game_distance_detail.png`. A baked normal map could at best give back the shape of the mesh as
+it was generated, so the cleaned meshes (colour only) stand beside the generated ones (about
+200,000 triangles) under the same light. The generated ones show no more form. They look
+noisier, with specks where their layered surfaces show through each other. One pixel is 1.6 cm
+of the world, and the detail a normal map carries is smaller than that. It is not missed.
+
+### Frame cost
+
+Measured with `--measure`, over 300 frames with the frame rate uncapped, on the development
+machine (Apple M5 Pro, Forward+, 1920 x 1080). It is not a Steam Deck figure.
+
+| Scene | Draw calls | Triangles drawn | Frame time |
+| ----- | ---------- | --------------- | ---------- |
+| The room, 4 humanoids | 34 | 123,000 | 3.2 to 4.7 ms |
+| 30 humanoids (`--crowd=26`), all animating | 112 | 591,000 | 3.2 to 5.3 ms |
+| The same, lighter copies off (`--lod=0`) | 112 | 1,164,000 | 3.3 ms |
+| The same, halved meshes | 112 | 582,000 | 4.7 ms |
+| The same, with outlines | 215 | 1,182,000 | 5.0 ms |
+
+A humanoid costs three draw calls (shadow, depth and colour) and 18,000 triangles over those
+three. The frame time did not follow the load: runs of the same scene differed by more than the
+scenes did, by about 2 ms. So this measurement cannot show a cost smaller than about 2 ms, and
+it times the whole loop, not the drawing alone; 30 humanoids cost less than that here. Whether that
+holds on a Steam Deck is not known; it has to be measured there.
+
+### Recommendations
+
+For the navigator to decide; none of this is yet a decision or a budget.
+
+- **Texture: 512 for a humanoid or a monster, 256 for a prop.** 256 already gives the same
+  picture; 512 leaves room for a figure shown larger somewhere, at a quarter of the memory of
+  1024. If nothing is ever shown closer than this, 256 will do for all.
+- **Triangles: 6,000 for a humanoid, 1,500 for a prop,** made by the clean-up, not by reducing
+  afterwards. For a humanoid this is what Godot draws from this camera anyway; for a prop, which
+  Godot draws nearly whole, it rests on the halved silhouettes alone. The rigging has only been run at
+  12,000, so the count should be changed before the twelve humanoids of step 3 are made, not
+  after. Either way the specks need the bake's margin widened, or Godot's lighter copies turned
+  off.
+- **The look: light, not a shader.** Keep shadows on, light the floor more strongly than the
+  arena does, and keep figures and floor apart in lightness; this is also another reason to mend
+  the dark textures of step 1. A rim light is a cheap extra for characters if they still sink
+  into a dark floor. An outline is not recommended: it costs a draw call a mesh, needs meshes
+  without seams to be clean, and does nothing on dark ground. A toon shader was not tried.
+- **No normal map.**
+
+Not done: nothing was looked at on a Steam Deck or on a real floor texture, the halved meshes
+were not made by the pipeline itself, and the cause of the specks is a guess.
+
+## Steps 3 to 5
+
+Not started: the twelve humanoids, their animation in Godot and five props.
