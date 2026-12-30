@@ -3,10 +3,11 @@
 Reasons are in `decisions.md` (numbers in brackets). Licence evidence is in
 `research/ai-asset-licences.md`; the rigging design is in `research/blender-agent-rigging.md`.
 The 3D steps are the ones the D51 trial arrived at [D85], and are being proven before they move
-into Content Studio [D90]. Two humanoids have been through all of
-them; props and one monster have gone as far as clean-up and import. Only a humanoid can be
-rigged and animated. The measurements and findings are in
-`prototypes/asset-pipeline-trial.md`.
+into Content Studio [D90]. Three humanoids have been through all of
+them; props and one monster have gone as far as clean-up and import. Only a humanoid is
+rigged and animated by the batch command. The measurements and findings are in
+`prototypes/asset-pipeline-trial.md` for the trial and in
+`prototypes/asset-pipeline-proving.md` for what has been made since.
 
 ## Rules
 
@@ -72,7 +73,7 @@ python3 tools/assets/make_mesh.py --id <asset id> --text "<what to draw>" --seed
 It takes about three minutes. It writes `concept.png`, `cutout.png`, `clean.glb`, the review
 sheets and, for a humanoid, `rigged.glb` into the folder. The generated mesh and the solid are
 kept in a `work/` folder beside them, which git and Godot both ignore. A creature is made and
-cleaned but not rigged.
+cleaned but not rigged by the batch command.
 
 - The files are made in `work/`. They take the place of the asset's earlier files only at the
   import step, when all of them are there, so a run that fails before that leaves the asset and
@@ -125,7 +126,8 @@ Rules for each step:
   already have a transparent background when it reaches the mesh step.
 - **Mesh.** The port lives beside the repository (`../trellis-mac`, or where `$TRELLIS_MAC`
   says) and needed four fixes to build, listed in the trial document.
-- **Colour [D91].** The mesh model paints some subjects many times too dark. Straight after the
+- **Colour [D91].** The mesh step paints some subjects many times too dark, and the model gets
+  hues wrong; part of the darkness is the Mac port's. Straight after the
   mesh step, `tools/assets/match_colour.py` moves the brightness of the mesh's surface onto the
   brightness of the picture it was made from. A point keeps its hue unless that would take a
   colour past full. It runs for every asset and is recorded in the lock entry. It does not
@@ -160,8 +162,12 @@ looping. The free tier has no parry and no shield animation.
 ### Other body types [D54]
 
 Not built. The plan stands: one template skeleton and animation set for each body type, added
-deliberately, and shader animation for creatures without a skeleton. The trial's monster was
-made and cleaned but not rigged.
+deliberately, and shader animation for creatures without a skeleton.
+
+A quadruped has been rigged as an experiment: `tools/blender/rig_quadruped.py` rigged the
+trial's monster and a wolf from their shape and gave each one scripted walk cycle, which Godot
+plays. It is not in the batch command, and there is no animation set for it. See step 7 in
+`prototypes/asset-pipeline-proving.md`.
 
 ### Excluded and fallback
 

@@ -114,6 +114,191 @@ What it does not do:
 The guard and the barrel were remade from the colour step on. To see them:
 `godot --path . prototypes/asset_trial/animation_sheet.tscn`.
 
+### The reference implementation was compared
+
+The mesh step runs a port of the model to the Mac. To learn whether the wrong colours are the
+port's or the model's, Microsoft's own code, at the commit the port is built on, was run on a
+rented NVIDIA A100 with the styled guard's cut-out (step 2 below), the same settings, and three
+seeds. This was a measurement outside the pipeline: nothing made on the machine is used, and
+the reference's own background remover, which the licence rules exclude, was replaced as it is
+in the port. Medians as red, green, blue; the raw texture output is on a scale of 0 to 1, the
+finished surface on 0 to 255, and the picture is given on both for comparison:
+
+| | Raw texture output | Finished surface |
+| --- | --- | --- |
+| The picture itself | 0.50, 0.51, 0.36 | 128, 129, 93 |
+| Reference, seed 52 | 0.45, 0.31, 0.12 | 116, 81, 31 |
+| Reference, seed 7 | 0.43, 0.34, 0.15 | not made |
+| Reference, seed 123 | 0.42, 0.30, 0.17 | not made |
+| Mac port, seed 52 | 0.22, 0.10, 0.03 | 55, 26, 8 |
+
+- **The wrong hue is the model's, for this picture.** On seed 52 the reference turns the olive
+  jacket brown (92, 57, 24) and the brown boots orange-red (238, 87, 50). The raw medians of the
+  other two seeds are shifted to red in the same way. No repair of the port gives the picture's
+  colours. One picture was tried.
+- **The port adds a fault of its own.** In red it is about half as bright as the reference, in
+  green a third and in blue a quarter, so it also pushes the hue further: on seed 52 red is
+  about 1.4 times green on the reference and 2.1 times on the port. The three reference seeds
+  differ by at most 0.05, so this is not the seed.
+- **So step 6's cause is two causes.** "The mesh model's own colour output" above was written
+  before this comparison. The reference was not run on the first, near-black guard, so how
+  much of its darkness is the port's and how much the model's is not known. The colour step
+  [D91] is needed either way, since the reference's hue is wrong too.
+- The port's fault is not the `transformers` library. The reference needs release 4.57.6, where
+  the port runs 5.27.1 with a patch; with 4.57.6 the port gave the same numbers to two decimals.
+  It is not the sparse convolution either: the port gave the same colours with it turned off.
+  The attention code and the number precision are what still differ, and were not tried.
+
+The port's fault is left as it is. A repaired port would give the reference's brown jacket, and
+the colour step already lifts the port's brightness to the picture's. What would cure both is
+taking the colour from the picture for the sides the picture shows. That has not been built.
+
+The rented machine cost 1.64 dollars for 47 minutes. Nothing made on it is kept in the
+repository.
+
+## Step 2: style
+
+In progress. Not yet approved by the navigator, so no decision is recorded.
+
+**Describing the picture as a 3D render removes the ink outlines.** Several wordings were tried
+on the guard's picture. The one used for the two assets below is:
+
+> Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified
+> forms, large simple shapes, lineless, soft ambient light, no cast shadow.
+
+Naming each garment's colour in the words gives lighter, clearer clothes in the picture.
+
+| Asset                | Kind     | Seed | Result                                                    |
+| -------------------- | -------- | ---- | --------------------------------------------------------- |
+| `trial/style-barrel` | Prop     | 41   | Usable; shape and colour follow the picture               |
+| `trial/style-guard`  | Humanoid | 52   | Rigged, poses read; jacket brown where the picture is olive |
+
+Findings:
+
+- The simplified shapes survive the mesh step and the clean-up, and the figure rigs.
+- The picture came out with the arms straight out, not halfway down as asked. The rig coped.
+- **A pale ground shadow passes the cut-out**, though the words ask for none, and the mesh model
+  builds a white slab under the feet from it. The cut-out has to remove it.
+- The look is quite clay-like. Whether that is the look in D14 is the navigator's to say.
+- The guard's colours are the fault in the reference comparison above: its surface median is
+  55, 26, 8 before the colour step and 192, 112, 33 after, against 128, 129, 93 in the picture.
+  On 27% of the surface a colour would pass full and was paled, against about 5% on the first
+  guard, so the rule in D91 that a point keeps its hue fails for a quarter of this surface.
+
+## Step 7: a quadruped
+
+Done as an experiment, outside the batch command. The question was whether, and how, a generated
+four-legged creature can be rigged and moved. The answer is yes, by the same method as the
+humanoid, on the two meshes tried.
+
+`tools/blender/rig_quadruped.py` is `rig_humanoid.py` rewritten for a body that lies along the
+ground. It finds the joints from the shape, builds a skeleton of 19 bones (17 without a tail),
+skins with Blender's automatic weights, renders eight stress poses from the side and from the
+front right, keys one scripted walk cycle, and exports all of it in one GLB:
+
+```sh
+blender --background --python-exit-code 1 --python tools/blender/rig_quadruped.py -- \
+    <clean.glb> <rigged.glb> <poses.png> [<walk.png>]
+```
+
+It runs in about two seconds, with no manual step, and gives the same bytes each time.
+
+How the joints are found:
+
+- The mesh is cut into 80 horizontal slices, and each slice into islands that do not touch. The
+  four largest islands just above the ground are the paws; fewer than four stops the script.
+- Each paw is followed upwards slice by slice until its island joins the body (it grows long,
+  crosses the middle, jumps, or triples in size). That height is where the leg ends. The knee
+  and the ankle sit at 0.9 and 0.4 of it, and the hip or shoulder joint a little under halfway
+  from there to the top of the back.
+- The spine runs through the middle of the body's cross-sections from the hind hips to the
+  shoulders, in three bones. The neck starts just ahead of the front legs and the head ends at
+  the point furthest forward.
+- The tail starts where the rump, above the legs, becomes narrower than 0.4 of its width at the
+  hips, and ends at the point furthest from there. A tail that lies against the rump or hangs
+  between the legs would not be found; the creature then has no tail bones.
+
+Two meshes were rigged, with no change to the script between them:
+
+| Asset                | Made from                          | Size (h x l x w)     | Leg weight on the wrong side | At the wrong end | Unweighted |
+| -------------------- | ---------------------------------- | -------------------- | ---------------------------- | ---------------- | ---------- |
+| `trial/monster-beast` | The trial's monster, three-quarter view, seed 21 | 1.40 x 1.80 x 0.92 m | 1.1 %                 | 2.9 %            | 0          |
+| `trial/wolf`         | New, side view, seed 71, one mesh run (131 s) | 0.90 x 1.21 x 0.31 m | 1.0 %                 | 0.3 %            | 0          |
+
+The percentages are shares of the weight of the twelve leg bones: on the far side of the body's
+middle, and on the far side of the waist. No weight of the far half of either tail is held by a
+leg bone. The humanoid's figure, 0.3 per cent, is a share of all weight and so not the same
+measure; in that measure the two quadrupeds are at about 0.6 per cent.
+
+The files: `assets/trial/rigged/monster_beast.glb` with
+`assets/trial/review/monster_beast_poses.png` and `monster_beast_walk.png`, and
+`assets/trial/wolf/rigged.glb` with `sheet_poses.png` and `sheet_walk.png` beside it. The wolf
+was made by the batch command (kind `creature`, then `--from clean --turn -90`); the rig files
+were added to both lock entries by hand.
+
+What works, judged from the pose sheets:
+
+- **The legs move separately.** One front leg lifts and bends by itself; in the trot pose the
+  diagonal pairs go opposite ways; with all four gathered under the belly or stretched out the
+  body neither tears nor follows a leg. The legs spread sideways cleanly.
+- The spine bends, the head turns and the tail swings without pulling on the legs.
+- The walk reads as a walk on both, and a thin wolf and a barrel-bodied beast took the same
+  script and the same cycle.
+- **It imports and plays in Godot.** Both files import, and a headless script found the
+  animation `Walk` on each (one second, looping, 16 tracks on 19 bones) and saw it turn a leg
+  bone. Nobody has watched it in a scene yet.
+
+What does not:
+
+- The heavy beast's upper leg bones sit inside the body, so its flanks and belly shift when the
+  legs swing far (the 2.9 per cent). It reads as a haunch at the sheet's size; at 45 degrees the
+  belly flattens.
+- Hind legs swung far back pass through a low tail. That is the pose, not the weights.
+- The script stops with an error when it finds other than four paws, when a bone comes out
+  with no length, or when automatic weights leave part of the surface unbound. Two cases it
+  does not catch, neither met on the two creatures: it takes the body's middle to be where the
+  mesh's origin is, not where it measures it, and a hind leg that reaches further back than
+  the tail could be taken for the tail's tip.
+- It has no tests. Its shape-finding could be tested without Blender if it were moved to a
+  file of its own; that is left until a quadruped rig is wanted in the batch command.
+- **The wolf drawn from the side is thin and lopsided.** The model had to guess the depth: the
+  body is 0.31 m wide, the left and right legs are not mirror images (front paws at +0.05 and
+  -0.10 m), and the far legs are set behind the near ones as in the drawing. The rig copes,
+  because it measures the middle instead of assuming it, but the mesh is the weaker of the two.
+  The side view did keep the four legs apart and gave a clean profile; the trial's
+  three-quarter view gave a wider, more even body and separate legs as well. Three-quarter
+  from the front is the better view for a quadruped, with the turn given at clean-up.
+- A side-view mesh comes out facing sideways. The turn (-90 degrees here) was found by looking
+  at the sheet; the batch command cannot know it.
+- Both meshes are dark or blotched, as the guard was (step 1). It is the same fault and it
+  makes the sheets hard to read. The wolf was made before the colour step of step 6 existed
+  and has not been remade with it.
+- The walk is sines keyed by script: no weight shift, no foot planted on the ground, and the
+  same angles for every creature whatever its leg length. It shows the rig carries animation;
+  it is not animation to ship as it is.
+- Not tried: a second seed, a long-legged or horned creature, a tail between the legs, more
+  than the one cycle, and the batch command running the rig itself.
+
+Animation, the real cost. There is no shared library for quadrupeds as there is for humanoids,
+and Godot's retargeting comes with a humanoid profile only. The options within the licence rule:
+
+| Option | Licence | What it would take |
+| ------ | ------- | ------------------ |
+| Cycles keyed by script on this skeleton, as the walk is | The project's own | An idle, walk, run, attack, hit and death are six small functions; every quadruped the script rigs shares them, since the script names the bones. Quality is the open point |
+| Quaternius LowPoly Animated Animals, https://quaternius.itch.io/lowpoly-animated-animals | CC0 1.0 by its page; not downloaded, not read in full | Six farm animals, each with death, idle, jump, run and walk on its own skeleton, in FBX and Blend. No attack. Needs a skeleton profile of our own in Godot, or retargeting in Blender |
+| Quaternius animated animals with a wolf and a dog, https://opengameart.org/content/animated-animales-low-poly | CC0 by its page; not downloaded, not read in full | As above; which animations it holds is not listed |
+
+Nothing was downloaded. No CC0, MIT or Apache-2.0 quadruped set with attacks was found, and the
+paid sets seen were not checked.
+
+Recommendation: rig quadrupeds ourselves, with this script, and animate them with cycles keyed
+by script on its one skeleton; keep them few. The rig is no harder than the humanoid's and
+passed on two of two; the open risk has moved from rigging to how good scripted cycles look in
+play. So the slice should not depend on it: its ordinary enemies stay humanoid [D54], and the
+one quadruped is tried as an extra with five or six cycles before the boss is promised as one.
+Before that: put the script into the batch command as a kind of its own, draw quadrupeds in
+three-quarter view, and run three seeds each of two shapes to get a pass rate.
+
 ## Step 8: the look at game distance
 
 Done as an experiment; what the player sees is the navigator's to decide, so this section ends in
@@ -253,6 +438,6 @@ For the navigator to decide; none of this is yet a decision or a budget.
 Not done: nothing was looked at on a Steam Deck or on a real floor texture, the halved meshes
 were not made by the pipeline itself, and the cause of the specks is a guess.
 
-## Steps 2 to 5 and 7
+## Steps 3 to 5
 
-Not started: style, the twelve humanoids, their animation in Godot, five props and a quadruped.
+Not started: the twelve humanoids, their animation in Godot and five props.
