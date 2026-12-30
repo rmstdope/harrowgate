@@ -114,7 +114,78 @@ What it does not do:
 The guard and the barrel were remade from the colour step on. To see them:
 `godot --path . prototypes/asset_trial/animation_sheet.tscn`.
 
-## Steps 2 to 5, 7 and 8
+### The reference implementation was compared
 
-Not started: style, the twelve humanoids, their animation in Godot, five props, a quadruped,
-and what the look needs at game distance.
+The mesh step runs a port of the model to the Mac. To learn whether the wrong colours are the
+port's or the model's, Microsoft's own code, at the commit the port is built on, was run on a
+rented NVIDIA A100 with the styled guard's cut-out (step 2 below), the same settings, and three
+seeds. This was a measurement outside the pipeline: nothing made on the machine is used, and
+the reference's own background remover, which the licence rules exclude, was replaced as it is
+in the port. Medians as red, green, blue; the raw texture output is on a scale of 0 to 1, the
+finished surface on 0 to 255, and the picture is given on both for comparison:
+
+| | Raw texture output | Finished surface |
+| --- | --- | --- |
+| The picture itself | 0.50, 0.51, 0.36 | 128, 129, 93 |
+| Reference, seed 52 | 0.45, 0.31, 0.12 | 116, 81, 31 |
+| Reference, seed 7 | 0.43, 0.34, 0.15 | not made |
+| Reference, seed 123 | 0.42, 0.30, 0.17 | not made |
+| Mac port, seed 52 | 0.22, 0.10, 0.03 | 55, 26, 8 |
+
+- **The wrong hue is the model's, for this picture.** On seed 52 the reference turns the olive
+  jacket brown (92, 57, 24) and the brown boots orange-red (238, 87, 50). The raw medians of the
+  other two seeds are shifted to red in the same way. No repair of the port gives the picture's
+  colours. One picture was tried.
+- **The port adds a fault of its own.** In red it is about half as bright as the reference, in
+  green a third and in blue a quarter, so it also pushes the hue further: on seed 52 red is
+  about 1.4 times green on the reference and 2.1 times on the port. The three reference seeds
+  differ by at most 0.05, so this is not the seed.
+- **So step 6's cause is two causes.** "The mesh model's own colour output" above was written
+  before this comparison. The reference was not run on the first, near-black guard, so how
+  much of its darkness is the port's and how much the model's is not known. The colour step
+  [D91] is needed either way, since the reference's hue is wrong too.
+- The port's fault is not the `transformers` library. The reference needs release 4.57.6, where
+  the port runs 5.27.1 with a patch; with 4.57.6 the port gave the same numbers to two decimals.
+  It is not the sparse convolution either: the port gave the same colours with it turned off.
+  The attention code and the number precision are what still differ, and were not tried.
+
+The port's fault is left as it is. A repaired port would give the reference's brown jacket, and
+the colour step already lifts the port's brightness to the picture's. What would cure both is
+taking the colour from the picture for the sides the picture shows. That has not been built.
+
+The rented machine cost 1.64 dollars for 47 minutes. Nothing made on it is kept in the
+repository.
+
+## Step 2: style
+
+In progress. Not yet approved by the navigator, so no decision is recorded.
+
+**Describing the picture as a 3D render removes the ink outlines.** Several wordings were tried
+on the guard's picture. The one used for the two assets below is:
+
+> Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified
+> forms, large simple shapes, lineless, soft ambient light, no cast shadow.
+
+Naming each garment's colour in the words gives lighter, clearer clothes in the picture.
+
+| Asset                | Kind     | Seed | Result                                                    |
+| -------------------- | -------- | ---- | --------------------------------------------------------- |
+| `trial/style-barrel` | Prop     | 41   | Usable; shape and colour follow the picture               |
+| `trial/style-guard`  | Humanoid | 52   | Rigged, poses read; jacket brown where the picture is olive |
+
+Findings:
+
+- The simplified shapes survive the mesh step and the clean-up, and the figure rigs.
+- The picture came out with the arms straight out, not halfway down as asked. The rig coped.
+- **A pale ground shadow passes the cut-out**, though the words ask for none, and the mesh model
+  builds a white slab under the feet from it. The cut-out has to remove it.
+- The look is quite clay-like. Whether that is the look in D14 is the navigator's to say.
+- The guard's colours are the fault in the reference comparison above: its surface median is
+  55, 26, 8 before the colour step and 192, 112, 33 after, against 128, 129, 93 in the picture.
+  On 27% of the surface a colour would pass full and was paled, against about 5% on the first
+  guard, so the rule in D91 that a point keeps its hue fails for a quarter of this surface.
+
+## Steps 3 to 5, 7 and 8
+
+Not started: the twelve humanoids, their animation in Godot and five props. A quadruped and
+what the look needs at game distance are not recorded here yet.
