@@ -197,6 +197,27 @@ func test_without_the_window_a_press_does_not_dodge() -> void:
 	assert_eq(hero.position, Vector3.ZERO, "nor is it remembered")
 
 
+## A copy of the hero's own size shares its surface where the hop has not yet parted them, and the
+## two flicker in stripes. So it must lie wholly inside the hero, also with the hero's facets turned
+## against its own and as far off as a hop stopped at once settles.
+func test_a_copy_that_has_not_parted_from_the_hero_lies_wholly_inside_it() -> void:
+	_wall(-hero.facing * (Hero.RADIUS + 0.1), hero.facing)
+	await _press()
+	await wait_physics_frames(3)
+	var copies: Array[Node] = get_children().filter(func(n: Node) -> bool: return n is Afterimage)
+	var copy: Afterimage = copies[0]
+	var shape: CapsuleMesh = copy.mesh as CapsuleMesh
+	var off: float = Vector2(copy.position.x, copy.position.z).distance_to(
+		Vector2(hero.position.x, hero.position.z)
+	)
+	# How far inside the radius the middle of one of the capsule's flat facets lies.
+	var facet: float = Hero.RADIUS * (1.0 - cos(PI / shape.radial_segments))
+	assert_lt(shape.radius + off, Hero.RADIUS - facet)
+	# And it looks as agreed: the hero's shape, a centimetre or two smaller at most.
+	assert_gt(shape.radius, Hero.RADIUS - 0.02)
+	assert_almost_eq(shape.height - 2.0 * shape.radius, Hero.HEIGHT - 2.0 * Hero.RADIUS, 0.001)
+
+
 ## A hop stopped at once goes nowhere to leave copies along.
 func test_a_stopped_hop_does_not_pile_its_copies_up() -> void:
 	_wall(-hero.facing * (Hero.RADIUS + 0.1), hero.facing)
