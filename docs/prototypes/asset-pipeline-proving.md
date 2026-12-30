@@ -33,8 +33,14 @@ Findings:
   is olive and khaki; the generated mesh is close to black (mean colour 0.16, 0.11, 0.07, against
   0.55, 0.40, 0.30 for the barrel). The texture is fully filled, so this is what the model
   produced, not holes in the bake as was guessed for the trial's monster. The clean-up carries
-  the dark colour over faithfully. Whether it follows the seed, the subject's darkness or the
-  material the model guesses is step 6's question, and it now also blocks judging humanoids.
+  the dark colour over faithfully. It now also blocks judging humanoids.
+- Three causes of the darkening are ruled out. It does not follow the seed: the same picture
+  with mesh seed 52 gave the same near-black figure. It is not a plain colour-space mistake:
+  the barrel's colours match its picture, and the guard's median colour is darker than its
+  picture converted to linear light would be. And the model did not judge the guard to be
+  metal (its metallic texture is zero throughout). What is left is the subject: both dark
+  results, this guard and the trial's monster, are muted, dark-clothed or dark-skinned figures.
+  Lighter pictures, or putting the picture's colours back onto the mesh, are the next tries.
 - The port writes the mesh a second time as a 109 MB text file. The command deletes it.
 
 ## Steps 2 to 8
