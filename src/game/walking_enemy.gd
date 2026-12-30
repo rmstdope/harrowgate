@@ -10,6 +10,8 @@ const PUSH: float = 0.5
 const PUSH_SPEED: float = 2.5
 const LEAN_IN: float = 0.15
 const LEAN_OUT: float = 0.25
+## Metres a second it steps aside with when it walks into another enemy.
+const SIDESTEP: float = 1.5
 
 ## Metres a second, and its size in metres. Set by the subclass, as is how far a stopped blow
 ## leans it back, in radians.
@@ -159,7 +161,7 @@ func _act(delta: float) -> void:
 		EnemyBehaviour.State.COMING when not beaten:
 			_face(to_prey)
 			var next: Vector3 = Route.toward(position, prey.position, blocks, radius)
-			_walk((next - position).limit_length(speed * delta))
+			_stride((next - position).limit_length(speed * delta))
 		EnemyBehaviour.State.RETURNING:
 			_go_home(delta)
 
@@ -176,14 +178,29 @@ func _go_home(delta: float) -> void:
 		return
 	var way: Vector3 = Route.toward(position, home, blocks, radius) - position
 	_face(way)
-	_walk(way.limit_length(speed * delta))
+	_stride(way.limit_length(speed * delta))
 
 
-func _walk(motion: Vector3) -> void:
+## A step of its own will. Into another enemy, it also goes round: sliding alone would leave one
+## that is dead behind the other standing there for good.
+func _stride(motion: Vector3) -> void:
+	var met: KinematicCollision3D = _walk(motion)
+	if met == null or not met.get_collider() is WalkingEnemy:
+		return
+	var aside: Vector3 = Vector3.UP.cross(met.get_normal()).normalized()
+	# To the side it already leans towards, and dead in line, always the same one.
+	if aside.dot(motion) < -0.001 * motion.length():
+		aside = -aside
+	_walk(aside * SIDESTEP * get_physics_process_delta_time())
+
+
+## Moves by [param motion], sliding along what it meets, which is returned.
+func _walk(motion: Vector3) -> KinematicCollision3D:
 	motion.y = 0.0
 	var hit: KinematicCollision3D = move_and_collide(motion)
 	if hit != null:
 		move_and_collide(hit.get_remainder().slide(hit.get_normal()))
+	return hit
 
 
 func _face(way: Vector3) -> void:

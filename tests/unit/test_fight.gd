@@ -230,3 +230,32 @@ func test_the_hero_cannot_walk_through_the_monster() -> void:
 	Play.key(KEY_D, true)
 	await wait_physics_frames(30)
 	assert_almost_eq(hero.position, MONSTER_PLACE - Vector3(1.4, 0.0, 0.0), Vector3.ONE * 0.02)
+
+
+## Both in a line with the hero, the [param rear] one behind the other: it gets round and warns.
+func _assert_gets_round(front: WalkingEnemy, rear: WalkingEnemy, aside: float) -> void:
+	hero.position = Vector3(1.0, 0.0, 3.0)
+	front.position = hero.position + Vector3(4.0, 0.0, 0.0)
+	rear.position = hero.position + Vector3(6.0, 0.0, aside)
+	foe_dice.load_faces([15, 15, 15, 15, 15, 15])
+	monster_dice.load_faces([1, 1, 1, 1, 1, 1])
+	var warned: bool = false
+	for tick: int in 300:
+		await wait_physics_frames(1)
+		warned = rear.behaviour.state == EnemyBehaviour.State.WINDUP
+		if warned:
+			break
+	assert_true(warned, "the one behind warns, %.2f aside" % aside)
+	assert_gt(front.position.distance_to(rear.position), 1.38)
+
+
+func test_the_monster_gets_round_the_humanoid_in_front_of_it() -> void:
+	await _assert_gets_round(foe, monster, 0.0)
+
+
+func test_the_humanoid_gets_round_the_monster_in_front_of_it() -> void:
+	await _assert_gets_round(monster, foe, 0.0)
+
+
+func test_one_a_little_to_either_side_behind_gets_round_too() -> void:
+	await _assert_gets_round(foe, monster, -0.2)

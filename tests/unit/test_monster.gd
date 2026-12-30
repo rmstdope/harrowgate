@@ -289,3 +289,18 @@ func test_given_up_it_walks_home_whole_and_stood_again_it_is_as_built() -> void:
 	assert_false(foe.mark.visible)
 	assert_eq(foe.body.position, Vector3.ZERO)
 	assert_almost_eq(_tall(), 1.0, 0.001)
+
+
+func test_a_hero_hit_in_a_fumble_stays_in_it() -> void:
+	_foe(2.2)
+	foe_dice.load_faces(FIVE)
+	_point_at(foe.position)
+	await _until(EnemyBehaviour.State.WINDUP)
+	dice.load_faces([20])
+	Play.click(true)
+	await wait_physics_frames(2)
+	Play.click(false)
+	await _until(EnemyBehaviour.State.RECOVERY)
+	assert_eq(hero.combatant.hit_points, 9)
+	await wait_physics_frames(15)
+	assert_eq(hero.color(), Hero.FUMBLE_COLOR)
