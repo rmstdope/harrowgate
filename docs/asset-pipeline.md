@@ -102,7 +102,7 @@ each had been run on when the trial closed.
 | ---- | ------------ | ---- | ------ |
 | 1. Concept image | One picture per character, creature or prop | FLUX.2 [klein] 4B (Apache 2.0), by `mflux-generate-flux2` | All three |
 | 2. Cut-out | Makes the plain white background transparent | `tools/assets/cut_out.py`, no model | All three |
-| 3. Mesh | Picture to textured mesh, about 200,000 triangles | TRELLIS.2-4B (MIT) through its Mac port, by `tools/assets/trellis_generate.py`; it reads the picture through DINOv3 (DINOv3 License [D83]) | All three |
+| 3. Mesh | Picture to textured mesh, about 200,000 triangles | TRELLIS.2-4B (MIT) through its Mac port, by `tools/assets/trellis_generate.py`; it reads the picture through DINOv3 (DINOv3 License [D83]). Its colour is then matched to the picture by `tools/assets/match_colour.py` | All three |
 | 4. Solid | Turns the mesh, which is layers of open surfaces, into one closed surface | `tools/assets/solidify.py` | All three |
 | 5. Clean-up | Reduces the solid to a triangle count, bakes the colour onto a new texture, turns it forward, stands it on the ground, scales it to a height | `tools/blender/normalise.py` | All three |
 | 6. Rig | Humanoids only: finds the joints, builds the skeleton, skins with automatic weights, renders stress poses | `tools/blender/rig_humanoid.py` | The humanoid |
@@ -125,6 +125,11 @@ Rules for each step:
   already have a transparent background when it reaches the mesh step.
 - **Mesh.** The port lives beside the repository (`../trellis-mac`, or where `$TRELLIS_MAC`
   says) and needed four fixes to build, listed in the trial document.
+- **Colour [D91].** The mesh model paints some subjects many times too dark. Straight after the
+  mesh step, `tools/assets/match_colour.py` moves the brightness of the mesh's surface onto the
+  brightness of the picture it was made from. A point keeps its hue unless that would take a
+  colour past full. It runs for every asset and is recorded in the lock entry. It does not
+  correct hue. The measurements and limits are in `prototypes/asset-pipeline-proving.md`.
 - **Solid and clean-up.** The generated mesh cannot be reduced or skinned as it is. Only the
   base colour is carried over; the material is plain and matt, and no normal map is baked. The
   trial used 12,000 triangles for a character and 3,000 for a prop; these are not yet a budget.
