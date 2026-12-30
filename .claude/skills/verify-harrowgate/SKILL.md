@@ -79,6 +79,7 @@ What to know:
 - **The game does not wait for you.** The enemy acts while you think, so chain a whole action and
   its pictures in one `do`.
 - Until the first `mouse` step, and again after a `handover`, the aim rests below the hero.
+  It does not move with a `size` step, so make a `mouse` step after one.
 - The view follows the hero, who is always in the middle: judge movement by the surroundings.
 - **Rolls are random.** For a rare outcome (a fumble, a critical), hold attack and take bursts. If
   it has not come after a few minutes, it is a gap.
