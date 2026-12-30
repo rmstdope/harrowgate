@@ -75,3 +75,14 @@ func test_changing_to_the_mouse_and_back() -> void:
 	Play.right_stick(Vector2.DOWN)
 	await wait_physics_frames(2)
 	assert_eq(hero.locked, target)
+
+
+func test_a_pointer_given_from_outside_the_window_is_aimed_at_instead_of_the_cursor() -> void:
+	_point_at(Vector3(4.0, 0.0, 0.0))
+	await wait_physics_frames(2)
+	AimInput.pointed = camera.unproject_position(Vector3(0.0, 0.0, -4.0))
+	await wait_physics_frames(2)
+	assert_almost_eq(_front(), Vector3.FORWARD, NEAR)
+	AimInput.pointed = Vector2.INF
+	await wait_physics_frames(2)
+	assert_almost_eq(_front(), Vector3.RIGHT, NEAR)

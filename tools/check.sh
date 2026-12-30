@@ -13,10 +13,14 @@ log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
 
 echo "== Format"
-uvx --from "$GDTOOLKIT" gdformat --check src tests prototypes
+uvx --from "$GDTOOLKIT" gdformat --check src tests prototypes tools/verify
 
 echo "== Lint"
-uvx --from "$GDTOOLKIT" gdlint src tests prototypes
+uvx --from "$GDTOOLKIT" gdlint src tests prototypes tools/verify
+
+# The tool the verifier plays the game with.
+echo "== Verification tool"
+python3 -m unittest discover -s tools/verify
 
 # Every file under assets/ must have a provenance record [D24].
 echo "== Asset lock"

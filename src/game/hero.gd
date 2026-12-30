@@ -466,7 +466,7 @@ func _face_cursor() -> void:
 	var camera: Camera3D = viewport.get_camera_3d()
 	if camera == null:
 		return
-	var at: Vector2 = viewport.get_mouse_position()
+	var at: Vector2 = AimInput.pointer(viewport)
 	if viewport.get_visible_rect().has_point(at):
 		_cursor = at
 	if not _cursor.is_finite():
