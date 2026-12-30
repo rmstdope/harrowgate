@@ -13,8 +13,9 @@ extends Node3D
 ## - `--floor=dark` gives the room a dark floor, the hardest ground for these dark figures.
 ## - `--layout=detail` or `--layout=generated` stands a cleaned mesh, or the mesh as it was
 ##   generated (about 200,000 triangles), in a row of three, to see what a normal map could add.
-## - `--layout=remade` stands the assets made with the colour step of D96 and the budget of D94:
-##   the first guard and barrel on the left, the clay-styled ones on the right.
+## - `--layout=remade` stands the assets whose colours come from the picture [D96]: the first
+##   guard and barrel on the left, and on the right the clay-styled ones, made to the budget of
+##   D94. `--meshes=half` halves only the left pair.
 ## - `--crowd=<n>` adds n more humanoids, all animating.
 ## - `--lod=0` turns off Godot's automatic use of a mesh's lighter copies; 1 is Godot's default.
 ## - `--measure` prints the draw calls and the frame time, with the frame rate uncapped.

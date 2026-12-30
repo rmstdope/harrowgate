@@ -270,7 +270,7 @@ Naming each garment's colour in the words gives lighter, clearer clothes in the 
 | Asset                | Kind     | Seed | Result                                                    |
 | -------------------- | -------- | ---- | --------------------------------------------------------- |
 | `trial/style-barrel` | Prop     | 41   | Usable; shape and colour follow the picture               |
-| `trial/style-guard`  | Humanoid | 52   | Rigged, poses read; jacket brown where the picture is olive |
+| `trial/style-guard`  | Humanoid | 52   | Rigged, poses read; jacket brown where the picture is olive, until the clean-up's fault was found (below) |
 
 Findings:
 
@@ -472,8 +472,8 @@ several trial assets together, so no one asset's prompt and seed describes them.
 The whole pictures are `assets/trial/review/game_distance_1080.png` and
 `game_distance_deck.png`. A head is about 14 pixels across at 1080 and 10 on the Deck. The
 guard is near black in all of them: that is step 1's fault, not a finding here. The pictures
-were taken before the colour step of step 6 existed; the guard has been remade since and the
-pictures have not.
+were taken before the colour step of step 6 existed; the guard has been remade since and these
+pictures have not. "The remade assets in the scene" below shows it as remade.
 
 ### Texture size
 
@@ -563,7 +563,7 @@ look in Godot at assets whose colours come from the picture [D96]; until now the
 on Blender's sheets. It was also looked at on the dark floor; that picture is not kept.
 
 - **The first guard is no longer near black.** Its jacket, trousers and face can be told
-  apart. It is still the darkest thing in the room and has little contrast on either floor.
+  apart. It is still the darkest of the four assets and has little contrast on either floor.
 - **The clay-styled guard reads best.** Cap, jacket, trousers, boots and skin are each one
   clear patch at 76 pixels tall, standing and walking.
 - **No seams show at 512 pixels.** The styled pair's textures have their pieces about one and
