@@ -270,7 +270,7 @@ Naming each garment's colour in the words gives lighter, clearer clothes in the 
 | Asset                | Kind     | Seed | Result                                                    |
 | -------------------- | -------- | ---- | --------------------------------------------------------- |
 | `trial/style-barrel` | Prop     | 41   | Usable; shape and colour follow the picture               |
-| `trial/style-guard`  | Humanoid | 52   | Rigged, poses read; jacket brown where the picture is olive |
+| `trial/style-guard`  | Humanoid | 52   | Rigged, poses read; jacket brown where the picture is olive, until the clean-up's fault was found (below) |
 
 Findings:
 
@@ -316,10 +316,59 @@ another size is cleaned again. The two styled assets were remade from the cut-ou
   better. On one the hoops came out grey, as pictured; on the other they took the brown of the
   wood. A line-up a little off in height mixes a narrow band with what lies beside it. The one
   kept has grey hoops. Props have more such bands than humanoids do.
-- The texture's pieces now lie about one and a half texels apart, where they lay three; whether
-  the smaller copies Godot draws from a distance show seams for it was not looked at.
+- The texture's pieces now lie about one and a half texels apart, where they lay three. No
+  seams show for it at the game's distance: see "The remade assets in the scene" in step 8.
 - The first guard and the first barrel were not remade: they have 12,000 and 3,000 triangles,
   and were cleaned at 1,024 pixels, which their lock entries do not record.
+
+### Narrow bands were looked into, and nothing was changed
+
+The barrel whose hoops had come out brown was made again from the earlier cut-out, with the
+same seed, and the colour step was run on it with the picture's place on the mesh moved by
+hand. The line-up works on a grid of 256 cells a side, so one cell is 0.4% of the picture. The
+numbers are the median colour the step gives the hoops' texels; in the picture the hoops are
+111, 102, 102.
+
+| The picture, against where the step lays it   | Hoops, red green blue |
+| --------------------------------------------- | --------------------- |
+| 4 cells higher (1.6% of the picture)          | 118, 112, 113         |
+| As the step lays it                           | 114, 104, 101         |
+| 2 cells lower                                 | 116, 101, 94          |
+| 6 cells lower                                 | 128, 109, 97          |
+| The mesh drawn 4% smaller                     | 117, 101, 93          |
+| The mesh drawn 4% larger                      | 114, 108, 109         |
+| 3 cells to either side                        | 114, 103, 100 and 113, 103, 101 |
+
+- **The remade mesh did not show the fault.** As the step lays it, its hoops are within 3
+  levels of the picture's. The brown of the first time was judged by eye on a sheet and was
+  not measured, and the mesh step may not have given the same mesh again: whether it repeats
+  for the same picture and seed was not checked. The cures below were therefore tried against
+  a line-up moved by hand, not against the fault itself.
+- **The colour drifts, it does not jump.** The hoops go from grey to a warm grey-brown over
+  about 2% of the picture's height, and sideways moves change nothing. As the step lays this
+  mesh, about three in ten of the hoops' well-shown texels already see wood.
+- **The cut-outs do not move the line-up themselves.** On the grid the two pictures' middles
+  lie 0.06 of a cell apart and their sizes differ by 0.1%. Whatever differed the first time
+  is in the mesh; where its hoops sit against the picture was not measured.
+- **Three cures were tried and none helped.**
+  - Taking each colour's median by colour instead of by brightness: as the step lays the mesh,
+    the share of grey texels went from 0.1807 to 0.1799. It was not tried with the line-up
+    moved.
+  - Taking colours only from places where the old texture is of one colour all round: the
+    hoops still drifted the same way.
+  - Choosing the line-up by how well light and dark agree, or by how few different new colours
+    each old colour gets: both measures preferred the mesh 4% smaller to the step's own
+    placement, and that makes the hoops browner. Probably a mesh is not a true copy of its
+    picture, so the fit that suits most of it does not suit a narrow band.
+- **Not tried:** taking colours only from places where the picture, not the old texture, is of
+  one colour all round; a line-up with perspective; a measure of a band's colour against the
+  picture, in place of judging by eye.
+- So the step is left as it is. A band as narrow as these hoops, about a fifteenth of the
+  picture's height, may come out between its own colour and its neighbour's, and that is seen
+  on the sheet. The only remedy at hand is to make the mesh again, with `--mesh-seed`; this
+  was not tried.
+
+The experiment's scripts are not kept.
 
 ## Step 7: a quadruped
 
@@ -453,14 +502,14 @@ godot --path . --resolution 1280x800 prototypes/asset_trial/game_distance.tscn -
 ```
 
 After `--` it takes `--shot=<png>`, `--texture=<n>`, `--meshes=half`, `--look=contrast|rim|outline`,
-`--floor=dark`, `--layout=detail|generated`, `--crowd=<n>`, `--lod=0` and `--measure`; the
+`--floor=dark`, `--layout=detail|generated|remade`, `--crowd=<n>`, `--lod=0` and `--measure`; the
 script's first lines say what each does. One thing was changed at a time, and every variant was
 compared with the plain picture both by eye, magnified four times, and by the difference between
 the two pictures' pixels. The differences were taken by hand over the whole picture, most of
 which is floor, so only the largest difference says much; no script for it is kept.
 
-The six pictures have their own lock entry, `trial/game-distance`, written by hand: they show
-all five trial assets, so no one asset's prompt and seed describes them.
+The pictures have their own lock entry, `trial/game-distance`, written by hand: they show
+several trial assets together, so no one asset's prompt and seed describes them.
 
 ### How large things are
 
@@ -472,8 +521,8 @@ all five trial assets, so no one asset's prompt and seed describes them.
 The whole pictures are `assets/trial/review/game_distance_1080.png` and
 `game_distance_deck.png`. A head is about 14 pixels across at 1080 and 10 on the Deck. The
 guard is near black in all of them: that is step 1's fault, not a finding here. The pictures
-were taken before the colour step of step 6 existed; the guard has been remade since and the
-pictures have not.
+were taken before the colour step of step 6 existed; the guard has been remade since and these
+pictures have not. "The remade assets in the scene" below shows it as remade.
 
 ### Texture size
 
@@ -553,6 +602,25 @@ three. The frame time did not follow the load: runs of the same scene differed b
 scenes did, by about 2 ms. So this measurement cannot show a cost smaller than about 2 ms, and
 it times the whole loop, not the drawing alone; 30 humanoids cost less than that here. Whether that
 holds on a Steam Deck is not known; it has to be measured there.
+
+### The remade assets in the scene
+
+`game_distance_remade.png`, and its middle enlarged twice in `game_distance_remade_close.png`,
+taken with `--layout=remade` at 1920 x 1080: the first guard and barrel on the left, the
+clay-styled pair on the right, each guard once standing and once walking. This is the first
+look in Godot at assets whose colours come from the picture [D96]; until now they were judged
+on Blender's sheets. It was also looked at on the dark floor; that picture is not kept.
+
+- **The first guard is no longer near black.** Its jacket, trousers and face can be told
+  apart. It is still the darkest of the four assets and has little contrast on either floor.
+- **The clay-styled guard reads best.** Cap, jacket, trousers, boots and skin are each one
+  clear patch at 76 pixels tall, standing and walking.
+- **No seams show at 512 pixels.** The styled pair's textures have their pieces about one and
+  a half texels apart and are imported with smaller copies; no line of wrong colour shows on
+  either at this distance. Nearer than the game's camera was not looked at.
+- **The styled barrel's hoops are a pale grey** and stand out less than the first barrel's
+  dark ones. The dents on its staves do not show at this distance.
+- The pale bits under the styled guard's boots do not show at this distance.
 
 ### Recommendations
 
