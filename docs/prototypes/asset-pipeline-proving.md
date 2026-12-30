@@ -321,6 +321,43 @@ another size is cleaned again. The two styled assets were remade from the cut-ou
 - The first guard and the first barrel were not remade: they have 12,000 and 3,000 triangles,
   and were cleaned at 1,024 pixels, which their lock entries do not record.
 
+### Narrow bands were looked into, and nothing was changed
+
+The barrel whose hoops had come out brown was made again from the earlier cut-out, with the
+same seed, and the colour step was run on it with the line-up moved by hand. The numbers are
+the middle colour the step gives the hoops' texels; in the picture the hoops are 111, 102, 102.
+
+| The line-up                                   | Hoops, red green blue |
+| --------------------------------------------- | --------------------- |
+| 4 grid cells up (1.6% of the picture)         | 118, 112, 113         |
+| As the step places it                         | 114, 104, 101         |
+| 2 cells down                                  | 116, 101, 94          |
+| 6 cells down                                  | 128, 109, 97          |
+| 4% smaller                                    | 117, 101, 93          |
+| 4% larger                                     | 114, 108, 109         |
+
+- **The colour drifts, it does not jump.** The hoops go from grey to a warm grey-brown over
+  about 2% of the picture's height. As the step places this mesh, about three in ten of the
+  hoops' well-shown texels already see wood. This time the hoops came out grey-brown, not the
+  brown of the first time: the mesh step may not have given the same mesh again.
+- **The two cut-outs are not the cause.** On the line-up's grid their middles lie 0.06 of a
+  cell apart and their sizes differ by 0.1%. What differs is the mesh: from two pictures that
+  are nearly the same, the mesh step made two meshes, which the line-up turns 72 degrees apart and whose
+  hoops sit a little differently against the picture. On the one that is kept, moving the
+  line-up two cells either way changes little.
+- **Three cures were tried and none helped.** Taking each colour's middle by colour instead of
+  by brightness changed nothing that could be measured. Taking colours only from places where
+  the old texture is of one colour all round still drifted the same way. Searching for the
+  line-up that makes light and dark agree best, or that gives each old colour the fewest
+  different new ones, chose 4% smaller, which makes the hoops browner: a mesh is not a true
+  copy of its picture, so the fit that suits most of it does not suit a narrow band.
+- So the step is left as it is. A band as narrow as these hoops, about a fifteenth of the
+  picture's height, may come out between its own colour and its neighbour's, and that is seen
+  on the sheet. Making
+  the mesh again with another seed is the cure that exists.
+
+The experiment's scripts are not kept.
+
 ## Step 7: a quadruped
 
 Done as an experiment, outside the batch command. The question was whether, and how, a generated

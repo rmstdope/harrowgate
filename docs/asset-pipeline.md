@@ -135,7 +135,9 @@ Rules for each step:
   painted on. It runs for every asset and is recorded in the lock entry. A mesh whose outline
   shares less than 75% with its picture's is refused, and the run stops at the colour step:
   there is no second way to colour it, which is the simple design. It replaces the brightness
-  matching of D91. The measurements and limits are in `prototypes/asset-pipeline-proving.md`.
+  matching of D91. A narrow band, such as a barrel's hoop, may come out between its own colour
+  and its neighbour's; the cure is another seed. The measurements and limits are in
+  `prototypes/asset-pipeline-proving.md`.
 - **Solid and clean-up.** The generated mesh cannot be reduced or skinned as it is. Only the
   base colour is carried over; the material is plain and matt, and no normal map is baked. The
   generated material's metallic value is taken out before the bake, because it dims the colour
