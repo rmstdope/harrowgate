@@ -17,6 +17,8 @@ var combatant: Combatant
 ## What falls: the meshes hang under it, its origin at the foot.
 var body: Node3D
 var health_bar: HealthBar
+## Metres from its middle to the lock-on ring round it.
+var ring_radius: float = LockMark.RADIUS
 ## The materials of its own colour, set by the subclass.
 var skin: Array[StandardMaterial3D] = []
 

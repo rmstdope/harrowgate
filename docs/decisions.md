@@ -658,3 +658,18 @@ D53 stays. The test is made on the slice's first real characters instead.
 Why: the trial's question was whether the chain works at all on this machine with allowed
 licences, and it does. How often it works, and how it looks in the game's own style, can only
 be learnt on characters that are meant to be kept, and trial art would be made twice.
+
+## Round 16: the first monster (2026-12-30)
+
+### D87. A critical stops a monster's warned blow too
+
+A monster's telegraphed attack [D17] is stopped as a humanoid enemy's drawn-back blow is [D84]:
+only a critical does it. The mark goes, and the monster reels, is pushed back and does nothing for
+a moment (1.3 seconds to start with). Any other hit does its damage and the attack goes on. A blow
+that lands in the very moment of the critical still counts. D84 had left monsters out.
+
+The blow also hurts only the hero: another enemy standing in the marked area is not touched.
+
+Why: a blow that nothing stops would make a critical feel weaker against a monster, and one that
+any hit stops would make standing still and striking the best defence. A blow that also hurt
+other enemies would let a clever player leave the fight to the monster.

@@ -110,3 +110,24 @@ func test_the_blow_reaches_two_point_three_metres_and_sixty_degrees_to_each_side
 	for degrees: float in [61.0, -61.0, 180.0]:
 		var way: Vector3 = front.rotated(Vector3.UP, deg_to_rad(degrees))
 		assert_false(EnemyBehaviour.reaches(Vector3.ZERO, front, way), str(degrees))
+
+
+func test_another_kind_stops_warns_stands_and_reels_in_its_own_numbers() -> void:
+	behaviour = EnemyBehaviour.new(2.2, 0.9, 1.3, 1.3)
+	_run(0.01, 2.3)
+	assert_eq(behaviour.state, EnemyBehaviour.State.COMING)
+	_run(0.01, 2.2)
+	assert_eq(behaviour.state, EnemyBehaviour.State.WINDUP)
+	assert_false(_run(0.45, 2.2))
+	assert_almost_eq(behaviour.windup_share(), 0.5, 0.02)
+	assert_true(_run(0.46, 9.0))
+	assert_eq(behaviour.windup_share(), 0.0)
+	_run(1.25, 9.0)
+	assert_eq(behaviour.state, EnemyBehaviour.State.RECOVERY)
+	_run(0.1, 9.0)
+	assert_eq(behaviour.state, EnemyBehaviour.State.COMING)
+	behaviour.reel()
+	_run(1.25, 9.0)
+	assert_eq(behaviour.state, EnemyBehaviour.State.REELING)
+	_run(0.1, 9.0)
+	assert_eq(behaviour.state, EnemyBehaviour.State.COMING)
