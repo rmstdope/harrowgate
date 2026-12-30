@@ -103,7 +103,7 @@ Key clauses:
     anyone else claiming that the materials, "outputs or results" infringe (5.b); the licence is
     non-transferable; California law and courts (7).
   - [I] It permits commercial use of the model and of what is made with it. It is not one of the
-    three licences the pipeline allows, so using it needs a recorded exception.
+    three licences the pipeline allows; the exception is recorded as D83.
 - Hunyuan3D 2.1, https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1/blob/main/LICENSE [P, read in
   full]:
   - "THIS LICENSE AGREEMENT DOES NOT APPLY IN THE EUROPEAN UNION, UNITED KINGDOM AND SOUTH KOREA

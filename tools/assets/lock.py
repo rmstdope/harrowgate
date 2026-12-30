@@ -18,7 +18,8 @@ FOLDER = "assets/"
 # Only here may an entry be marked as a trial.
 TRIAL_FOLDER = "assets/trial/"
 # Licences a model or a source may have. Changing this list is a decision, not a fix.
-ALLOWED_LICENCES = ("MIT", "Apache-2.0", "CC0-1.0")
+# The second group holds the recorded exceptions: DINOv3-License is D83 in docs/decisions.md.
+ALLOWED_LICENCES = ("MIT", "Apache-2.0", "CC0-1.0") + ("DINOv3-License",)
 ORIGINS = ("generated", "sourced", "written")
 # Files Godot writes beside an asset. They are not assets.
 NOT_ASSETS = (".import", ".uid")

@@ -12,8 +12,8 @@ is updated when the trial is concluded.
 - All shipped art and audio are AI-generated, except where AI is weak (animation, fonts,
   shaders), where CC0 or commercially licensed components are used [D6, D15].
 - A local model is allowed only if its weights and every pipeline component are MIT, Apache 2.0
-  or CC0. Recorded exceptions: Stable Audio for sound effects [D22] and cloud voices for
-  narration [D57].
+  or CC0. Recorded exceptions: Stable Audio for sound effects [D22], cloud voices for
+  narration [D57], and DINOv3 as the image encoder of the mesh step [D83].
 - Every shipped asset has a provenance record (model and version, licence, prompt, seed, human
   edits); an automatic check blocks assets without one [D24].
 - Names and writing are human-written [D25, D36].
@@ -64,7 +64,7 @@ illustrations, Steam store art.
 1. Concept sheet from Content Studio: one per character, creature or prop, fixed pose and view.
    Humanoids in an A-pose with weapons as separate items.
 2. Image to mesh with TRELLIS.2-4B (MIT) through its Mac port, with the default background
-   remover replaced by an MIT one.
+   remover replaced by an MIT one. It reads the image through DINOv3 (DINOv3 License [D83]).
 3. Clean-up and rigging by headless Blender Python scripts in `tools/blender/` (GPL, own licence
    file [D55]).
    - Humanoids: one template skeleton with Godot's standard humanoid bone names; joints placed by
@@ -107,8 +107,8 @@ fails when:
 - a locked file is missing, or its bytes are not the ones locked;
 - an entry lacks a field its origin needs;
 - a generated entry names no model, or a model without its `step` and `name`;
-- a model's or a source's licence is not MIT, Apache-2.0 or CC0-1.0. The list is in the script,
-  and adding to it is a decision.
+- a model's or a source's licence is not MIT, Apache-2.0 or CC0-1.0, or a recorded exception
+  (DINOv3-License [D83]). Both lists are in the script, and adding to either is a decision.
 
 An entry with `"trial": true` was made to answer a question and is never shipped. It may record a
 licence that is not allowed, and all its files must be under `assets/trial/`; the check lists

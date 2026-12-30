@@ -90,6 +90,11 @@ class LockCheck(unittest.TestCase):
         found = self.problems({"warrior": self.entry(GENERATED, saved, models=models)})
         self.assertEqual(found, ["warrior: licence CC-BY-NC-4.0 of Some model is not allowed"])
 
+    def test_a_recorded_exception_is_allowed(self) -> None:
+        saved = self.put("assets/warrior.glb")
+        models = [{"step": "mesh", "name": "DINOv3", "licence": "DINOv3-License"}]
+        self.assertEqual(self.problems({"warrior": self.entry(GENERATED, saved, models=models)}), [])
+
     def test_a_generated_asset_needs_its_prompt_and_seed(self) -> None:
         saved = self.put("assets/warrior.glb")
         entry = self.entry(GENERATED, saved, inputs={})
