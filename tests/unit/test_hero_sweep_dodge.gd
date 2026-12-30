@@ -115,6 +115,7 @@ func test_a_on_the_gamepad_is_remembered_and_unplugging_forgets_it() -> void:
 	Play.pad_a(false)
 	await _until_the_hop()
 	await _until_down()
+	hero.start_over(Vector3.ZERO)
 	await _strike()
 	await _press()
 	Input.joy_connection_changed.emit(0, false)
