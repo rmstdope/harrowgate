@@ -240,9 +240,10 @@ func test_the_hero_never_leaves_the_floor() -> void:
 		assert_eq(hero.position.y, 0.0, "direction %d" % step)
 
 
-func test_the_three_lines_of_text_are_in_the_top_left_corner() -> void:
+func test_the_five_lines_of_text_are_in_the_top_left_corner() -> void:
 	var labels: Array[Node] = room.find_children("*", "Label", true, false).filter(
-		func(label: Node) -> bool: return not label.get_parent() is HeroHealth
+		func(label: Node) -> bool:
+			return not (label.get_parent() is HeroHealth or label.get_parent() is HeroWear)
 	)
 	assert_eq(labels.size(), 1)
 	assert_eq(room.find_children("*", "Label3D", true, false).size(), 0)
@@ -252,7 +253,10 @@ func test_the_three_lines_of_text_are_in_the_top_left_corner() -> void:
 		(
 			"Move: W A S D or left stick\n"
 			+ "Aim: mouse or right stick (let go of the stick to lock on)\n"
-			+ "Attack: left mouse button, X or right trigger (hold to keep attacking)"
+			+ "Attack: left mouse button, X or right trigger (hold to keep attacking)\n"
+			+ "Parry: right mouse button or left shoulder button"
+			+ " (hold; stops hits from the front)\n"
+			+ "Dodge: space bar or A (just before the blow lands)"
 		)
 	)
 	assert_eq(line.position, Vector2(16.0, 12.0))

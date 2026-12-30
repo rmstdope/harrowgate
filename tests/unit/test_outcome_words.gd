@@ -113,3 +113,47 @@ func test_a_blow_with_no_roll_is_its_damage_in_red_or_none() -> void:
 	_assert_words(hurt, "5", OutcomeWords.RED, 72)
 	var held: OutcomeWords = autofree(OutcomeWords.of_blow(Hit.new(HERO.build(), 1, true)))
 	_assert_words(held, "No damage", GREY, 52)
+
+
+func test_a_defence_that_worked_is_said_in_light_blue() -> void:
+	var blue: Color = Color("8fd0ff")
+	_assert_words(_defended([5, 5], [3], true), "Parried", blue, 72)
+	_assert_words(_defended([5, 5], [3], false), "Dodged", blue, 72)
+
+
+func test_a_defence_that_failed_is_said_with_the_damage_in_light_red() -> void:
+	var red: Color = Color("ff6a55")
+	_assert_words(_defended([5, 5], [19], true), "Parry failed 4", red, 72)
+	_assert_words(_defended([5, 5], [19], false), "Dodge failed 4", red, 72)
+
+
+func test_a_failed_defence_against_what_armour_takes_whole_says_no_damage() -> void:
+	_assert_words(_defended([5, 1], [19], true), "No damage", GREY, 52)
+
+
+func test_a_monsters_blow_that_is_dodged_or_not_is_told_the_same_way() -> void:
+	var stopped: Hit = Hit.new(HERO.build(), 6, true)
+	dice.load_faces([3])
+	var dodged: Defence = Defence.dodge(stopped, dice)
+	var blue: Color = Color("8fd0ff")
+	_assert_words(autofree(OutcomeWords.of_blow(stopped, dodged)), "Dodged", blue, 72)
+	var landed: Hit = Hit.new(HERO.build(), 6, true)
+	dice.load_faces([19])
+	var failed: Defence = Defence.parry(landed, dice)
+	var words: OutcomeWords = autofree(OutcomeWords.of_blow(landed, failed, true))
+	_assert_words(words, "Parry failed 5", OutcomeWords.RED, 72)
+
+
+func test_a_worn_out_weapon_is_said_in_orange() -> void:
+	_assert_words(autofree(OutcomeWords.worn_out()), "Weapon worn out", Color("ffa040"), 72)
+
+
+## The enemy's blow at a fresh hero, parried or dodged with [param roll] on the d20.
+func _defended(blow: Array[int], roll: Array[int], parried: bool) -> OutcomeWords:
+	dice.load_faces(blow)
+	var attack: Attack = Attack.roll(HUMANOID.build(), HERO.build(), dice)
+	dice.load_faces(roll)
+	var defence: Defence = (
+		Defence.parry(attack.hit, dice) if parried else Defence.dodge(attack.hit, dice)
+	)
+	return autofree(OutcomeWords.new(attack, true, null, defence, parried))

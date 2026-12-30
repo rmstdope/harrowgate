@@ -143,3 +143,9 @@ func _combatant(weapon: Weapon, shield: Shield) -> Combatant:
 	for attribute: Combatant.Attribute in Combatant.Attribute.values():
 		attributes[attribute] = 10
 	return Combatant.new(14, 0, attributes, {}, weapon, shield)
+
+
+func test_a_weapon_keeps_the_most_it_can_have_as_it_wears() -> void:
+	var weapon: Weapon = Weapon.new(&"weapon", 1, 8, 12)
+	weapon.durability = 4
+	assert_eq(weapon.max_durability, 12)

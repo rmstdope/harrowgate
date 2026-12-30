@@ -682,3 +682,15 @@ The blow also hurts only the hero: another enemy standing in the marked area is 
 Why: a blow that nothing stops would make a critical feel weaker against a monster, and one that
 any hit stops would make standing still and striking the best defence. A blow that also hurt
 other enemies would let a clever player leave the fight to the monster.
+
+## Round 17: the first defences (2026-12-30)
+
+### D88. The parry covers the front half
+
+A held parry is rolled only against a hit from the front half: 90 degrees to either side of the
+way the character faces when the blow lands. A hit from behind is not rolled against, costs no
+durability and lands as if there were no parry. This narrows D82, which said every arriving hit is
+rolled against. A dodge covers every side.
+
+Why: a parry that covered every side would be stronger, with no need to turn, and one that covered
+only straight ahead would be the hardest to use.
