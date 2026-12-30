@@ -183,6 +183,13 @@ What does not:
   legs swing far (the 2.9 per cent). It reads as a haunch at the sheet's size; at 45 degrees the
   belly flattens.
 - Hind legs swung far back pass through a low tail. That is the pose, not the weights.
+- The script stops with an error when it finds other than four paws, when a bone comes out
+  with no length, or when automatic weights leave part of the surface unbound. Two cases it
+  does not catch, neither met on the two creatures: it takes the body's middle to be where the
+  mesh's origin is, not where it measures it, and a hind leg that reaches further back than
+  the tail could be taken for the tail's tip.
+- It has no tests. Its shape-finding could be tested without Blender if it were moved to a
+  file of its own; that is left until a quadruped rig is wanted in the batch command.
 - **The wolf drawn from the side is thin and lopsided.** The model had to guess the depth: the
   body is 0.31 m wide, the left and right legs are not mirror images (front paws at +0.05 and
   -0.10 m), and the far legs are set behind the near ones as in the drawing. The rig copes,

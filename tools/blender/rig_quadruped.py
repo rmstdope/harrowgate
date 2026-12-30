@@ -150,7 +150,7 @@ class Shape:
         self.step = self.height / SLICES
         rows: list[list[Vector]] = [[] for _ in range(SLICES + 1)]
         for point in points:
-            rows[min(int(point.z / self.step), SLICES)].append(point)
+            rows[max(0, min(int(point.z / self.step), SLICES))].append(point)
         self.slices = [islands(row, self.size * CELL_SHARE) for row in rows]
 
     def across(self, y: float, above: float) -> list[Vector]:
@@ -220,9 +220,9 @@ def find_legs(shape: Shape) -> dict[str, Leg]:
     paws = sorted(shape.slices[index], key=len, reverse=True)
     paws = [paw for paw in paws if len(paw) > len(paws[0]) * 0.2]
     print("PAWS %d islands at %.3f m" % (len(paws), index * shape.step))
-    if len(paws) < 4:
+    if len(paws) != 4:
         raise SystemExit("Not a quadruped this script can rig: %d separate paws found." % len(paws))
-    paws = sorted(paws[:4], key=lambda paw: centre_of(paw).y)
+    paws = sorted(paws, key=lambda paw: centre_of(paw).y)
     found: dict[str, Leg] = {}
     for end, pair in [("Front", paws[:2]), ("Back", paws[2:])]:
         pair.sort(key=lambda paw: -centre_of(paw).x)
@@ -359,6 +359,10 @@ def build_skeleton(joints: dict[str, Vector]) -> bpy.types.Object:
             bone.parent = data.edit_bones[parent]
             bone.use_connect = (bone.head - bone.parent.tail).length < 1e-4
     bpy.ops.object.mode_set(mode="OBJECT")
+    # Blender drops a bone of no length without a word, as when a short leg's joints coincide.
+    lost = [name for name, _, _, _ in bone_table(joints) if name not in data.bones]
+    if lost:
+        raise SystemExit("The skeleton lost bones of no length: %s." % ", ".join(lost))
     return skeleton
 
 
@@ -371,6 +375,10 @@ def skin(body: bpy.types.Object, skeleton: bpy.types.Object) -> None:
     bpy.context.view_layer.objects.active = body
     bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
     bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
+    # Automatic weights that fail leave the surface unbound and still report success.
+    unbound = sum(1 for vertex in body.data.vertices if not vertex.groups)
+    if unbound:
+        raise SystemExit("Automatic weights left %d vertices bound to no bone." % unbound)
 
 
 def count_parts(body: bpy.types.Object) -> int:
@@ -453,10 +461,10 @@ def report_weights(body: bpy.types.Object, joints: dict[str, Vector], size: floa
 
 
 def turn(skeleton: bpy.types.Object, bone_name: str, axis: str, degrees: float) -> None:
-    """Turns a bone about a world axis through its own head. A bone the rig lacks is passed by."""
-    bone = skeleton.pose.bones.get(bone_name)
-    if bone is None:
+    """Turns a bone about a world axis through its own head. A creature may have no tail."""
+    if bone_name.startswith("Tail") and bone_name not in skeleton.pose.bones:
         return
+    bone = skeleton.pose.bones[bone_name]
     pivot = skeleton.matrix_world @ bone.head
     spin = (
         Matrix.Translation(pivot)
@@ -550,6 +558,8 @@ def render_walk(size: float, height: float, target: str) -> None:
 
 def main() -> None:
     given = sys.argv[sys.argv.index("--") + 1 :]
+    if len(given) < 3:
+        raise SystemExit("Usage: ... -- <clean.glb> <rigged.glb> <poses.png> [<walk.png>]")
     source, target, poses_path = given[:3]
     walk_path = given[3] if len(given) > 3 else ""
     bpy.ops.wm.read_factory_settings(use_empty=True)

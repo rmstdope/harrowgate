@@ -72,7 +72,7 @@ python3 tools/assets/make_mesh.py --id <asset id> --text "<what to draw>" --seed
 It takes about three minutes. It writes `concept.png`, `cutout.png`, `clean.glb`, the review
 sheets and, for a humanoid, `rigged.glb` into the folder. The generated mesh and the solid are
 kept in a `work/` folder beside them, which git and Godot both ignore. A creature is made and
-cleaned but not rigged.
+cleaned but not rigged by the batch command.
 
 - The files are made in `work/`. They take the place of the asset's earlier files only at the
   import step, when all of them are there, so a run that fails before that leaves the asset and
