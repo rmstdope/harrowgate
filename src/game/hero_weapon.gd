@@ -44,15 +44,22 @@ func advance(delta: float) -> void:
 	_paint_blade()
 
 
-## Upright in front: the parry.
-func show_guard() -> void:
+## Leaves the trail where it lies while the hero hops away from it. It comes back to the weapon when
+## it has faded.
+func leave_trail() -> void:
+	if trail.visible:
+		trail.top_level = true
+
+
+## Upright in front: the parry. The trail of a strike [param since] seconds ago goes on fading.
+func show_guard(since: float) -> void:
 	var degrees: float = _block_from if _since_block < BLOCK_TURN else 0.0
 	var turn: Basis = Basis(Vector3.UP, -deg_to_rad(degrees))
 	_blade_mesh.size = GUARD_SIZE
 	blade.transform = Transform3D(
 		turn, turn * Vector3(0.0, 0.0, -GUARD_OUT) + Vector3.UP * GUARD_HEIGHT
 	)
-	trail.visible = false
+	_fade_trail(since)
 
 
 func _paint_blade() -> void:
@@ -73,4 +80,11 @@ func show_swing(swing: Swing) -> void:
 			_pose(lerpf(THROUGH, HELD, minf((since - RETURN_FROM) / RETURN, 1.0)), 1.5, 1.0)
 		_:
 			_pose(HELD, 1.3, 0.85)
+	_fade_trail(since)
+
+
+func _fade_trail(since: float) -> void:
 	_show_trail(since)
+	if not trail.visible and trail.top_level:
+		trail.top_level = false
+		trail.transform = Transform3D.IDENTITY
