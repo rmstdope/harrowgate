@@ -2,8 +2,6 @@ extends "res://tests/unit/support/aim_test.gd"
 ## The enemy that walks up and strikes: its looks, its way to the hero, the roll and what is told
 ## of it, and a critical that stops the blow.
 
-const State := EnemyBehaviour.State
-
 ## The d20 faces and damage of its rolls: skill 9, a d6, the hero's armour 1.
 const HIT: Array[int] = [5, 4]
 const FUMBLE: Array[int] = [20]
@@ -74,14 +72,14 @@ func test_it_stands_until_the_hero_is_near_then_walks_up_facing_it() -> void:
 	await wait_physics_frames(30)
 	assert_almost_eq(foe.position.distance_to(from), 1.75, 0.07)
 	assert_gt(foe.facing().dot(Vector3.BACK), 0.99)
-	await _until(State.WINDUP)
+	await _until(EnemyBehaviour.State.WINDUP)
 	var gap: float = foe.position.distance_to(hero.position)
 	assert_between(gap, 1.6, 1.71)
 
 
 func test_the_warning_turns_it_pale_and_draws_the_weapon_back_without_turning() -> void:
 	_foe(1.6)
-	await _until(State.WINDUP)
+	await _until(EnemyBehaviour.State.WINDUP)
 	var way: Vector3 = foe.facing()
 	var at: Vector3 = foe.position
 	hero.position = Vector3(1.6, 0.0, -1.6)
@@ -96,7 +94,7 @@ func test_the_warning_turns_it_pale_and_draws_the_weapon_back_without_turning() 
 func test_a_hero_in_reach_is_rolled_against_and_hurt() -> void:
 	_foe(1.6)
 	foe_dice.load_faces(HIT)
-	await _until(State.RECOVERY)
+	await _until(EnemyBehaviour.State.RECOVERY)
 	assert_eq(hero.combatant.hit_points, 11)
 	assert_eq(_words().size(), 1)
 	assert_eq(_words()[0].text, "3")
@@ -109,9 +107,9 @@ func test_a_hero_in_reach_is_rolled_against_and_hurt() -> void:
 func test_a_hero_who_stepped_away_is_not_rolled_against() -> void:
 	_foe(1.6)
 	foe_dice.load_faces(HIT)
-	await _until(State.WINDUP)
+	await _until(EnemyBehaviour.State.WINDUP)
 	hero.position = Vector3(0.0, 0.0, 1.0)
-	await _until(State.RECOVERY)
+	await _until(EnemyBehaviour.State.RECOVERY)
 	await wait_physics_frames(3)
 	assert_true(foe.weapon.trail.visible)
 	assert_eq(foe_dice.left(), 2)
@@ -122,32 +120,32 @@ func test_a_hero_who_stepped_away_is_not_rolled_against() -> void:
 func test_it_does_not_turn_after_a_hero_who_walks_behind_it() -> void:
 	_foe(1.6)
 	foe_dice.load_faces(HIT)
-	await _until(State.WINDUP)
+	await _until(EnemyBehaviour.State.WINDUP)
 	hero.position = foe.position + Vector3(0.0, 0.0, -1.2)
-	await _until(State.RECOVERY)
+	await _until(EnemyBehaviour.State.RECOVERY)
 	assert_eq(foe_dice.left(), 2)
 
 
 func test_a_fumble_is_told_over_it_and_holds_it_orange_with_the_weapon_low() -> void:
 	_foe(1.6)
 	foe_dice.load_faces(FUMBLE)
-	await _until(State.FUMBLE)
+	await _until(EnemyBehaviour.State.FUMBLE)
 	await wait_physics_frames(2)
 	assert_eq(_words()[0].text, "Fumble")
 	assert_almost_eq(_words()[0].position.z, foe.position.z, 0.001)
 	assert_eq(foe.color(), Hero.FUMBLE_COLOR)
 	assert_lt(foe.weapon.blade.position.y, 0.5)
 	await wait_seconds(1.8)
-	assert_eq(foe.behaviour.state, State.FUMBLE)
+	assert_eq(foe.behaviour.state, EnemyBehaviour.State.FUMBLE)
 	await wait_seconds(0.3)
-	assert_ne(foe.behaviour.state, State.FUMBLE)
+	assert_ne(foe.behaviour.state, EnemyBehaviour.State.FUMBLE)
 	assert_ne(foe.color(), Hero.FUMBLE_COLOR)
 
 
 func test_a_miss_is_told_over_the_hero_and_nothing_flashes() -> void:
 	_foe(1.6)
 	foe_dice.load_faces(MISS)
-	await _until(State.RECOVERY)
+	await _until(EnemyBehaviour.State.RECOVERY)
 	assert_eq(_words()[0].text, "Miss")
 	assert_eq(hero.color(), Hero.BODY_COLOR)
 
@@ -155,20 +153,20 @@ func test_a_miss_is_told_over_the_hero_and_nothing_flashes() -> void:
 func test_an_ordinary_hit_in_the_warning_does_not_stop_the_blow() -> void:
 	_foe(1.6)
 	foe_dice.load_faces(HIT)
-	await _until(State.WINDUP)
+	await _until(EnemyBehaviour.State.WINDUP)
 	foe.struck(Hit.new(foe.combatant, 4, true), hero.position, false)
-	await _until(State.RECOVERY)
+	await _until(EnemyBehaviour.State.RECOVERY)
 	assert_eq(hero.combatant.hit_points, 11)
 
 
 func test_a_critical_in_the_warning_stops_the_blow_and_it_reels_back() -> void:
 	_foe(1.6)
 	foe_dice.load_faces(HIT)
-	await _until(State.WINDUP)
+	await _until(EnemyBehaviour.State.WINDUP)
 	var at: Vector3 = foe.position
 	_critical()
 	await wait_seconds(0.4)
-	assert_eq(foe.behaviour.state, State.REELING)
+	assert_eq(foe.behaviour.state, EnemyBehaviour.State.REELING)
 	assert_almost_eq(foe.position, at + Vector3(0.0, 0.0, -0.5), NEAR)
 	assert_eq(foe.color(), Color8(190, 62, 54))
 	assert_lt(foe.body.basis.y.y, 0.95, "leaning")
@@ -183,14 +181,14 @@ func test_a_critical_at_any_other_time_only_does_its_damage() -> void:
 	_foe(5.0)
 	await wait_physics_frames(2)
 	_critical()
-	assert_eq(foe.behaviour.state, State.COMING)
+	assert_eq(foe.behaviour.state, EnemyBehaviour.State.COMING)
 	assert_eq(foe.combatant.hit_points, 5)
 
 
 func test_beaten_in_its_warning_it_falls_and_the_blow_never_comes() -> void:
 	_foe(1.6)
 	foe_dice.load_faces(HIT)
-	await _until(State.WINDUP)
+	await _until(EnemyBehaviour.State.WINDUP)
 	foe.struck(Hit.new(foe.combatant, 20, true), hero.position)
 	await wait_seconds(0.7)
 	assert_eq(hero.combatant.hit_points, 14)
@@ -200,7 +198,7 @@ func test_beaten_in_its_warning_it_falls_and_the_blow_never_comes() -> void:
 func test_a_blow_landing_in_the_moment_it_is_beaten_still_counts() -> void:
 	_foe(1.6)
 	foe_dice.load_faces(HIT)
-	await _until(State.WINDUP)
+	await _until(EnemyBehaviour.State.WINDUP)
 	for tick: int in 60:
 		if foe.behaviour.blow_is_due(1.0 / Engine.physics_ticks_per_second):
 			break
@@ -221,7 +219,7 @@ func test_pushed_back_it_stops_at_a_wall() -> void:
 	wall.add_child(shape)
 	wall.position = Vector3(0.0, 1.0, -2.4)
 	add_child_autofree(wall)
-	await _until(State.WINDUP)
+	await _until(EnemyBehaviour.State.WINDUP)
 	_critical()
 	await wait_seconds(0.4)
 	assert_almost_eq(foe.position.z, -1.8, 0.02)
@@ -233,10 +231,10 @@ func test_given_up_it_walks_home_and_is_whole_and_faces_as_it_did() -> void:
 	await wait_physics_frames(30)
 	hero.position = Vector3(0.0, 0.0, 10.0)
 	await wait_physics_frames(3)
-	assert_eq(foe.behaviour.state, State.RETURNING)
+	assert_eq(foe.behaviour.state, EnemyBehaviour.State.RETURNING)
 	assert_gt(foe.facing().dot(Vector3.FORWARD), 0.99)
 	assert_true(foe.health_bar.visible)
-	await _until(State.WAITING)
+	await _until(EnemyBehaviour.State.WAITING)
 	assert_eq(foe.position, foe.home)
 	assert_eq(foe.combatant.hit_points, 8)
 	assert_false(foe.health_bar.visible)
