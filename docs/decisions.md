@@ -3,6 +3,9 @@
 Each entry is a settled decision with its reason. Newest last. A decision is changed by adding a
 new entry that supersedes the old one, not by editing history.
 
+A new entry's number comes from `python3 tools/decisions/number.py claim`, never from reading this
+file.
+
 ## Round 1: foundations (2026-12-29)
 
 ### D1. No Dragonbane licence; mechanics only
@@ -683,9 +686,34 @@ Why: a blow that nothing stops would make a critical feel weaker against a monst
 any hit stops would make standing still and striking the best defence. A blow that also hurt
 other enemies would let a clever player leave the fight to the monster.
 
-## Round 17: proving the 3D pipeline (2026-12-30)
+## Round 17: the first defences (2026-12-30)
 
-### D88. The 3D pipeline is proven in Harrowgate before it moves to Content Studio
+### D88. The parry covers the front half
+
+A held parry is rolled only against a hit from the front half: 90 degrees to either side of the
+way the character faces when the blow lands. A hit from behind is not rolled against, costs no
+durability and lands as if there were no parry. This narrows D82, which said every arriving hit is
+rolled against. A dodge covers every side.
+
+Why: a parry that covered every side would be stronger, with no need to turn, and one that covered
+only straight ahead would be the hardest to use.
+
+## Round 18: who says a change works (2026-12-30)
+
+### D89. The verifier records a pass herself when nothing needs a person
+
+The verifier plays each merged change in the running game. When every agreed check passed and
+nothing needs a person, she records the pass without asking the navigator. Fails, checks she could
+not make, proposed follow-ups, and how something sounds, feels, looks as art or reads as text stay
+the navigator's. Real key events are sent to the game in the background; mouse and gamepad input is
+sent from inside it, because neither reaches a background window.
+
+*Why:* the navigator's time goes to what only a person can judge, and finished work is still
+looked at.
+
+## Round 19: proving the 3D pipeline (2026-12-30)
+
+### DNEW. The 3D pipeline is proven in Harrowgate before it moves to Content Studio
 
 The pipeline is proven first, in Harrowgate's `tools/`, and its move into Content Studio [D58]
 starts only after that. It counts as proven when:

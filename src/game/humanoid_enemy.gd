@@ -52,7 +52,12 @@ func _strike() -> void:
 	if not EnemyBehaviour.reaches(global_position, facing(), prey.global_position):
 		return
 	var attack: Attack = Attack.roll(combatant, prey.combatant, dice)
-	var words: OutcomeWords = OutcomeWords.new(attack, true)
+	# Asked before the words: a parry that wears the weapon out is down once it has answered.
+	var parrying: bool = prey.is_parrying()
+	var defence: Defence = null
+	if attack.hit != null:
+		defence = prey.defend(attack.hit, global_position)
+	var words: OutcomeWords = OutcomeWords.new(attack, true, null, defence, parrying)
 	var over: Node3D = self if OutcomeWords.over_the_striker(attack.outcome) else prey
 	words.position = over.position + Vector3.UP * Hero.WORDS_HEIGHT
 	get_parent().add_child(words)

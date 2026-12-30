@@ -12,7 +12,16 @@ const _STICK: Array[StringName] = [
 	&"aim_stick_left", &"aim_stick_right", &"aim_stick_up", &"aim_stick_down"
 ]
 
+## Where the verification aid holds the cursor, in the picture, or INF for the real one. A window
+## in the background hears nothing of the mouse, so tools/verify sets this.
+static var pointed: Vector2 = Vector2.INF
+
 var source: Source = Source.NONE
+
+
+## Where the cursor is in the picture of [param viewport].
+static func pointer(viewport: Viewport) -> Vector2:
+	return pointed if pointed.is_finite() else viewport.get_mouse_position()
 
 
 ## Adds the actions, unless they already exist.

@@ -13,6 +13,26 @@ const NOSE_COLOR: Color = Color(0.9, 0.9, 0.95)
 const FUMBLE_COLOR: Color = Color(0.9, 0.6, 0.2)
 ## Share of the speed kept while winding up or recovering, the combat prototype's [D81].
 const ATTACK_SPEED_SHARE: float = 0.35
+## The body in the moment after a hop: this far towards this colour, and this much wider and lower.
+const SPENT_COLOR: Color = Color8(28, 38, 58)
+const SPENT_SHARE: float = 0.62
+const SPENT_SCALE: Vector3 = Vector3(1.04, 0.88, 1.04)
+## Shares of the speed kept with the parry up, and in the moment after a hop.
+const PARRY_SPEED_SHARE: float = 0.5
+const SPENT_SPEED_SHARE: float = 0.35
+## Metres of a hop, how high it lifts, and how far apart the copies it leaves are.
+const HOP: float = 2.0
+const HOP_LIFT: float = 0.75
+const HOP_COPY_EVERY: float = 0.5
+## A hop stops at what it runs into, unless it meets it more nearly along than this.
+const HOP_ALONG: float = 0.1
+## Degrees to either side of the front that the parry covers.
+const PARRY_HALF_ARC: float = 90.0
+## How far from the hero's middle, and how high, the spark of a stopped hit is.
+const SPARK_OUT: float = 0.95
+const SPARK_HEIGHT: float = 1.25
+## Seconds from the worn-out weapon to the words that say so.
+const WORN_WORDS_AFTER: float = 0.45
 ## Seconds of the white flash of a blow that hurt.
 const FLASH: float = 0.2
 ## How high over the ground an attack's words appear.
@@ -39,12 +59,27 @@ var mark: LockMark
 
 ## The weapon in the hand.
 var weapon: HeroWeapon
+## The timing of the parry and the dodge.
+var guard: Guard = Guard.new()
+## Seconds since it was last said that the weapon is worn out, or INF.
+var since_worn_out: float = INF
 
 var _dice: Dice
 var _swing: Swing = Swing.new()
 ## Attack was pressed since the last physics tick.
 var _pressed: bool = false
+## Parry, and dodge, were pressed since the last physics tick.
+var _parry_pressed: bool = false
+var _dodge_pressed: bool = false
 var _body_material: StandardMaterial3D
+var _body_mesh: CapsuleMesh
+## The way of the hop under way, how far it has gone, and how far at the last copy left.
+var _hop_way: Vector3 = Vector3.ZERO
+var _hopped: float = 0.0
+## Where the last copy was left.
+var _copied_at: Vector3 = Vector3.ZERO
+## Seconds until each of the words about the worn-out weapon still to come.
+var _worn_words: Array[float] = []
 var _aim: AimInput = AimInput.new()
 ## The last place the cursor was inside the picture.
 var _cursor: Vector2 = Vector2.INF
@@ -67,6 +102,7 @@ func _ready() -> void:
 	WalkInput.install()
 	AimInput.install()
 	AttackInput.install()
+	DefenceInput.install()
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	axis_lock_linear_y = true
 	body = Node3D.new()
@@ -93,8 +129,11 @@ func hides_cursor() -> bool:
 func _input(event: InputEvent) -> void:
 	WalkInput.hear(event)
 	_aim.hear(event)
-	if AttackInput.is_press(event) and not is_beaten():
-		_pressed = true
+	# A press made while the window is away counts for nothing.
+	if _focused and not is_beaten():
+		_pressed = _pressed or AttackInput.is_press(event)
+		_parry_pressed = _parry_pressed or DefenceInput.is_parry_press(event)
+		_dodge_pressed = _dodge_pressed or DefenceInput.is_dodge_press(event)
 	var mode: Input.MouseMode = (
 		Input.MOUSE_MODE_HIDDEN if hides_cursor() else Input.MOUSE_MODE_VISIBLE
 	)
@@ -107,7 +146,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		WalkInput.release_keys()
 		AttackInput.release()
-		_pressed = false
+		DefenceInput.release()
+		_forget_presses()
 		_focused = false
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_focused = true
@@ -116,6 +156,29 @@ func _notification(what: int) -> void:
 ## Out of the fight from the moment it falls, when all input is ignored.
 func is_beaten() -> bool:
 	return combatant.hit_points == 0
+
+
+func is_parrying() -> bool:
+	return guard.state == Guard.State.PARRY
+
+
+## Rolls the parry or the dodge the hero has up against [param hit], from a striker at [param from],
+## and returns it, or null when none is rolled. Call before [method struck].
+func defend(hit: Hit, from: Vector3) -> Defence:
+	if is_beaten():
+		return null
+	match guard.state:
+		Guard.State.HOP:
+			return Defence.dodge(hit, _dice)
+		Guard.State.PARRY:
+			var degrees: float = _degrees_to(from)
+			if absf(degrees) > PARRY_HALF_ARC + 0.001:
+				return null
+			var defence: Defence = Defence.parry(hit, _dice)
+			if defence != null and defence.stopped_the_hit():
+				_show_block(degrees)
+			return defence
+	return null
 
 
 ## Takes [param hit], which was rolled against [member combatant], from a striker at [param from].
@@ -130,12 +193,15 @@ func struck(hit: Hit, from: Vector3) -> void:
 		locked = null
 		_show_mark()
 		_drop_swing()
+		_drop_guard()
 	_paint()
 
 
 ## Whole again, as it was built.
 func restore() -> void:
 	combatant = definition.build()
+	_worn_words.clear()
+	since_worn_out = INF
 
 
 ## Whole, standing at [param at] as at the start of a fight.
@@ -150,11 +216,14 @@ func start_over(at: Vector3) -> void:
 	_show_mark()
 	_face_down_the_screen()
 	_drop_swing()
+	_drop_guard()
 	_paint()
 
 
 func _physics_process(delta: float) -> void:
 	_flash_left = maxf(_flash_left - delta, 0.0)
+	since_worn_out += delta
+	weapon.advance(delta)
 	if is_beaten():
 		if _fallen_for >= 0.0:
 			_fallen_for += delta
@@ -164,8 +233,14 @@ func _physics_process(delta: float) -> void:
 	# Without the window the hero stands still, also with a stick held.
 	var asked: Vector2 = WalkInput.direction() if _focused else Vector2.ZERO
 	var direction: Vector3 = Vector3(asked.x, 0.0, asked.y).rotated(Vector3.UP, screen_yaw)
+	guard.advance(delta)
+	_defend_as_asked(direction)
+	_say_worn(delta)
 	var from: Vector3 = position
-	_walk(direction * SPEED * (ATTACK_SPEED_SHARE if _swing.is_busy() else 1.0) * delta)
+	if guard.state == Guard.State.HOP:
+		_hop(delta)
+	else:
+		_walk(direction * SPEED * _speed_share() * delta)
 	# What was covered, not what was asked: less than full speed at a wall, or next to nothing.
 	velocity = (position - from) / delta
 	# Without the window the hero keeps its facing.
@@ -208,12 +283,121 @@ func _show_mark() -> void:
 
 
 func _attack(delta: float) -> void:
-	var held: bool = _focused and (AttackInput.held() or _pressed)
-	_pressed = false
+	# Never while parry is held, or before the moment after a hop is over.
+	var held: bool = (
+		_focused
+		and (AttackInput.held() or _pressed)
+		and not _parry_held()
+		and guard.state == Guard.State.DOWN
+	)
+	_forget_presses()
 	if _swing.advance(delta, held):
 		_strike()
-	weapon.show_swing(_swing)
+	if is_parrying():
+		weapon.show_guard()
+	else:
+		weapon.show_swing(_swing)
 	_paint()
+
+
+func _parry_held() -> bool:
+	return _focused and (DefenceInput.parry_held() or _parry_pressed)
+
+
+## Starts a hop, raises or lowers the parry, as pressed and as the swing allows: a wind-up and a
+## fumble are seen through, a recovery is cut short.
+func _defend_as_asked(walking: Vector3) -> void:
+	var free: bool = _swing.state == Swing.State.READY or _swing.state == Swing.State.RECOVERY
+	if _dodge_pressed and free and guard.dodge():
+		_swing.cut_recovery()
+		_hop_way = walking.normalized() if not walking.is_zero_approx() else -facing
+		_hopped = 0.0
+		_leave_copy()
+	if _parry_pressed and combatant.weapon.durability == 0:
+		_tell_worn()
+	if not _parry_held() or combatant.weapon.durability == 0:
+		guard.lower()
+	elif free and guard.state == Guard.State.DOWN:
+		_swing.cut_recovery()
+		guard.raise()
+
+
+func _speed_share() -> float:
+	if guard.state == Guard.State.PARRY:
+		return PARRY_SPEED_SHARE
+	if guard.state == Guard.State.SPENT:
+		return SPENT_SPEED_SHARE
+	return ATTACK_SPEED_SHARE if _swing.is_busy() else 1.0
+
+
+## One tick of the hop, which stops dead at walls, blocks and enemies.
+func _hop(delta: float) -> void:
+	# By the ground covered, so that a hop that is stopped leaves no more.
+	if position.distance_to(_copied_at) >= HOP_COPY_EVERY - 0.001:
+		_leave_copy()
+	var far: float = minf(HOP / Guard.HOP_TIME * delta, HOP - _hopped)
+	_hopped += far
+	var hit: KinematicCollision3D = move_and_collide(_hop_way * far)
+	if hit != null and _hop_way.dot(hit.get_normal()) > -HOP_ALONG:
+		move_and_collide(hit.get_remainder().slide(hit.get_normal()))
+
+
+func _leave_copy() -> void:
+	_copied_at = position
+	var copy: Afterimage = Afterimage.new(_body_mesh)
+	copy.position = position + Vector3.UP * HEIGHT / 2.0
+	get_parent().add_child(copy)
+
+
+## Degrees to the right of the front that [param from] lies.
+func _degrees_to(from: Vector3) -> float:
+	var way: Vector3 = from - global_position
+	way.y = 0.0
+	return -rad_to_deg(facing.signed_angle_to(way, Vector3.UP))
+
+
+func _show_block(degrees: float) -> void:
+	weapon.block(degrees)
+	var spark: Spark = Spark.new()
+	var way: Vector3 = facing.rotated(Vector3.UP, -deg_to_rad(degrees))
+	spark.position = position + way * SPARK_OUT + Vector3.UP * SPARK_HEIGHT
+	get_parent().add_child(spark)
+	if combatant.weapon.durability == 0:
+		guard.lower()
+		_tell_worn()
+
+
+func _tell_worn() -> void:
+	since_worn_out = 0.0
+	_worn_words.append(WORN_WORDS_AFTER)
+
+
+func _say_worn(delta: float) -> void:
+	var waiting: Array[float] = []
+	for left: float in _worn_words:
+		if left - delta > 0.0:
+			waiting.append(left - delta)
+			continue
+		var words: OutcomeWords = OutcomeWords.worn_out()
+		words.position = position + Vector3.UP * WORDS_HEIGHT
+		get_parent().add_child(words)
+	_worn_words = waiting
+
+
+func _forget_presses() -> void:
+	_pressed = false
+	_parry_pressed = false
+	_dodge_pressed = false
+
+
+## Ends a parry or a hop where it is.
+func _drop_guard() -> void:
+	guard.reset()
+	weapon.settle()
+	_forget_presses()
+	_worn_words.clear()
+	body.position = Vector3.ZERO
+	weapon.show_swing(_swing)
 
 
 ## Ends a strike where it is: it comes to nothing.
@@ -225,7 +409,18 @@ func _drop_swing() -> void:
 
 func _paint() -> void:
 	var base: Color = FUMBLE_COLOR if _swing.state == Swing.State.FUMBLE else BODY_COLOR
+	var spent: bool = guard.state == Guard.State.SPENT
+	if spent:
+		base = base.lerp(SPENT_COLOR, SPENT_SHARE)
 	_body_material.albedo_color = base.lerp(Color.WHITE, _flash_left / FLASH)
+	# A fallen body's basis is the topple's.
+	if is_beaten():
+		return
+	body.scale = SPENT_SCALE if spent else Vector3.ONE
+	var up: float = 0.0
+	if guard.state == Guard.State.HOP:
+		up = HOP_LIFT * sin(PI * minf(guard.since_hop / Guard.HOP_TIME, 1.0))
+	body.position.y = up
 
 
 func _face_down_the_screen() -> void:
@@ -271,7 +466,7 @@ func _face_cursor() -> void:
 	var camera: Camera3D = viewport.get_camera_3d()
 	if camera == null:
 		return
-	var at: Vector2 = viewport.get_mouse_position()
+	var at: Vector2 = AimInput.pointer(viewport)
 	if viewport.get_visible_rect().has_point(at):
 		_cursor = at
 	if not _cursor.is_finite():
@@ -325,13 +520,15 @@ func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 		WalkInput.release_stick()
 		AimInput.release_stick()
 		AttackInput.release()
-		_pressed = false
+		DefenceInput.release()
+		_forget_presses()
 
 
 func _build_body() -> void:
 	var capsule: CapsuleMesh = CapsuleMesh.new()
 	capsule.radius = RADIUS
 	capsule.height = HEIGHT
+	_body_mesh = capsule
 	_body_material = _add_mesh(capsule, BODY_COLOR, Vector3(0.0, HEIGHT / 2.0, 0.0))
 	# The white block that marks the front.
 	var nose: BoxMesh = BoxMesh.new()

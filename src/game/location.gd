@@ -48,6 +48,10 @@ const BACKGROUND_COLOR: Color = Color(0.12, 0.13, 0.15)
 const MOVE_HINT: String = "Move: W A S D or left stick"
 const AIM_HINT: String = "Aim: mouse or right stick (let go of the stick to lock on)"
 const ATTACK_HINT: String = "Attack: left mouse button, X or right trigger (hold to keep attacking)"
+const PARRY_HINT: String = (
+	"Parry: right mouse button or left shoulder button" + " (hold; stops hits from the front)"
+)
+const DODGE_HINT: String = "Dodge: space bar or A (just before the blow lands)"
 
 ## Two-metre squares on the floor, so that movement and distance can be read.
 const FLOOR_SHADER: String = """
@@ -233,7 +237,7 @@ func _build_text() -> void:
 	var layer: CanvasLayer = CanvasLayer.new()
 	add_child(layer)
 	var line: Label = Label.new()
-	line.text = "\n".join([MOVE_HINT, AIM_HINT, ATTACK_HINT])
+	line.text = "\n".join([MOVE_HINT, AIM_HINT, ATTACK_HINT, PARRY_HINT, DODGE_HINT])
 	line.position = Vector2(16.0, 12.0)
 	line.add_theme_color_override("font_color", Color.WHITE)
 	line.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -243,3 +247,7 @@ func _build_text() -> void:
 	health.hero = hero
 	health.refresh(hero.combatant, 0.0)
 	layer.add_child(health)
+	var wear: HeroWear = HeroWear.new()
+	wear.hero = hero
+	wear.refresh(hero.combatant.weapon, hero.since_worn_out)
+	layer.add_child(wear)
