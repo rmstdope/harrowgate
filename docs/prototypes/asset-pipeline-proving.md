@@ -289,26 +289,37 @@ Findings:
 ### The cut-out takes the ground shadow, and the budget is followed
 
 `tools/assets/cut_out.py` now counts as background the pale, colourless grey that runs on from
-the white round the subject. On the styled guard's picture that is 2.8% more of the picture, on
-the styled barrel's 1.0%, and on the three earlier pictures tried 0.1%, which is their fringe.
-Pale grey or white inside the subject is kept, and so is a pale part with colour, such as skin.
-A pale grey garment that touches the background would be taken; none has been tried.
+the white round the subject, in the lowest fifth of the subject's height and below. On the
+styled guard's picture that is about 3% more of the picture and on the styled barrel's 1%.
+The rule was fitted to those two pictures.
+
+- A first version looked for the grey everywhere. It would have cut away the whole of a pale,
+  colourless subject that touches the background, such as bone, steel, grey stone or a white
+  shirt behind a grey collar. So it is kept to low down, where a ground shadow lies.
+- What it still gets wrong: a pale grey subject loses what it has low down next to the
+  background, such as its feet. A shadow with a tint, or one darker than pale, stays. A sliver
+  of shadow is left by the styled guard's heels, and shows as pale bits under the boots.
+- A picture with almost no near-white background is refused. Before, it passed uncut.
 
 The batch command now makes a 512-pixel texture and, for a humanoid or a creature, 6,000
-triangles [D94]. The two styled assets were remade from the cut-out with seed 52 and 41 as
-before; the mesh step gave new meshes, because its picture changed.
+triangles [D94]. The texture size is part of what a rerun compares, so an asset cleaned at
+another size is cleaned again. The two styled assets were remade from the cut-out with seeds
+52 and 41 as before; the mesh step gave new meshes, because its picture changed.
 
 - **The styled guard has no slab**, and it rigs at 6,000 triangles: every pose on the sheet
-  reads as before. The colour step lined it up at 0.87; its surface median is 127, 117, 84
-  against the picture's 124, 126, 87.
-- **The styled barrel has no slab, and it is worse than before in two ways.** The colour step
-  gave its hoops the brown of the wood, though it lined up at 0.97: the hoops are narrow bands,
-  and a line-up a little off in height mixes them with the wood beside them. And the cleaned
-  mesh at 3,000 triangles has dents on its staves that the earlier one did not. The earlier
-  mesh, from the same seed, came out with grey hoops. So the colour step is not yet safe on
-  narrow bands, and one seed does not settle a prop.
-- The first guard and the first barrel were not remade: they have 12,000 and 3,000 triangles
-  and 1,024-pixel textures, as their lock entries say.
+  reads as before. The colour step lined it up at 0.88; its surface median is 149, 136, 99
+  against the picture's 124, 126, 87, so it is somewhat lighter than the picture.
+- **The styled barrel has no slab.** Its cleaned mesh at 3,000 triangles has dents on its
+  staves that the first one did not.
+- **The colour step is not steady on narrow bands.** The barrel was made twice on the way,
+  from cut-outs that differ by a thousand points of fringe. Both meshes lined up at 0.97 or
+  better. On one the hoops came out grey, as pictured; on the other they took the brown of the
+  wood. A line-up a little off in height mixes a narrow band with what lies beside it. The one
+  kept has grey hoops. Props have more such bands than humanoids do.
+- The texture's pieces now lie about one and a half texels apart, where they lay three; whether
+  the smaller copies Godot draws from a distance show seams for it was not looked at.
+- The first guard and the first barrel were not remade: they have 12,000 and 3,000 triangles,
+  and were cleaned at 1,024 pixels, which their lock entries do not record.
 
 ## Step 7: a quadruped
 

@@ -1,8 +1,10 @@
 """Makes the plain background of a concept image transparent, without a model.
 
-The background is whatever near-white area touches the edge of the picture, together with the
-pale grey that runs on from it: the image model often lays a soft shadow on the ground, and the
-mesh model would build a slab from it. White or grey inside the subject is kept.
+The background is whatever near-white area touches the edge of the picture. Low down, where the
+subject stands, the pale grey that runs on from it is background too: the image model often lays
+a soft shadow on the ground, and the mesh model would build a slab from it. White inside the
+subject is kept, and so is pale grey higher up. A pale grey subject loses what it has low down
+and next to the background, such as its feet.
 Usage: cut_out.py <in.png> <out.png>
 """
 
@@ -13,6 +15,21 @@ NEAR_WHITE = 236
 # is at least PALE, and the three lie within COLOURLESS of each other.
 PALE = 180
 COLOURLESS = 14
+# A shadow is looked for only in this lowest share of the subject's height, and below it.
+LOW = 0.2
+# A picture with less background than this share was not drawn on plain white.
+LEAST_BACKGROUND = 0.05
+
+
+def joined_to_the_edge(plain, white):
+    """The parts of `plain` that hold a `white` point of the picture's edge."""
+    import numpy as np
+    from scipy import ndimage
+
+    labels, _count = ndimage.label(plain)
+    edge = np.zeros(plain.shape, bool)
+    edge[0], edge[-1], edge[:, 0], edge[:, -1] = True, True, True, True
+    return np.isin(labels, np.unique(labels[edge & white & plain]))
 
 
 def background_of(image):
@@ -22,14 +39,15 @@ def background_of(image):
 
     darkest = image.min(axis=2).astype(int)
     lightest = image.max(axis=2).astype(int)
-    plain = (darkest >= NEAR_WHITE) | ((darkest >= PALE) & (lightest - darkest <= COLOURLESS))
-    labels, _count = ndimage.label(plain)
-    # Only what a near-white point of the edge belongs to: a pale subject that touches the
-    # edge is not background.
-    white_edge = np.zeros(plain.shape, bool)
-    white_edge[0], white_edge[-1], white_edge[:, 0], white_edge[:, -1] = True, True, True, True
-    white_edge &= darkest >= NEAR_WHITE
-    background = np.isin(labels, np.unique(labels[white_edge]))
+    white = darkest >= NEAR_WHITE
+    background = joined_to_the_edge(white, white)
+    rows = np.nonzero((~background).any(axis=1))[0]
+    if len(rows):
+        # The shadow: pale grey low down that runs on from the background.
+        low = np.zeros(white.shape, bool)
+        low[int(rows[-1] - (rows[-1] - rows[0]) * LOW) :] = True
+        grey = (darkest >= PALE) & (lightest - darkest <= COLOURLESS) & low
+        background = joined_to_the_edge(white | grey, white)
     # One pixel more, to take the pale fringe around the subject with it.
     return ndimage.binary_dilation(background, iterations=1)
 
@@ -39,7 +57,11 @@ def cut_out(source: str, target: str) -> None:
     from PIL import Image
 
     image = np.array(Image.open(source).convert("RGB"))
-    alpha = np.where(background_of(image), 0, 255).astype(np.uint8)
+    background = background_of(image)
+    if background.mean() < LEAST_BACKGROUND:
+        sys.exit("The picture has no plain white background to cut away.")
+    print("CUTOUT background %.0f%% of the picture" % (background.mean() * 100))
+    alpha = np.where(background, 0, 255).astype(np.uint8)
     Image.fromarray(np.dstack([image, alpha]), "RGBA").save(target)
 
 

@@ -40,6 +40,31 @@ class CutOut(unittest.TestCase):
         self.assertTrue(background[32, 10])
         self.assertTrue(background[31, 20])
 
+    def test_pale_grey_higher_up_is_kept_though_it_touches_the_background(self) -> None:
+        image = picture()
+        image[12:16, 15:25] = SHADOW
+        background = cut_out.background_of(image)
+        self.assertFalse(background[14, 20])
+
+    def test_white_behind_pale_grey_higher_up_is_kept(self) -> None:
+        image = picture()
+        image[12:14, 15:25] = SHADOW
+        image[14:18, 17:23] = WHITE
+        self.assertFalse(cut_out.background_of(image)[16, 20])
+
+    def test_a_picture_without_a_white_background_is_refused(self) -> None:
+        import pathlib
+        import tempfile
+
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as name:
+            source = pathlib.Path(name) / "in.png"
+            Image.fromarray(np.full((40, 40, 3), 228, dtype=np.uint8), "RGB").save(source)
+            with self.assertRaises(SystemExit):
+                cut_out.cut_out(str(source), str(pathlib.Path(name) / "out.png"))
+            self.assertFalse((pathlib.Path(name) / "out.png").exists())
+
     def test_pale_grey_inside_the_subject_is_kept(self) -> None:
         image = picture()
         image[14:20, 18:22] = PALE_SHIRT

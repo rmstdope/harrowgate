@@ -121,8 +121,9 @@ Rules for each step:
   from the body, legs apart, empty hands, and no cape or long loose cloth; weapons and shields
   are separate assets. It comes from Content Studio once the game has a studio project; the
   trial called the model directly.
-- **Cut-out.** The port's default background remover (RMBG-2.0) is licensed for non-commercial
-  use only. `trellis_generate.py` replaces it with one that refuses to run, so a picture must
+- **Cut-out.** Pale, colourless grey low down that runs on from the white background is taken
+  as a ground shadow and cut away; a pale grey subject can lose its feet to this. The
+  port's default background remover (RMBG-2.0) is licensed for non-commercial use only. `trellis_generate.py` replaces it with one that refuses to run, so a picture must
   already have a transparent background when it reaches the mesh step.
 - **Mesh.** The port lives beside the repository (`../trellis-mac`, or where `$TRELLIS_MAC`
   says) and needed four fixes to build, listed in the trial document.

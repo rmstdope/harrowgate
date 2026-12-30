@@ -71,6 +71,7 @@ FIRST_USED = {
     "height": "clean",
     "triangles": "clean",
     "turn": "clean",
+    "texture": "clean",
 }
 
 
@@ -129,6 +130,8 @@ class Job:
         told.pop("take")
         told["triangles"] = self.triangle_count()
         told["mesh_seed"] = self.seed_of_the_mesh()
+        # Not asked for, but it decides the files: an asset made at another size is cleaned again.
+        told["texture"] = CLEAN_TEXTURE
         return told
 
 

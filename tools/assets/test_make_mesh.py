@@ -75,6 +75,14 @@ class Planning(unittest.TestCase):
         recorded = make_mesh.entry(job(), [], "2026-12-31")["inputs"]["mesh"]
         self.assertEqual(recorded["colour"], "carried over from the picture")
 
+    def test_an_asset_cleaned_at_another_texture_size_is_cleaned_again(self) -> None:
+        order = [step.name for step in make_mesh.steps(job(), ROOT, TRELLIS)]
+        before = job().asked()
+        self.assertEqual(make_mesh.changed_since(before, job(), "sheets", order), [])
+        before.pop("texture")
+        self.assertEqual(make_mesh.changed_since(before, job(), "sheets", order), ["texture"])
+        self.assertEqual(make_mesh.changed_since(before, job(), "clean", order), [])
+
     def test_a_kind_has_its_own_triangle_count_unless_one_is_given(self) -> None:
         self.assertEqual(job().triangle_count(), 3000)
         self.assertEqual(job(kind="humanoid").triangle_count(), 6000)
