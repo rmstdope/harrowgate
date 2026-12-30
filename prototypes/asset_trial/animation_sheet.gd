@@ -6,7 +6,7 @@ extends Node3D
 ## `godot --path . prototypes/asset_trial/animation_sheet.tscn -- --shot=<png>` to save a picture
 ## and quit, or without `--shot` to watch the animations loop.
 
-const LIBRARY: String = "res://assets/trial/animation/ual1_standard.glb"
+const LIBRARY: String = "res://assets/animation/ual1_standard.glb"
 ## One row each, from the back: the mannequin, then every generated humanoid.
 const FIGURES: Array[String] = [
 	LIBRARY,

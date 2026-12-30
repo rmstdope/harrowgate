@@ -19,7 +19,7 @@ these:
 The trial is closed and its pipeline is what the slice starts from [D85]. Its answers are at the
 end of `prototypes/asset-pipeline-trial.md`. It did not answer these:
 
-- The humanoid rigging pass rate: one humanoid was rigged. A robed, a bulky and a slight
+- The humanoid rigging pass rate: two humanoids were rigged, both without help. A robed, a bulky and a slight
   character are the test, and with them whether the rented-GPU fallback is needed [D53].
 - How to get the look in D14 from the image model. All three concept images came out as inked
   cartoons with outlines, whatever the prompt said.

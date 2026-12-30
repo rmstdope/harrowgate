@@ -3,9 +3,9 @@
 Reasons are in `decisions.md` (numbers in brackets). Licence evidence is in
 `research/ai-asset-licences.md`; the rigging design is in `research/blender-agent-rigging.md`.
 The 3D steps are the ones the D51 trial arrived at [D85], and are being proven before they move
-into Content Studio [D88]. Only one asset, a humanoid, has been
-through all of them. A monster and a prop went as far as clean-up: neither was rigged or
-animated, and only a humanoid can be. The measurements and findings are in
+into Content Studio [D88]. Two humanoids have been through all of
+them; props and one monster have gone as far as clean-up and import. Only a humanoid can be
+rigged and animated. The measurements and findings are in
 `prototypes/asset-pipeline-trial.md`.
 
 ## Rules
@@ -71,9 +71,23 @@ python3 tools/assets/make_mesh.py --id <asset id> --text "<what to draw>" --seed
 
 It takes about three minutes. It writes `concept.png`, `cutout.png`, `clean.glb`, the review
 sheets and, for a humanoid, `rigged.glb` into the folder. The generated mesh and the solid are
-kept in a `work/` folder beside them, which git and Godot both ignore. A step that fails stops
-the run; `--from <step>` starts again there. The TRELLIS port is looked for in `$TRELLIS_MAC`, or
-beside the repository as `trellis-mac`. A creature is made and cleaned but not rigged.
+kept in a `work/` folder beside them, which git and Godot both ignore. A creature is made and
+cleaned but not rigged.
+
+- A run starts the asset over: what was in its folder is removed first.
+- A step that fails, or that does not leave its files, stops the run before anything is
+  recorded. `--from <step>` starts again there, and must be given the same words and numbers
+  as the run before; it refuses otherwise, so the record cannot name a prompt or seed the files
+  were not made from. What a later step uses, such as the height, may change.
+- `--mesh-seed` gives the mesh step a seed of its own; otherwise it uses the picture's.
+- The take is counted on from the asset's last entry when the words or a seed change, unless
+  `--take` gives it.
+- An id that already belongs to an asset in another folder is refused.
+- The command writes the lock entry with the checksums of this asset's files only. It does not
+  run the check; `sh tools/check.sh` does.
+- The TRELLIS port is looked for in `$TRELLIS_MAC`, then beside the repository as `trellis-mac`
+  (from a git worktree, also beside the repository the worktree belongs to). Godot is `$GODOT`,
+  or `godot` on the PATH.
 
 The steps it runs are these. Each can also be run by itself; the table's last column says what
 each had been run on when the trial closed.
@@ -88,7 +102,7 @@ each had been run on when the trial closed.
 | 6. Rig | Humanoids only: finds the joints, builds the skeleton, skins with automatic weights, renders stress poses | `tools/blender/rig_humanoid.py` | The humanoid |
 | 7. Review | A person or an agent looks at the contact sheets | `tools/blender/render_views.py` and the pose sheet from step 6 | All three; poses for the humanoid |
 | 8. Import | Godot imports the GLB; a humanoid gets the shared bone map | The `.import` file, written by the batch command | All three imported; bone map and animation on the humanoid |
-| 9. Lock | The asset's entry is written, sealed and checked | The batch command and `tools/assets/lock.py` | All three |
+| 9. Lock | The asset's entry is written with its checksums; the check runs in `tools/check.sh` | The batch command and `tools/assets/lock.py` | All three |
 
 The commands, with their arguments, are in each script's first lines and in the trial document,
 which also has the import settings and the model's command.
@@ -103,8 +117,8 @@ Rules for each step:
 - **Cut-out.** The port's default background remover (RMBG-2.0) is licensed for non-commercial
   use only. `trellis_generate.py` replaces it with one that refuses to run, so a picture must
   already have a transparent background when it reaches the mesh step.
-- **Mesh.** The port lives beside the repository (`../trellis-mac`) and needed four fixes to
-  build, listed in the trial document.
+- **Mesh.** The port lives beside the repository (`../trellis-mac`, or where `$TRELLIS_MAC`
+  says) and needed four fixes to build, listed in the trial document.
 - **Solid and clean-up.** The generated mesh cannot be reduced or skinned as it is. Only the
   base colour is carried over; the material is plain and matt, and no normal map is baked. The
   trial used 12,000 triangles for a character and 3,000 for a prop; these are not yet a budget.
@@ -114,7 +128,7 @@ Rules for each step:
   automatic ones, computed on the cleaned mesh itself, which must be one closed surface with
   its faces pointing outwards and its texture seams welded.
 - **Review.** A mesh that fails is usually generated again, not repaired.
-- **Import.** A humanoid's import settings name `generated_humanoid_bone_map.tres` under the
+- **Import.** A humanoid's import settings name `assets/animation/generated_humanoid_bone_map.tres` under the
   skeleton's *Retarget* heading, with *Fix Silhouette* on. The animation library is imported
   the same way with its own bone map. Godot then plays the library's animations on the
   character as they are.
@@ -124,6 +138,9 @@ with the licence text in `tools/blender/LICENSE` [D55, D86]. The scripts in `too
 not use Blender and are under the repository's own notice.
 
 ### Animation [D15, D85]
+
+The library and the two bone maps are in `assets/animation/`. They are not trial assets: the
+library is CC0 and the maps are the project's own.
 
 Humanoids share the Quaternius Universal Animation Library (CC0; made without AI, by its
 author's statement), starting with its free tier of 43 animations. Godot drops `_Loop` from an animation's name and marks it as

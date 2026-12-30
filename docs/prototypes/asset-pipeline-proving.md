@@ -16,7 +16,8 @@ progress.
 ## Step 1: the batch command
 
 Done. `tools/assets/make_mesh.py` runs the chain for one asset and writes its lock entry. It was
-run on one prop and one humanoid, neither touched by hand:
+run on one prop and one humanoid. Neither asset was touched by hand, and both were made again
+from the start after the command was changed in review, with the same result:
 
 | Asset          | Kind     | Seed | Time  | Result                                              |
 | -------------- | -------- | ---- | ----- | --------------------------------------------------- |
@@ -34,14 +35,22 @@ Findings:
   0.55, 0.40, 0.30 for the barrel). The texture is fully filled, so this is what the model
   produced, not holes in the bake as was guessed for the trial's monster. The clean-up carries
   the dark colour over faithfully. It now also blocks judging humanoids.
-- Three causes of the darkening are ruled out. It does not follow the seed: the same picture
-  with mesh seed 52 gave the same near-black figure. It is not a plain colour-space mistake:
+- Three causes of the darkening are ruled out. It does not follow the seed: the guard's picture
+  was given to the mesh step by hand with seed 52, outside the batch command and not kept, and
+  gave the same near-black figure. (The command has since got `--mesh-seed` for such tries.) It is not a plain colour-space mistake:
   the barrel's colours match its picture, and the guard's median colour is darker than its
   picture converted to linear light would be. And the model did not judge the guard to be
   metal (its metallic texture is zero throughout). What is left is the subject: both dark
   results, this guard and the trial's monster, are muted, dark-clothed or dark-skinned figures.
   Lighter pictures, or putting the picture's colours back onto the mesh, are the next tries.
 - The port writes the mesh a second time as a 109 MB text file. The command deletes it.
+- Godot does not always import a file again when its import settings change a moment after it
+  read them. The remade guard came out without its bone map and stood still in the scene,
+  though its settings named the map. The command now removes Godot's imported copy before the
+  second import and stops if Godot does not write it again.
+- A Blender script that raises an error still ends as a success unless Blender is started with
+  `--python-exit-code`. The command now passes it, removes each step's files before the step
+  runs, and stops when a step has not written them.
 
 ## Steps 2 to 8
 

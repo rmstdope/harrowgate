@@ -190,7 +190,8 @@ real test.
 The rigged humanoid plays a shared animation library in Godot with no edit made for the
 character. `assets/trial/review/humanoid_warrior_animations.png` shows the library's own
 mannequin above the generated warrior, both frozen at the same moment of idle, walk, jog, sword
-attack, hit, roll, spell and death. To watch them move:
+attack, hit, roll, spell and death. The scene has since been given more figures and the props.
+To watch them move:
 
 ```sh
 godot --path . prototypes/asset_trial/animation_sheet.tscn
@@ -200,7 +201,7 @@ The library is the free tier of the Quaternius Universal Animation Library:
 
 | What      | Record                                                                         |
 | --------- | ------------------------------------------------------------------------------ |
-| File      | `assets/trial/animation/ual1_standard.glb`, from `Universal Animation Library[Standard].zip` |
+| File      | `assets/animation/ual1_standard.glb` (moved from `assets/trial/animation/` after the trial), from `Universal Animation Library[Standard].zip` |
 | Source    | https://quaternius.itch.io/universal-animation-library, downloaded 2026-12-30  |
 | Licence   | CC0 1.0, stated on the page and in the pack's `License.txt`, kept beside the file |
 | Made with | No AI, by the author's statement (see `docs/research/ai-asset-licences.md`)     |
@@ -210,7 +211,7 @@ The library is the free tier of the Quaternius Universal Animation Library:
 How it is wired:
 
 - Each of the two files has a bone map to Godot's humanoid profile, set in its import settings
-  under the skeleton's *Retarget* heading: `assets/trial/animation/ual_bone_map.tres` for the
+  under the skeleton's *Retarget* heading: `assets/animation/ual_bone_map.tres` for the
   library and `generated_humanoid_bone_map.tres` for every character the rigging script makes.
   The second is the same for all of them, because the script names the bones itself.
 - The generated character also has *Fix Silhouette* on, because it stands in an A-pose.
