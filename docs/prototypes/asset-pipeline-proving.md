@@ -1,11 +1,11 @@
 # Proving the 3D pipeline
 
-The work D88 asks for before the 3D pipeline moves into Content Studio. The pipeline itself is
+The work D90 asks for before the 3D pipeline moves into Content Studio. The pipeline itself is
 described in `../asset-pipeline.md`; what the earlier trial found is in
 `asset-pipeline-trial.md`. This file is the record of the proving, step by step. It is in
 progress.
 
-## What "proven" means [D88]
+## What "proven" means [D90]
 
 - Humanoids: at least nine of twelve (a plain, a robed, a bulky and a slight one, three seeds
   each) are rigged and animated with no manual step, and the navigator accepts how they look.

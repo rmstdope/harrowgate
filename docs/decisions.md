@@ -713,7 +713,7 @@ looked at.
 
 ## Round 19: proving the 3D pipeline (2026-12-30)
 
-### DNEW. The 3D pipeline is proven in Harrowgate before it moves to Content Studio
+### D90. The 3D pipeline is proven in Harrowgate before it moves to Content Studio
 
 The pipeline is proven first, in Harrowgate's `tools/`, and its move into Content Studio [D58]
 starts only after that. It counts as proven when:

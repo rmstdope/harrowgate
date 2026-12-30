@@ -3,7 +3,7 @@
 Reasons are in `decisions.md` (numbers in brackets). Licence evidence is in
 `research/ai-asset-licences.md`; the rigging design is in `research/blender-agent-rigging.md`.
 The 3D steps are the ones the D51 trial arrived at [D85], and are being proven before they move
-into Content Studio [D88]. Two humanoids have been through all of
+into Content Studio [D90]. Two humanoids have been through all of
 them; props and one monster have gone as far as clean-up and import. Only a humanoid can be
 rigged and animated. The measurements and findings are in
 `prototypes/asset-pipeline-trial.md`.
@@ -209,4 +209,4 @@ Stylised, low-detail 3D with hand-painted-looking textures, viewed from a distan
 
 The list is under "Left open by the asset pipeline trial" in `open-questions.md`. In short: the
 rigging pass rate, the style of the concept images, other body types and the triangle budgets.
-They are being worked through in `prototypes/asset-pipeline-proving.md` [D88].
+They are being worked through in `prototypes/asset-pipeline-proving.md` [D90].
