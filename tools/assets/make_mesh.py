@@ -29,7 +29,10 @@ from typing import Callable
 
 import lock
 
-KINDS = {"prop": 3000, "humanoid": 12000, "creature": 12000}
+# The triangles of a finished mesh [D94]. A prop's count is the trial's and is not decided.
+KINDS = {"prop": 3000, "humanoid": 6000, "creature": 6000}
+# The side of a finished mesh's colour texture, in pixels [D94].
+CLEAN_TEXTURE = 512
 BONE_MAP = "res://assets/animation/generated_humanoid_bone_map.tres"
 MODELS = [
     {"step": "concept", "name": "FLUX.2 [klein] 4B", "licence": "Apache-2.0"},
@@ -206,7 +209,7 @@ def steps(
                 BLENDER
                 + [str(tools / "blender/normalise.py"), "--", at(coloured), at(solid), at("clean.glb")]
                 + ["--height", str(job.height), "--triangles", str(job.triangle_count())]
-                + ["--turn", str(job.turn)]
+                + ["--turn", str(job.turn), "--texture", str(CLEAN_TEXTURE)]
             ],
             made("clean.glb"),
         ),
@@ -275,7 +278,12 @@ def take_number(job: Job, entries: dict) -> int:
 
 def entry(job: Job, files: list[str], today: str, take: int = 1) -> dict:
     """The lock entry of a finished job, without its checksums."""
-    clean = {"height": job.height, "triangles": job.triangle_count(), "turn": job.turn}
+    clean = {
+        "height": job.height,
+        "triangles": job.triangle_count(),
+        "turn": job.turn,
+        "texture": CLEAN_TEXTURE,
+    }
     mesh: dict = dict(MESH)
     if job.seed_of_the_mesh() != job.seed:
         mesh["seed"] = job.seed_of_the_mesh()

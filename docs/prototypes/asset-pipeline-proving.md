@@ -277,13 +277,38 @@ Findings:
 - The simplified shapes survive the mesh step and the clean-up, and the figure rigs.
 - The picture came out with the arms straight out, not halfway down as asked. The rig coped.
 - **A pale ground shadow passes the cut-out**, though the words ask for none, and the mesh model
-  builds a white slab under the feet from it. The cut-out has to remove it.
+  builds a white slab under the feet from it. The cut-out has to remove it. It does now: see
+  below.
 - The look is quite clay-like. The navigator keeps it for now; whether it is the look in D14 is
   still open [D93].
 - The guard's colours are the fault in the reference comparison above: its surface median is
   55, 26, 8 before the colour step and 192, 112, 33 after, against 128, 129, 93 in the picture.
   On 27% of the surface a colour would pass full and was paled, against about 5% on the first
   guard, so the rule in D91 that a point keeps its hue fails for a quarter of this surface.
+
+### The cut-out takes the ground shadow, and the budget is followed
+
+`tools/assets/cut_out.py` now counts as background the pale, colourless grey that runs on from
+the white round the subject. On the styled guard's picture that is 2.8% more of the picture, on
+the styled barrel's 1.0%, and on the three earlier pictures tried 0.1%, which is their fringe.
+Pale grey or white inside the subject is kept, and so is a pale part with colour, such as skin.
+A pale grey garment that touches the background would be taken; none has been tried.
+
+The batch command now makes a 512-pixel texture and, for a humanoid or a creature, 6,000
+triangles [D94]. The two styled assets were remade from the cut-out with seed 52 and 41 as
+before; the mesh step gave new meshes, because its picture changed.
+
+- **The styled guard has no slab**, and it rigs at 6,000 triangles: every pose on the sheet
+  reads as before. The colour step lined it up at 0.87; its surface median is 127, 117, 84
+  against the picture's 124, 126, 87.
+- **The styled barrel has no slab, and it is worse than before in two ways.** The colour step
+  gave its hoops the brown of the wood, though it lined up at 0.97: the hoops are narrow bands,
+  and a line-up a little off in height mixes them with the wood beside them. And the cleaned
+  mesh at 3,000 triangles has dents on its staves that the earlier one did not. The earlier
+  mesh, from the same seed, came out with grey hoops. So the colour step is not yet safe on
+  narrow bands, and one seed does not settle a prop.
+- The first guard and the first barrel were not remade: they have 12,000 and 3,000 triangles
+  and 1,024-pixel textures, as their lock entries say.
 
 ## Step 7: a quadruped
 

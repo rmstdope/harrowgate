@@ -77,9 +77,11 @@ class Planning(unittest.TestCase):
 
     def test_a_kind_has_its_own_triangle_count_unless_one_is_given(self) -> None:
         self.assertEqual(job().triangle_count(), 3000)
-        self.assertEqual(job(kind="humanoid").triangle_count(), 12000)
+        self.assertEqual(job(kind="humanoid").triangle_count(), 6000)
+        self.assertEqual(job(kind="creature").triangle_count(), 6000)
         self.assertEqual(job(triangles=500).triangle_count(), 500)
         clean = make_mesh.steps(job(triangles=500, turn=-90.0), ROOT, TRELLIS)[5].commands[0]
+        self.assertEqual(clean[clean.index("--texture") + 1], "512")
         self.assertEqual(clean[clean.index("--triangles") + 1], "500")
         self.assertEqual(clean[clean.index("--turn") + 1], "-90.0")
         self.assertEqual(clean[clean.index("--height") + 1], "0.7")
@@ -130,7 +132,9 @@ class Recording(unittest.TestCase):
         self.assertEqual(entry["seed"], 31)
         self.assertEqual(entry["take"], 2)
         self.assertEqual(entry["inputs"]["text"], "A wooden chest.")
-        self.assertEqual(entry["inputs"]["clean"], {"height": 0.7, "triangles": 3000, "turn": 0.0})
+        self.assertEqual(
+            entry["inputs"]["clean"], {"height": 0.7, "triangles": 3000, "turn": 0.0, "texture": 512}
+        )
         self.assertNotIn("rig", entry["inputs"])
         self.assertEqual([model["step"] for model in entry["models"]], ["concept", "mesh", "mesh"])
         self.assertEqual(entry["edits"], "none")

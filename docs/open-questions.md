@@ -23,8 +23,7 @@ end of `prototypes/asset-pipeline-trial.md`. It did not answer these:
 - The humanoid rigging pass rate: two humanoids were rigged, both without help. A robed, a bulky and a slight
   character are the test, and with them whether the rented-GPU fallback is needed [D53].
 - Whether the look the working wording gives is the look in D14 [D93]. The navigator keeps the
-  wording for now. A pale ground shadow still passes the cut-out and becomes a slab under the
-  feet (`prototypes/asset-pipeline-proving.md`, step 2).
+  wording for now.
 - Why the monster's generated texture has large dark patches.
 - Rigging anything that is not a humanoid [D54].
 - A prop's triangle count, and whether a baked normal map is missed in the game. Step 8 of
