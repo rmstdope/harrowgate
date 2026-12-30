@@ -108,8 +108,9 @@ Rules for each step:
   the same way with its own bone map. Godot then plays the library's animations on the
   character as they are.
 
-The scripts in `tools/blender/` are under the GPL, with their own licence file [D55]. The file
-has not been added yet.
+The scripts in `tools/blender/` are under the GNU General Public License, version 3 or later,
+with the licence text in `tools/blender/LICENSE` [D55, D86]. The scripts in `tools/assets/` do
+not use Blender and are under the repository's own notice.
 
 ### Animation [D15, D85]
 
@@ -179,5 +180,5 @@ Stylised, low-detail 3D with hand-painted-looking textures, viewed from a distan
 ## Open
 
 The list is under "Left open by the asset pipeline trial" in `open-questions.md`. In short: the
-rigging pass rate, the style of the concept images, other body types, the triangle budgets, a
-batch script that also writes the lock entry, and the licence file for the Blender scripts.
+rigging pass rate, the style of the concept images, other body types, the triangle budgets, and
+a batch script that also writes the lock entry.

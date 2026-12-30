@@ -7,4 +7,5 @@ holder.
 Third-party components keep their own licences:
 
 - addons/gut: GUT, MIT licence. See addons/gut/LICENSE.md.
-- tools/blender (when present): GNU General Public License. See the licence file in that folder.
+- tools/blender: the project's own Blender scripts, under the GNU General Public License,
+  version 3 or later. See tools/blender/LICENSE.

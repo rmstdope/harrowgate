@@ -658,3 +658,12 @@ D53 stays. The test is made on the slice's first real characters instead.
 Why: the trial's question was whether the chain works at all on this machine with allowed
 licences, and it does. How often it works, and how it looks in the game's own style, can only
 be learnt on characters that are meant to be kept, and trial art would be made twice.
+
+### D86. The Blender scripts are under GPL version 3 or later
+
+The scripts in `tools/blender/` are licensed under the GNU General Public License, version 3 or
+later. D55 said GPL without a version. The licence text is `tools/blender/LICENSE`, and each
+script names the licence in its first lines.
+
+Why: it is the licence Blender itself is distributed under, so scripts written against its
+Python interface are compatible with it whatever a later Blender version does.

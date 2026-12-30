@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Henrik Kurelid. See LICENSE in this folder.
 """Shared by the review scripts: renders the scene from given sides into one contact sheet."""
 
 import math
