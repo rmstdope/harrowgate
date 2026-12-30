@@ -739,7 +739,10 @@ may still change shape, or may need a rented GPU, would mean building it twice.
 
 The pipeline D85 made the starting one gets a step: straight after the mesh step, the
 brightness of the mesh's colour is moved onto the brightness of the concept picture it was made
-from, with each point keeping its hue. It runs for every asset, and the lock entry records it.
+from. A point keeps its hue, with one exception: where scaling its colours alike would take
+one of them past full, the point is paled towards grey just enough to fit, so its brightness
+holds and its hue weakens (about 5% of the first figure's surface). It runs for every asset,
+and the lock entry records it.
 
 Why: the mesh model paints some subjects about ten times too dark, with the detail kept, and
 nothing can be judged on a black figure. The picture is what was looked at and approved, so
