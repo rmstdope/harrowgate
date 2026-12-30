@@ -188,7 +188,7 @@ func test_pushing_at_an_angle_slides_along_each_wall_more_slowly() -> void:
 
 func test_the_front_keeps_the_way_pushed_while_sliding() -> void:
 	hero.position = Vector3(REACH, 0.0, -3.0)
-	Play.key(KEY_S, true)
+	Play.stick(Vector2.DOWN)
 	await wait_physics_frames(10)
 	var front: Vector3 = -hero.global_basis.z
 	assert_almost_eq(front, Vector3(1.0, 0.0, 1.0).normalized(), Vector3.ONE * 0.001)
@@ -212,6 +212,9 @@ func test_the_hero_stops_in_a_corner() -> void:
 	await wait_physics_frames(10)
 	# The physics safety margin lets it shift by a millimetre or so.
 	assert_almost_eq(hero.position, from, Vector3.ONE * 0.005)
+	Play.let_go()
+	Play.stick(Vector2.RIGHT)
+	await wait_physics_frames(2)
 	assert_almost_eq(
 		-hero.global_basis.z, Vector3(1.0, 0.0, -1.0).normalized(), Vector3.ONE * 0.001
 	)
@@ -233,12 +236,19 @@ func test_the_hero_never_leaves_the_floor() -> void:
 		assert_eq(hero.position.y, 0.0, "direction %d" % step)
 
 
-func test_the_one_line_of_text_is_in_the_top_left_corner() -> void:
+func test_the_three_lines_of_text_are_in_the_top_left_corner() -> void:
 	var labels: Array[Node] = room.find_children("*", "Label", true, false)
 	assert_eq(labels.size(), 1)
 	assert_eq(room.find_children("*", "Label3D", true, false).size(), 0)
 	var line: Label = labels[0]
-	assert_eq(line.text, "Move: W A S D or left stick")
+	assert_eq(
+		line.text,
+		(
+			"Move: W A S D or left stick\n"
+			+ "Aim: mouse or right stick (let go of the stick to lock on)\n"
+			+ "Attack: left mouse button, X or right trigger (hold to keep attacking)"
+		)
+	)
 	assert_eq(line.position, Vector2(16.0, 12.0))
 	assert_eq(line.get_theme_color("font_color"), Color.WHITE)
 	assert_eq(line.get_theme_color("font_outline_color"), Color.BLACK)

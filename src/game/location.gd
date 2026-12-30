@@ -4,6 +4,7 @@ extends Node3D
 ## the hero [D14]. The scene is built in code.
 
 const HERO: CombatantDefinition = preload("res://data/combatants/placeholder_hero.tres")
+const DUMMY: CombatantDefinition = preload("res://data/combatants/placeholder_humanoid.tres")
 
 ## Half the floor's side, in metres.
 const HALF_FLOOR: float = 18.0
@@ -29,11 +30,19 @@ const BLOCKS: Dictionary[Vector2, Vector2] = {
 	Vector2(-13.0, -9.0): Vector2(1.0, 1.0),
 	Vector2(3.0, 12.0): Vector2(2.4, 1.2),
 }
+## Where each practice dummy stands, as x and z.
+const DUMMIES: Array[Vector2] = [Vector2(4.0, -4.2), Vector2(-6.0, -0.5), Vector2(-3.6, -3.4)]
+## Seconds after the last one is beaten before all stand again, and how far the hero must then be
+## from each place, in metres.
+const RETURN_AFTER: float = 1.5
+const RETURN_CLEARANCE: float = 1.0
 const WALL_COLOR: Color = Color(0.3, 0.31, 0.33)
 const BLOCK_COLOR: Color = Color(0.43, 0.4, 0.36)
 const BACKGROUND_COLOR: Color = Color(0.12, 0.13, 0.15)
 
 const MOVE_HINT: String = "Move: W A S D or left stick"
+const AIM_HINT: String = "Aim: mouse or right stick (let go of the stick to lock on)"
+const ATTACK_HINT: String = "Attack: left mouse button, X or right trigger (hold to keep attacking)"
 
 ## Two-metre squares on the floor, so that movement and distance can be read.
 const FLOOR_SHADER: String = """
@@ -52,6 +61,9 @@ void fragment() {
 var hero: Hero
 var camera: FollowCamera
 
+## Seconds since the last enemy was beaten.
+var _all_beaten_for: float = 0.0
+
 
 func _ready() -> void:
 	_build_floor()
@@ -60,13 +72,30 @@ func _ready() -> void:
 	_build_light()
 	_build_camera()
 
-	hero = Hero.new(HERO)
+	hero = Hero.new(HERO, Dice.new(randi()))
 	hero.name = "Hero"
 	hero.screen_yaw = camera.rotation.y
 	add_child(hero)
 	camera.follow(hero)
+	_build_dummies()
 
 	_build_text()
+
+
+## The room's enemies stand again, all together, once all are beaten.
+func _physics_process(delta: float) -> void:
+	if not hero.targets.all(func(enemy: Enemy) -> bool: return enemy.is_beaten()):
+		_all_beaten_for = 0.0
+		return
+	_all_beaten_for += delta
+	if _all_beaten_for < RETURN_AFTER or not hero.targets.all(_is_clear_of_hero):
+		return
+	for enemy: Enemy in hero.targets:
+		enemy.stand_again()
+
+
+func _is_clear_of_hero(enemy: Enemy) -> bool:
+	return hero.position.distance_to(enemy.position) >= RETURN_CLEARANCE
 
 
 func _build_floor() -> void:
@@ -97,6 +126,17 @@ func _build_blocks() -> void:
 	for at: Vector2 in BLOCKS:
 		number += 1
 		_add_standing("Block%d" % number, at, BLOCKS[at], BLOCK_HEIGHT, BLOCK_COLOR)
+
+
+func _build_dummies() -> void:
+	for at: Vector2 in DUMMIES:
+		var dummy: PracticeDummy = PracticeDummy.new(DUMMY)
+		dummy.name = "Dummy%d" % (hero.targets.size() + 1)
+		dummy.position = Vector3(at.x, 0.0, at.y)
+		# Facing down the screen.
+		dummy.rotation.y = camera.rotation.y + PI
+		add_child(dummy)
+		hero.targets.append(dummy)
 
 
 func _add_wall(title: String, at: Vector2, ground: Vector2, height: float) -> void:
@@ -160,7 +200,7 @@ func _build_text() -> void:
 	var layer: CanvasLayer = CanvasLayer.new()
 	add_child(layer)
 	var line: Label = Label.new()
-	line.text = MOVE_HINT
+	line.text = "\n".join([MOVE_HINT, AIM_HINT, ATTACK_HINT])
 	line.position = Vector2(16.0, 12.0)
 	line.add_theme_color_override("font_color", Color.WHITE)
 	line.add_theme_color_override("font_outline_color", Color.BLACK)

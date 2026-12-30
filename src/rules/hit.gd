@@ -40,6 +40,12 @@ func stop() -> void:
 	_settled = true
 
 
+## The damage that gets past the target's armour, also beyond the hit points it has left. What
+## the players are shown; what is lost is [member damage_taken].
+func damage_past_armour() -> int:
+	return maxi(damage - target.armour, 0)
+
+
 ## Gives the target the damage, less armour, and returns the hit points lost. Only the first call
 ## does anything, and none does once the hit is stopped.
 func apply() -> int:

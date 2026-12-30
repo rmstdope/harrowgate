@@ -38,6 +38,14 @@ func test_a_telegraphed_attack_can_be_dodged() -> void:
 	_assert_stopped(Defence.dodge)
 
 
+## What the players are shown: it is not held down to the hit points that were left.
+func test_the_damage_past_armour_is_counted_beyond_the_hit_points_left() -> void:
+	var target: Combatant = _target()
+	assert_eq(Hit.new(target, HIT_POINTS + 7, true).damage_past_armour(), HIT_POINTS + 7 - ARMOUR)
+	assert_eq(Hit.new(target, ARMOUR, true).damage_past_armour(), 0)
+	assert_eq(Hit.new(target, 0, true).damage_past_armour(), 0)
+
+
 func _assert_stopped(defend: Callable) -> void:
 	var target: Combatant = _target()
 	var hit: Hit = Hit.telegraphed(target, DICE_COUNT, DICE_SIDES, Dice.new(1))
