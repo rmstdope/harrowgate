@@ -81,11 +81,29 @@ Key clauses:
 - `trellis-mac` README, https://github.com/shivampkumar/trellis-mac [P]: "**DINOv3**: Meta custom
   license (gated, review before commercial use)" and "**RMBG-2.0**: CC BY-NC 4.0 (non-commercial;
   commercial use requires a license from BRIA)".
-- DINOv3 licence, https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md [P]: "You are
-  granted a non-exclusive, worldwide, non-transferable and royalty-free limited license ... to
-  use, reproduce, distribute, copy, create derivative works of, and make modifications to the
-  DINO Materials." I found no non-commercial restriction in the parts I read, but did not read
-  every clause.
+- DINOv3 licence, https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md [P, read in
+  full on 2026-12-30, the version "Last Updated: August 19, 2025"]:
+  - The grant (1.a): "a non-exclusive, worldwide, non-transferable and royalty-free limited
+    license ... to use, reproduce, distribute, copy, create derivative works of, and make
+    modifications to the DINO Materials." There is no non-commercial clause and no revenue cap
+    anywhere in the text.
+  - It claims nothing over what the model helps produce. The redistribution terms (1.b.i) apply
+    to "DINO Materials, and any derivative works thereof", which are the model, code and
+    documentation. The game ships none of those.
+  - Prohibited uses (1.b.v): "activities subject to the International Traffic in Arms
+    Regulations (ITAR) or end uses prohibited by Trade Controls, including those related to
+    military or warfare purposes, nuclear industries or applications, espionage, or the
+    development or use of guns or illegal weapons." [I] This is about real-world end uses under
+    export law, not about what a game depicts.
+  - What MIT and Apache 2.0 do not have: Meta "may modify this Agreement from time to time",
+    effective immediately (8); Meta may terminate on breach, after which "you shall delete and
+    cease use of the DINO Materials" (6); the licensee "will indemnify and hold harmless Meta
+    from and against any claim by any third party arising out of or related to your use or
+    distribution of the DINO Materials" (5.b); the licence ends if the licensee sues Meta or
+    anyone else claiming that the materials, "outputs or results" infringe (5.b); the licence is
+    non-transferable; California law and courts (7).
+  - [I] It permits commercial use of the model and of what is made with it. It is not one of the
+    three licences the pipeline allows, so using it needs a recorded exception.
 - Hunyuan3D 2.1, https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1/blob/main/LICENSE [P, read in
   full]:
   - "THIS LICENSE AGREEMENT DOES NOT APPLY IN THE EUROPEAN UNION, UNITED KINGDOM AND SOUTH KOREA
@@ -415,7 +433,7 @@ Could not be verified from a primary source during this research:
 - Whether the Stable Audio 3 cards also bind users to the Gemma Terms of Use for a bundled
   component, as the Medium card mentions.
 - Licences of the Metal replacements in the TRELLIS.2 Mac port (`mtldiffrast`, `mtlbvh`,
-  `mtlmesh`, `mtlgemm`) and of nvdiffrec; the full DINOv3 licence text.
+  `mtlmesh`, `mtlgemm`) and of nvdiffrec.
 - Actual behaviour on an M5 Pro. Apple Silicon support for TripoSG, Pixal3D, Step1X-3D, Kimodo,
   Qwen3-TTS, DiffRhythm, HeartMuLa, YuE v1 and exact memory use of Z-Image and Qwen-Image on MLX.
 - Training data of Hunyuan3D, TripoSG, Pixal3D, the image models, ACE Music v1 Flash, DiffRhythm,
