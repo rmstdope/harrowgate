@@ -137,6 +137,8 @@ Rules for each step:
   matching of D91. The measurements and limits are in `prototypes/asset-pipeline-proving.md`.
 - **Solid and clean-up.** The generated mesh cannot be reduced or skinned as it is. Only the
   base colour is carried over; the material is plain and matt, and no normal map is baked. The
+  generated material's metallic value is taken out before the bake, because it dims the colour
+  the bake reads. The
   budget is a 512-pixel texture for every asset and 6,000 triangles for a humanoid or a creature
   [D94]; a prop's count is not decided. The batch command does not follow it yet: it still makes
   1,024 pixels, 12,000 triangles for a humanoid or a creature and 3,000 for a prop, and the rig has only been

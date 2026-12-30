@@ -229,12 +229,23 @@ What it does not do:
   different picture on each side of such a shape would not be safe.
 - **It reads a mesh of one part with one texture**, which is what the mesh step makes.
 
-One thing seen on the sheets is not the colour step's. The styled guard's jacket is olive on
-the sheet of the generated mesh and much darker on the sheet of the cleaned mesh. The median
-of the cleaned mesh's texture is 108, 72, 55 where the coloured mesh has 125, 118, 80; for
-the other three the two agree within 5. The sheets before this change show the same loss, so
-it happens in the clean-up, and it was hidden while the jacket was dark brown anyway. Its cause
-has not been looked for.
+### The clean-up was darkening what the model calls metal
+
+One thing seen on the sheets was not the colour step's. The styled guard's jacket was olive on
+the sheet of the generated mesh and near black on the sheet of the cleaned mesh: the median of
+the cleaned mesh's texture was 108, 72, 55 where the coloured mesh had 125, 118, 80. The sheets
+from before the colour change show the same loss, hidden while the jacket was dark brown anyway.
+
+The cause is in the clean-up's bake. The mesh model gives its material a picture of how metallic
+each place is, and the colour the bake reads is dimmed where that is high. The model had marked
+the padded jacket, and the barrels' hoops, as metal. `tools/blender/normalise.py` now takes the
+metallic value out of the generated material before it bakes, so the base colour comes through
+as it is. The four assets were remade from the clean-up: the styled guard's jacket is olive on
+every sheet, and the first barrel's hoops are dark grey, not black.
+
+This was a third cause of dark assets, beside the model and the port, and it was there through
+the trial and step 1. How much of the first guard's blackness it accounts for was not measured.
+The warrior, the chest, the monster and the wolf were not remade.
 
 ## Step 2: style
 
