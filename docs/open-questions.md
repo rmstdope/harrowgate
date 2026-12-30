@@ -22,13 +22,14 @@ end of `prototypes/asset-pipeline-trial.md`. It did not answer these:
 
 - The humanoid rigging pass rate: two humanoids were rigged, both without help. A robed, a bulky and a slight
   character are the test, and with them whether the rented-GPU fallback is needed [D53].
-- How to get the look in D14 from the image model. All three concept images came out as inked
-  cartoons with outlines, whatever the prompt said. Describing the picture as a 3D render has
-  since removed them; the look is not yet approved (`prototypes/asset-pipeline-proving.md`).
+- Whether the look the working wording gives is the look in D14 [D93]. The navigator keeps the
+  wording for now. A pale ground shadow still passes the cut-out and becomes a slab under the
+  feet (`prototypes/asset-pipeline-proving.md`, step 2).
 - Why the monster's generated texture has large dark patches.
 - Rigging anything that is not a humanoid [D54].
-- Whether a baked normal map is missed in the game, and the triangle budgets. Step 8 of
-  `prototypes/asset-pipeline-proving.md` recommends answers; the navigator has not chosen.
+- A prop's triangle count, and whether a baked normal map is missed in the game. Step 8 of
+  `prototypes/asset-pipeline-proving.md` recommends 1,500 and no normal map; the navigator has
+  not chosen [D94].
 - Whether the free tier of the animation library is enough. It has no parry and no shield
   animation, which the held parry needs [D82].
 - Which MIT background remover to use when a concept image does not come on plain white.

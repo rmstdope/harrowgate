@@ -126,7 +126,7 @@ Rules for each step:
   already have a transparent background when it reaches the mesh step.
 - **Mesh.** The port lives beside the repository (`../trellis-mac`, or where `$TRELLIS_MAC`
   says) and needed four fixes to build, listed in the trial document.
-- **Colour [D91].** The mesh step paints some subjects many times too dark, and the model gets
+- **Colour [D91, D95].** The mesh step paints some subjects many times too dark, and the model gets
   hues wrong; part of the darkness is the Mac port's. Straight after the
   mesh step, `tools/assets/match_colour.py` moves the brightness of the mesh's surface onto the
   brightness of the picture it was made from. A point keeps its hue unless that would take a
@@ -134,7 +134,10 @@ Rules for each step:
   correct hue. The measurements and limits are in `prototypes/asset-pipeline-proving.md`.
 - **Solid and clean-up.** The generated mesh cannot be reduced or skinned as it is. Only the
   base colour is carried over; the material is plain and matt, and no normal map is baked. The
-  trial used 12,000 triangles for a character and 3,000 for a prop; these are not yet a budget.
+  budget is a 512-pixel texture for every asset and 6,000 triangles for a humanoid or a creature
+  [D94]; a prop's count is not decided. The batch command does not follow it yet: it still makes
+  1,024 pixels, 12,000 triangles for a humanoid or a creature and 3,000 for a prop, and the rig has only been
+  run at 12,000.
 - **Rig.** One skeleton for every humanoid: 22 bones named as Godot's humanoid profile names
   them, no fingers and no face. Joints are found from the mesh's shape; where clothes hide the
   shape (shoulders under sleeves) they are placed by proportion. The weights are Blender's
@@ -218,12 +221,21 @@ file, so the check works in CI, which does not download the large files.
 Not covered: `audio/` and other content Content Studio writes, which its own locks record. The
 entry does not yet record the versions of the tools used (Blender, the TRELLIS port).
 
-## Style [D14]
+## Style [D14, D93]
 
 Stylised, low-detail 3D with hand-painted-looking textures, viewed from a distant fixed camera.
+
+A concept picture is asked for as a render of a 3D model, which keeps the image model from
+drawing ink outlines. These words follow the words for the subject. They are the working
+wording: the navigator keeps them for now and has not yet approved the look [D93]:
+
+> Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified
+> forms, large simple shapes, lineless, soft ambient light, no cast shadow.
+
+The batch command does not add them; whoever writes the prompt does.
 
 ## Open
 
 The list is under "Left open by the asset pipeline trial" in `open-questions.md`. In short: the
-rigging pass rate, the style of the concept images, other body types and the triangle budgets.
+rigging pass rate, the approval of the look, other body types and a prop's triangle count.
 They are being worked through in `prototypes/asset-pipeline-proving.md` [D90].
