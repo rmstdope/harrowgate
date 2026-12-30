@@ -1,0 +1,91 @@
+<!doctype html>
+<!--
+  A starter sheet for one round of concept sketches (skills/agree-experience, "Sketching the idea
+  first"; the agreed look is docs/ui/cb-icwi-concept-sketches.html). Copy it to the scratchpad as
+  <id>-sketches-<round>.html, set TITLE and IDEAS, and replace each idea's draw function. Two to
+  four ideas, never one and never more. Set AGREED to the agreed idea's letter only for the copy
+  kept in docs/ui/: it circles that idea in red and writes "agreed" beside it.
+
+  The look is marker on a whiteboard: wobbly doubled strokes, a handwriting typeface, real words on
+  the screen, one blue accent plus hatched fill for what the idea is about, red notes and arrows in
+  the margin. Rectangles and words only; no styling, no exact sizes.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sketches, round 1 · A monster marks the ground, then strikes it</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#fdfcf8;font-family:system-ui,sans-serif;color:#222}
+  header{padding:14px 20px;border-bottom:1px solid #ddd;background:#fff}
+  h1{margin:0;font-size:18px} p{margin:4px 0 0;font-size:13px;color:#555}
+  /* One idea above the other, each at full width, so a sheet reads on a narrow screen (cb-395b). */
+  main{padding:20px;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+  svg{display:block;width:100%;height:auto;background:#fffef9;border:1px solid #e6e2d6;border-radius:4px}
+</style>
+<script>
+// The hand-drawn helper. Every stroke is drawn twice with a little jitter; the seed is fixed so a
+// sheet looks the same each time it is opened.
+const BLUE = '#1971c2', RED = '#c92a2a', INK = '#1e1e1e';
+function Sketch(svg, o){ this.svg = svg; this.o = Object.assign({stroke: INK, w: 2.4, jit: 1.4, double: true, font: "'Caveat', cursive"}, o || {}); this.seed = 7; }
+Sketch.prototype.r = function(){ this.seed = (this.seed * 9301 + 49297) % 233280; return this.seed / 233280 - 0.5; };
+Sketch.prototype.add = function(tag, attrs, text){ const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; this.svg.appendChild(e); return e; };
+Sketch.prototype.line = function(x1, y1, x2, y2, o){ o = Object.assign({}, this.o, o || {}); for (let p = 0; p < (o.double ? 2 : 1); p++){ const j = o.jit, mx = (x1 + x2) / 2 + this.r() * j * 2, my = (y1 + y2) / 2 + this.r() * j * 2; this.add('path', {d: `M${x1 + this.r() * j},${y1 + this.r() * j} Q${mx},${my} ${x2 + this.r() * j},${y2 + this.r() * j}`, fill: 'none', stroke: o.stroke, 'stroke-width': o.w * (p ? 0.7 : 1), 'stroke-linecap': 'round', opacity: p ? 0.6 : 1}); } };
+Sketch.prototype.rect = function(x, y, w, h, o){ this.line(x, y, x + w, y, o); this.line(x + w, y, x + w, y + h, o); this.line(x + w, y + h, x, y + h, o); this.line(x, y + h, x, y, o); };
+Sketch.prototype.hachure = function(x, y, w, h, color, gap){ gap = gap || 8; for (let i = -h; i < w; i += gap){ const ax = Math.max(x, x + i), ay = y + Math.max(0, -i), bx = Math.min(x + w, x + i + h), by = y + Math.min(h, w - i); this.line(ax, ay, bx, by, {stroke: color || BLUE, w: 1.3, double: false, jit: 0.8}); } };
+Sketch.prototype.text = function(x, y, s, o){ o = Object.assign({size: 22, fill: this.o.stroke, anchor: 'start'}, o || {}); this.add('text', {x, y, 'font-family': this.o.font, 'font-size': o.size, fill: o.fill, 'text-anchor': o.anchor}, s); };
+Sketch.prototype.arrow = function(x1, y1, x2, y2, o){ this.line(x1, y1, x2, y2, o); const a = Math.atan2(y2 - y1, x2 - x1); this.line(x2, y2, x2 - 12 * Math.cos(a - 0.5), y2 - 12 * Math.sin(a - 0.5), o); this.line(x2, y2, x2 - 12 * Math.cos(a + 0.5), y2 - 12 * Math.sin(a + 0.5), o); };
+Sketch.prototype.note = function(x, y, s){ this.text(x, y, s, {fill: RED}); };
+// A loose hand-drawn loop, squarish so it takes in a box's corners: the kept sheet's mark on the agreed idea.
+Sketch.prototype.ring = function(cx, cy, rx, ry){ const f = t => Math.sign(t) * Math.pow(Math.abs(t), 0.3); let d = ''; for (let a = 0; a <= 6.75; a += 0.12){ const k = 1 + this.r() * 0.025 + (a > 6.3 ? 0.04 : 0); d += (a ? ' L' : 'M') + (cx + rx * k * f(Math.cos(a))) + ',' + (cy + ry * k * f(Math.sin(a))); } this.add('path', {d, fill: 'none', stroke: RED, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}); };
+</script></head><body>
+<header><h1 id="title"></h1><p>Rough sketches of the idea. Which idea do we build on?</p></header>
+<main id="sheet"></main>
+<script>
+// ---- Edit from here --------------------------------------------------------------------------
+const TITLE = 'A monster marks the ground, then strikes it';
+const AGREED = 'C';
+function hero(s,x,y){ s.rect(x-13,y-46,26,46); s.text(x,y+20,'hero',{size:18,anchor:'middle'}); }
+function monster(s,x,y){ s.rect(x-28,y-84,56,84,{w:3.4}); s.text(x,y+22,'monster',{size:20,anchor:'middle'}); }
+function oval(s,cx,cy,rx,ry,o){ o=Object.assign({from:0,to:360},o||{}); let px,py; for(let a=o.from;a<=o.to;a+=15){ const x=cx+rx*Math.cos(a*Math.PI/180), y=cy+ry*Math.sin(a*Math.PI/180); if(px!==undefined) s.line(px,py,x,y,{stroke:o.c||BLUE,w:o.w||2.6,jit:.8}); px=x; py=y; } }
+function fill(s,cx,cy,rx,ry,test){ for(let y=-ry+4;y<ry;y+=7){ const w=rx*Math.sqrt(1-y*y/ry/ry); let run=null; for(let x=-w;x<=w+4;x+=4){ const on=x<=w&&(!test||test(x,y)); if(on&&run===null) run=x; if(!on&&run!==null){ if(x-4-run>5) s.line(cx+run,cy+y,cx+x-4,cy+y,{stroke:BLUE,w:1.4,double:false,jit:.8}); run=null; } } } }
+const IDEAS = [
+  {letter:'A',name:'a circle in front that fills from its middle',cost:'the last moment is at the edge, easy to misread by a step',draw(s){
+    s.rect(10,10,520,340); monster(s,110,200);
+    oval(s,290,215,125,62); oval(s,290,215,75,37,{w:1.6}); fill(s,290,215,75,37); hero(s,330,214);
+    s.note(330,100,'the edge shows at once,'); s.note(330,122,'all of the danger'); s.arrow(380,130,385,170,{stroke:RED});
+    s.note(150,318,'the filled part grows; full = the blow lands'); s.arrow(250,300,265,245,{stroke:RED});
+  }},
+  {letter:'B',name:'a wedge that fills from the monster outwards',cost:'the far end feels safe for longer than it is',draw(s){
+    s.rect(10,10,520,340); monster(s,110,200);
+    s.line(130,205,400,110,{stroke:BLUE}); s.line(130,205,400,305,{stroke:BLUE}); oval(s,372,207,55,99,{from:-60,to:60});
+    for(let x=150;x<275;x+=9){ const h=(x-130)*.35; s.line(x,205-h,x,205+h,{stroke:BLUE,w:1.4,double:false}); }
+    hero(s,340,214);
+    s.note(300,60,'wide far off, narrow close in:'); s.note(300,82,'step to the side, or behind it');
+    s.note(130,330,'fills from its feet towards you');
+  }},
+  {letter:'C',name:'a circle all around the monster',cost:'the hero must always run away, never slip behind it',draw(s){
+    s.rect(10,10,520,340); oval(s,250,205,190,90); oval(s,250,205,115,54,{w:1.6}); fill(s,250,205,115,54,(x,y)=>Math.abs(x)>32||y>28);
+    monster(s,250,205); hero(s,385,214);
+    s.note(330,60,'no safe side:'); s.note(330,82,'only out'); s.arrow(405,195,460,160,{stroke:RED});
+    s.note(60,330,'the filled part grows out to the edge');
+  }},
+];
+// ---- to here ---------------------------------------------------------------------------------
+document.getElementById('title').textContent = TITLE;
+(function(){
+  // Each idea gets its own SVG, stacked down the page.
+  const sheet = document.getElementById('sheet'), x = 30, scale = 0.7, w = 460, h = 390;
+  IDEAS.forEach(idea => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    sheet.appendChild(svg);
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('transform', `translate(${x},28) scale(${scale})`);
+    svg.appendChild(g);
+    idea.draw(new Sketch(g));
+    const s = new Sketch(svg);
+    s.text(x + 5, 308, `${idea.letter} — ${idea.name}`, {size: 24});
+    s.text(x + 5, 333, idea.cost, {size: 20, fill: '#666'});
+    if (AGREED === idea.letter){ s.ring(x + 190, 184, 214, 176); s.text(x + 330, 378, 'agreed', {size: 26, fill: RED}); }
+  });
+})();
+</script></body></html>
