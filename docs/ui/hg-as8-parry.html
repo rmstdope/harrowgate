@@ -1,0 +1,220 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parry pressed during the wind-up: how is the strike seen? · A strike that counts is always seen</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.sk{max-width:900px;font-family:system-ui,-apple-system,sans-serif}
+.sk canvas{display:block;width:100%;background:#a9adb5;border-radius:6px;touch-action:none}
+.sk .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.sk button{font:inherit;padding:8px 14px;border:1px solid #7a8190;border-radius:6px;background:#fff;color:#1c2430;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.sk button[aria-pressed=true]{background:#2458a6;color:#fff;border-color:#2458a6}
+.sk .hint{font-size:14px;opacity:.75;margin:4px 0 14px}
+.sk .film{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sk .film figure{margin:0}
+.sk .film figcaption{font-size:13px;line-height:1.3;margin-top:4px}
+@media(max-width:640px){.sk .film{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script>
+// One hero, one enemy that stands still. o.second: 'parry' or 'dodge'; o.rule: how the second press meets the strike.
+function strikeScene(id, o){
+  const host = document.getElementById(id), D = Math.PI/180, WIND = .12, REC = .28, SWEEP = .1, GONE = .26, F0 = [Math.SQRT1_2, -Math.SQRT1_2];
+  const isP = o.second === 'parry', word = isP ? 'Parry' : 'Dodge', LEN = 2.3, AT = .5, SECOND = isP ? .56 : .65;
+  host.className = 'sk';
+  host.innerHTML = '<canvas></canvas><div class="row"><button data-s aria-pressed="true">Slowed down 6 times</button><button data-f aria-pressed="false">Real speed</button><span style="flex:1"></span><button data-a>Attack</button><button data-b>'+word+'</button></div><p class="hint">It plays by itself. To try it yourself, hold the buttons above, or point at the picture and use the left mouse button to attack and '+(isP ? 'the right mouse button to parry' : 'the space bar to dodge')+'.</p><div class="film"></div>';
+  const cv = host.querySelector('canvas');
+  const fresh = () => ({t:0, st:'ready', left:0, since:9, up:false, g:'', hop:9, p:[0,0], at:[0,0], words:[], flash:0, ghosts:[], want:false, was:false, trailAll:false});
+  function step(s, dt, atk, sec){
+    s.t += dt; s.since += dt; s.hop += dt; s.flash = Math.max(0, s.flash-dt);
+    s.words.forEach(w => w.t += dt); s.words = s.words.filter(w => w.t < .9);
+    s.ghosts.forEach(w => w.t += dt); s.ghosts = s.ghosts.filter(w => w.t < .35);
+    const edge = sec && !s.was; s.was = sec;
+    const sweeping = s.since < SWEEP;
+    if (isP){
+      let may = s.st === 'ready' || s.st === 'rec';
+      if (o.rule === 'after' && sweeping) may = false;
+      if (sec && may){ if (!s.up){ s.up = true; s.st = 'ready'; if (o.rule === 'today') s.since = 9; } } else if (!sec) s.up = false;
+    } else {
+      if (edge && (s.st === 'ready' || s.st === 'rec') && s.hop > .65) s.want = true;
+      if (s.want && !(o.rule === 'wait' && sweeping)){ s.want = false; s.st = 'ready'; s.hop = 0; if (o.rule === 'today') s.since = 9; s.ghosts.push({p:s.p.slice(), t:0}); }
+      if (s.hop < .3){ s.p = [s.p[0]-F0[0]*2/.3*dt, s.p[1]-F0[1]*2/.3*dt]; const l = s.ghosts[s.ghosts.length-1]; if (!l || Math.hypot(l.p[0]-s.p[0], l.p[1]-s.p[1]) > .5) s.ghosts.push({p:s.p.slice(), t:0}); }
+      else if (s.hop > .8 && Math.hypot(...s.p) > .01){ const l = Math.hypot(...s.p), k = Math.min(l, 6*dt); s.p = s.p.map(n => n-n/l*k); }
+    }
+    const hopping = s.hop < .65;
+    if (s.st !== 'ready'){ s.left -= dt; if (s.left <= 1e-9){ if (s.st === 'wind'){ s.st = 'rec'; s.left = REC; s.since = 0; s.at = s.p.slice();
+      const e = enemy(), far = Math.hypot(e[0]-s.p[0], e[1]-s.p[1]); if (far <= 2.2){ s.words.push({s:'5', t:0}); s.flash = .2; } } else s.st = 'ready'; } }
+    if (s.st === 'ready' && atk && !sec && !s.up && !hopping){ s.st = 'wind'; s.left = WIND; }
+  }
+  const enemy = () => [F0[0]*1.75, F0[1]*1.75];
+  const way = d => { const r = [-F0[1], F0[0]], c = Math.cos(d*D), n = Math.sin(d*D); return [F0[0]*c+r[0]*n, F0[1]*c+r[1]*n]; };
+  function draw(c, s, zoom, btn){
+    const r = devicePixelRatio || 1, W = c.clientWidth, H = Math.round(W*(btn ? .5 : .8)); if (!W) return;
+    if (c.width !== Math.round(W*r) || c.height !== Math.round(H*r)){ c.width = Math.round(W*r); c.height = Math.round(H*r); }
+    const g = c.getContext('2d'); g.setTransform(r,0,0,r,0,0);
+    const k = W/zoom, cx = W*(isP ? .42 : .5), cy = H*.62;
+    const P = (x, z, h) => [cx+(x-z)*k*.7071, cy+(x+z)*k*.7071*.6-(h||0)*k*.8];
+    g.fillStyle = '#b2b7bf'; g.fillRect(0,0,W,H); g.fillStyle = '#a4a9b1';
+    for (let i=-14;i<14;i++) for (let j=-14;j<14;j++) if ((i+j)&1){ g.beginPath(); [[i,j],[i+1,j],[i+1,j+1],[i,j+1]].forEach((q,n)=>{ const a=P(...q); n?g.lineTo(...a):g.moveTo(...a); }); g.fill(); }
+    const body = (p, col, up, al, low) => { g.globalAlpha = al; const a = P(p[0],p[1],up), b = P(p[0],p[1],up+(low?1.55:1.8)), w = k*.5; if (al === 1){ const f = P(p[0]+.25,p[1]+.05,0); g.fillStyle='rgba(40,44,54,.45)'; g.beginPath(); g.ellipse(f[0],f[1],w*1.15,w*.7,0,0,7); g.fill(); }
+      const gr = g.createLinearGradient(0,b[1],0,a[1]); gr.addColorStop(0,col[0]); gr.addColorStop(1,col[1]); g.fillStyle = gr; g.beginPath(); g.arc(b[0],b[1]+w*.8,w,Math.PI,0); g.lineTo(a[0]+w,a[1]); g.ellipse(a[0],a[1],w,w*.6,0,0,Math.PI); g.closePath(); g.fill(); g.globalAlpha = 1; };
+    const bar = (a, b) => { g.lineCap = 'butt'; g.strokeStyle = '#6f6c45'; g.lineWidth = k*.17; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); g.strokeStyle = '#e6e2a4'; g.lineWidth = k*.115; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); };
+    const e = enemy(), hopUp = s.hop < .3 ? .75*Math.sin(Math.PI*s.hop/.3) : 0;
+    const e1 = s.flash > 0 ? ['#ffffff','#e9dada'] : ['#c65a50','#7c2c27'];
+    body(e, e1, 0, 1);
+    // the trail lies where the strike was made
+    if (s.since < GONE){ const sh = o.rule === 'trail' && s.up ? 1 : Math.min(s.since/SWEEP,1), fade = Math.max(0,(s.since-SWEEP)/(GONE-SWEEP)); g.fillStyle = 'rgba(255,255,255,'+(.62*(1-fade))+')'; g.beginPath(); const N=20; for (let i=0;i<=N;i++){ const w=way(55-110*sh*i/N), q=P(s.at[0]+w[0]*2.2,s.at[1]+w[1]*2.2,.9); i?g.lineTo(...q):g.moveTo(...q); } for (let i=N;i>=0;i--){ const w=way(55-110*sh*i/N); g.lineTo(...P(s.at[0]+w[0]*1.1,s.at[1]+w[1]*1.1,.9)); } g.closePath(); g.fill(); }
+    s.ghosts.forEach(h => body(h.p, ['#a9c4ec','#86a7d8'], .1, .5*(1-h.t/.35)));
+    // the weapon
+    let blade; const swung = s.since < SWEEP && !(o.rule === 'trail' && s.up);
+    if (s.up && !swung){ const w = [s.p[0]+F0[0]*.85, s.p[1]+F0[1]*.85]; blade = [P(w[0],w[1],.35), P(w[0],w[1],1.75)]; }
+    else { let a = 40, l = 1.3; if (s.st === 'wind'){ const u = 1-s.left/WIND; a = 40+35*u; l = 1.3+.2*u; } else if (s.since < SWEEP){ a = 55-110*s.since/SWEEP; l = 1.85; } else if (s.since < REC){ const u = (s.since-SWEEP)/(REC-SWEEP), v = Math.max(0,(u-.2)/.8); a = -55+95*v; l = 1.85-.55*v; }
+      const w = way(a); blade = [P(s.p[0]+w[0]*.35,s.p[1]+w[1]*.35,.85+hopUp), P(s.p[0]+w[0]*(.35+l),s.p[1]+w[1]*(.35+l),.85+hopUp)]; }
+    const spent = s.hop >= .3 && s.hop < .65;
+    body(s.p, spent ? ['#2f4a72','#1a2942'] : ['#4a8be0','#1f4684'], hopUp, 1, spent);
+    const n = P(s.p[0]+F0[0]*.5, s.p[1]+F0[1]*.5, 1.25+hopUp); g.fillStyle = '#f0f0f6'; g.fillRect(n[0]-k*.09,n[1]-k*.09,k*.18,k*.18);
+    bar(...blade);
+    s.words.forEach(w => { const q = P(e[0],e[1],2.1+w.t*1.1); g.globalAlpha = Math.min(1,(0.9-w.t)*3); g.font = '700 '+Math.round(k*.52)+'px system-ui,sans-serif'; g.textAlign='center'; g.lineWidth = k*.12; g.lineJoin='round'; g.strokeStyle='#000'; g.strokeText(w.s,...q); g.fillStyle='#fff'; g.fillText(w.s,...q); g.globalAlpha=1; });
+    if (btn && isP){ const fs = Math.max(12, W*.02), m = s.up ? 'A blow now is parried' : 'A blow now is not parried'; g.font = '600 '+fs+'px system-ui,sans-serif'; g.textAlign='left'; const w = g.measureText(m).width+20; g.fillStyle = s.up ? '#1f6b3a' : 'rgba(40,44,54,.85)'; g.fillRect(12,12,w,fs*2); g.fillStyle='#fff'; g.fillText(m,22,12+fs*1.35); }
+    if (btn){ const fs = Math.max(12, W*.02); g.font = '600 '+fs+'px system-ui,sans-serif'; g.textAlign='left'; [['Attack',btn[0]],[word,btn[1]]].forEach((b,i)=>{ const w = fs*5, x = 12+i*(w+8), y = H-fs*2.2-10; g.fillStyle = b[1] ? '#2458a6' : 'rgba(255,255,255,.75)'; g.fillRect(x,y,w,fs*2.2); g.fillStyle = b[1] ? '#fff' : '#1c2430'; g.textAlign='center'; g.fillText(b[0],x+w/2,y+fs*1.5); }); }
+  }
+  // the presses of the picture that plays by itself
+  const autoA = t => t >= AT && t < AT+.1, autoB = t => t >= SECOND && t < (isP ? 1.7 : SECOND+.12);
+  // stills
+  const film = host.querySelector('.film'), stills = (isP ? [[.575,'Winding up; parry is pressed'],[.63,'The strike counts'],[.67,'0.05 seconds later'],[.725,'0.1 seconds later'],[.8,'0.2 seconds later']] : [[.63,'The strike counts'],[.665,'Dodge has just been pressed'],[.71,'0.05 seconds after the press'],[.79,'0.15 seconds after'],[.9,'0.25 seconds after']]).map(x => { const f = document.createElement('figure'), c = document.createElement('canvas'), k = document.createElement('figcaption'); k.textContent = x[1]; f.append(c,k); film.append(f); const s = fresh(); for (let t=0;t<x[0];t+=1/240) step(s,1/240,autoA(t),autoB(t)); if (isP) k.textContent += s.up ? '. A blow now is parried.' : '. A blow now is not parried.'; return [c,s]; });
+  let s = fresh(), T = 0, last = 0, slow = 6, held = {a:false,b:false}, handAt = -1e9, acc = 0, drawnW = 0;
+  const sb = host.querySelector('[data-s]'), fb = host.querySelector('[data-f]');
+  const speed = n => { slow = n; sb.setAttribute('aria-pressed', n === 6); fb.setAttribute('aria-pressed', n === 1); };
+  sb.onclick = () => speed(6); fb.onclick = () => speed(1);
+  const hand = (k, on) => { held[k] = on; const n = performance.now(); if (on && n-handAt > 3500){ s = fresh(); } if (on || handAt > 0) handAt = n; };
+  [['[data-a]','a'],['[data-b]','b']].forEach(([q,k]) => { const b = host.querySelector(q); b.onpointerdown = e => { b.setPointerCapture(e.pointerId); hand(k,true); }; b.onpointerup = b.onpointercancel = () => hand(k,false); b.oncontextmenu = e => e.preventDefault(); });
+  cv.oncontextmenu = e => e.preventDefault();
+  let over = false; cv.onmouseenter = () => over = true; cv.onmouseleave = () => { over = false; if (held.a || held.b){ hand('a',false); hand('b',false); } };
+  cv.onmousedown = e => { if (e.button === 0) hand('a',true); if (e.button === 2 && isP) hand('b',true); };
+  addEventListener('mouseup', e => { if (e.button === 0 && held.a) hand('a',false); if (e.button === 2 && held.b) hand('b',false); });
+  addEventListener('keydown', e => { if (e.key === ' ' && over && !isP){ e.preventDefault(); if (!e.repeat) hand('b',true); } });
+  addEventListener('keyup', e => { if (e.key === ' ' && held.b) hand('b',false); });
+  function frame(now){
+    requestAnimationFrame(frame); if (!cv.clientWidth){ last = now; return; }
+    if (cv.clientWidth !== drawnW){ drawnW = cv.clientWidth; stills.forEach(x => draw(x[0],x[1],5.2)); }
+    const mine = held.a || held.b || now-handAt < 3500; if (!mine && handAt > 0){ handAt = -1e9; T = 0; s = fresh(); }
+    acc += Math.min(.05,(now-last)/1000)/slow; last = now; let A, B;
+    while (acc >= 1/240){ acc -= 1/240; if (mine){ A = held.a; B = held.b; } else { T += 1/240; if (T > LEN){ T = 0; s = fresh(); } A = autoA(T); B = autoB(T); } step(s,1/240,A,B); }
+    if (mine){ A = held.a; B = held.b; } else { A = autoA(T); B = autoB(T); } draw(cv, s, 9, [A,B]);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">A strike that counts is always seen</div>
+<h1 class="ux-heading">Parry pressed during the wind-up: how is the strike seen?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — Sweep first, then the parry<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — The parry counts at once, the sweep is still seen</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="C" id="ux-tab-C" aria-controls="ux-panel-C" aria-selected="false" tabindex="-1">C — Only the trail</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — Sweep first, then the parry<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">the parry is up a tenth of a second later than today, and a blow that lands in that tenth is not parried</p>
+<p class="ux-why">Recommended: what is seen is always what counts, and a tenth of a second is hardly felt</p>
+</div>
+<div class="ux-draw">
+<div id="a"></div><script>strikeScene('a',{second:'parry',rule:'after'})</script>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — The parry counts at once, the sweep is still seen</h2>
+<p class="ux-cost">for a tenth of a second a blow can be parried although the weapon is seen swinging</p>
+</div>
+<div class="ux-draw">
+<div id="b"></div><script>strikeScene('b',{second:'parry',rule:'both'})</script>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-C" aria-labelledby="ux-tab-C" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">C — Only the trail</h2>
+<p class="ux-cost">the weapon still jumps to the parry; the strike is seen as a trail that nothing drew</p>
+</div>
+<div class="ux-draw">
+<div id="c"></div><script>strikeScene('c',{second:'parry',rule:'trail'})</script>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
