@@ -74,20 +74,26 @@ sheets and, for a humanoid, `rigged.glb` into the folder. The generated mesh and
 kept in a `work/` folder beside them, which git and Godot both ignore. A creature is made and
 cleaned but not rigged.
 
-- A run starts the asset over: what was in its folder is removed first.
+- The files are made in `work/`. They take the place of the asset's earlier files only at the
+  import step, when all of them are there, so a run that fails before that leaves the asset and
+  its lock entry as they were. A run without `--from` empties `work/` first.
+- Godot gives a remade asset new import settings, and with them a new `uid`. Refer to a
+  generated asset by its path, not its `uid`.
 - A step that fails, or that does not leave its files, stops the run before anything is
-  recorded. `--from <step>` starts again there, and must be given the same words and numbers
+  recorded. That includes the colour picture Godot writes beside each mesh. `--from <step>` starts again there, and must be given the same words and numbers
   as the run before; it refuses otherwise, so the record cannot name a prompt or seed the files
   were not made from. What a later step uses, such as the height, may change.
 - `--mesh-seed` gives the mesh step a seed of its own; otherwise it uses the picture's.
 - The take is counted on from the asset's last entry when the words or a seed change, unless
   `--take` gives it.
-- An id that already belongs to an asset in another folder is refused.
+- An id that already belongs to an asset in another folder is refused, and so is a folder that
+  holds another asset's files. So is a height of zero or less, and any other number below zero.
 - The command writes the lock entry with the checksums of this asset's files only. It does not
   run the check; `sh tools/check.sh` does.
 - The TRELLIS port is looked for in `$TRELLIS_MAC`, then beside the repository as `trellis-mac`
   (from a git worktree, also beside the repository the worktree belongs to). Godot is `$GODOT`,
-  or `godot` on the PATH.
+  or `godot` on the PATH. Only the programs of the steps to be run are needed: `--from clean`
+  needs neither the port nor the image model.
 
 The steps it runs are these. Each can also be run by itself; the table's last column says what
 each had been run on when the trial closed.

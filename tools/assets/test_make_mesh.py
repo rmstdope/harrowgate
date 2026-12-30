@@ -46,7 +46,7 @@ class Planning(unittest.TestCase):
         self.assertEqual(command[0], "mflux-generate-flux2")
         self.assertEqual(command[command.index("--seed") + 1], "31")
         self.assertEqual(command[command.index("--prompt") + 1], "A wooden chest.")
-        self.assertEqual(command[command.index("--output") + 1], "/repo/assets/trial/chest/concept.png")
+        self.assertEqual(command[command.index("--output") + 1], "/repo/assets/trial/chest/work/concept.png")
 
     def test_the_mesh_is_made_by_the_port_through_our_wrapper(self) -> None:
         mesh = make_mesh.steps(job(), ROOT, TRELLIS)[2]
@@ -79,6 +79,23 @@ class Planning(unittest.TestCase):
         plan = make_mesh.steps(job(), ROOT, TRELLIS, godot="/apps/godot47")
         imported = [step for step in plan if step.name == "import"][0]
         self.assertEqual(imported.commands[0][0], "/apps/godot47")
+
+    def test_a_number_that_cannot_be_meant_is_refused(self) -> None:
+        for wrong in [{"height": 0.0}, {"height": -1.0}, {"triangles": -5}, {"take": -1}]:
+            with self.assertRaises(SystemExit, msg=str(wrong)):
+                job(**wrong)
+        with self.assertRaises(SystemExit):
+            job(mesh_seed=-2)
+        with self.assertRaises(SystemExit):
+            job(seed=-1)
+
+    def test_only_the_programs_of_the_steps_to_run_are_needed(self) -> None:
+        whole = make_mesh.programs(make_mesh.steps(job(), ROOT, TRELLIS, godot="/apps/godot47"))
+        self.assertEqual(whole, {"mflux-generate-flux2", "uv", "blender", "/apps/godot47"})
+        late = make_mesh.steps(job(), ROOT, TRELLIS, start="clean")
+        self.assertEqual(make_mesh.programs(late), {"blender", "godot"})
+        self.assertNotIn("mesh", names(late), "so the port is not looked for")
+        self.assertEqual(make_mesh.programs(make_mesh.steps(job(), ROOT, TRELLIS, start="lock")), set())
 
     def test_an_unknown_kind_or_step_is_refused(self) -> None:
         with self.assertRaises(SystemExit):
@@ -189,6 +206,7 @@ class Running(unittest.TestCase):
         self.settings_seen_by_second_import = ""
         self.imported_was_there_at_second_import = True
         self.godot_skips_the_second_import = False
+        self.godot_writes_no_texture = False
 
     def tearDown(self) -> None:
         self.temporary.cleanup()
@@ -220,6 +238,8 @@ class Running(unittest.TestCase):
                 imported.write_text("without bones")
             if step.name != self.write_nothing_at:
                 for output in step.outputs:
+                    if self.godot_writes_no_texture and output.endswith("_colour.png"):
+                        continue
                     text = self.ran[-1]
                     if output.endswith(".import"):
                         text = 'path="res://.godot/imported/%s-abc.scn"\n_subresources={}\n' % output[:-7]
@@ -239,8 +259,8 @@ class Running(unittest.TestCase):
         files = [saved["file"].split("/")[-1] for saved in self.entries()["trial/chest"]["saved"]]
         self.assertEqual(
             files,
-            ["clean.glb", "concept.png", "cutout.png", "rigged.glb", "sheet_clean.png"]
-            + ["sheet_mesh.png", "sheet_poses.png"],
+            ["clean.glb", "clean_colour.png", "concept.png", "cutout.png", "rigged.glb"]
+            + ["rigged_colour.png", "sheet_clean.png", "sheet_mesh.png", "sheet_poses.png"],
         )
         self.assertFalse((self.root / "assets/trial/chest/work/mesh.obj").exists())
         self.assertEqual(make_mesh.lock.check(self.root, []), [])
@@ -270,8 +290,29 @@ class Running(unittest.TestCase):
         self.write_nothing_at = "clean"
         with self.assertRaises(SystemExit) as stopped:
             self.make(job(seed=32))
-        self.assertIn("did not write clean.glb", str(stopped.exception))
+        self.assertIn("did not write work/clean.glb", str(stopped.exception))
         self.assertEqual(self.entries()["trial/chest"]["seed"], 31, "the earlier record stands")
+
+    def test_a_run_that_fails_leaves_the_asset_and_its_lock_as_they_were(self) -> None:
+        self.make(job())
+        self.fail_at = "sheets"
+        with self.assertRaises(SystemExit):
+            self.make(job(seed=32))
+        self.assertEqual(make_mesh.lock.check(self.root, []), [], "the lock still holds")
+        self.fail_at = ""
+        self.make(job(seed=32), start="sheets")
+        self.assertEqual(self.entries()["trial/chest"]["seed"], 32)
+        self.assertEqual(make_mesh.lock.check(self.root, []), [])
+
+    def test_a_texture_godot_wrote_for_an_earlier_mesh_is_not_kept(self) -> None:
+        self.make(job())
+        texture = self.root / "assets/trial/chest/clean_colour.png"
+        before = texture.read_text()
+        self.godot_writes_no_texture = True
+        with self.assertRaises(SystemExit) as stopped:
+            self.make(job(height=1.2), start="clean")
+        self.assertIn("did not write clean_colour.png", str(stopped.exception))
+        self.assertFalse(texture.exists(), before)
 
     def test_a_run_from_the_start_removes_what_another_kind_left(self) -> None:
         self.make(job(kind="humanoid"))
@@ -302,6 +343,14 @@ class Running(unittest.TestCase):
             self.make(job(folder="assets/trial/chest2"))
         self.assertIn("another asset's", str(stopped.exception))
         self.assertFalse((self.root / "assets/trial/chest2").exists())
+
+    def test_a_folder_that_holds_another_assets_files_is_refused_and_left_alone(self) -> None:
+        self.make(job())
+        for folder in ["assets/trial/chest", "assets/trial"]:
+            with self.assertRaises(SystemExit) as stopped:
+                self.make(job(id="trial/other", folder=folder))
+            self.assertIn("holds the files of trial/chest", str(stopped.exception))
+        self.assertEqual(make_mesh.lock.check(self.root, []), [], "nothing was removed")
 
     def test_a_program_that_is_not_installed_is_named(self) -> None:
         status, said = make_mesh.execute(["no-such-program-anywhere"])

@@ -1,9 +1,10 @@
 """Makes one mesh asset from words: picture, mesh, clean-up, review sheets and lock entry.
 
-A humanoid is also rigged and given the shared bone map. Nothing is asked on the way. A run
-without --from starts the asset over: what was in its folder is removed first. A step that fails
-stops the run before anything is recorded, and --from starts again at that step with the files
-already there, given the same words and numbers as before.
+A humanoid is also rigged and given the shared bone map. Nothing is asked on the way. The files
+are made in the folder's work/ folder and take the place of the asset's earlier files only when
+all of them are there, at the import step: a run that fails before that leaves the asset and its
+lock entry as they were. A step that fails stops the run, and --from starts again at that step
+with the files already made, given the same words and numbers as before.
 
 Usage: python3 tools/assets/make_mesh.py --id <asset id> --text "<what to draw>" --seed <n>
            --kind prop|humanoid|creature --height <metres> --folder <folder under assets/>
@@ -45,8 +46,13 @@ PYTHON_WITH = ["uv", "run", "-q", "--with", "numpy", "--with", "scipy", "--with"
 SOLID_WITH = PYTHON_WITH + ["--with", "trimesh", "--with", "scikit-image"]
 # Without the exit code a Blender script that raises still ends as a success.
 BLENDER = ["blender", "--background", "--python-exit-code", "1", "--python"]
-# The generated mesh and the solid are steps on the way and are not kept in the repository.
+# Where the files are made. The generated mesh and the solid stay there and are not kept in the
+# repository; the others are copied to the asset's folder at the import step.
 WORK = "work"
+KEPT = ["concept.png", "cutout.png", "clean.glb", "sheet_mesh.png", "sheet_clean.png"]
+KEPT_OF_A_RIG = ["rigged.glb", "sheet_poses.png"]
+IMPORTED = ["clean.glb.import", "clean_colour.png"]
+IMPORTED_OF_A_RIG = ["rigged.glb.import", "rigged_colour.png"]
 # What the run was asked for, kept so that --from can tell whether it is the same asset.
 ASKED = WORK + "/job.json"
 # The step that first uses each thing asked for. --from a later step must not change it.
@@ -87,6 +93,24 @@ class Job:
         if len(parts) < 2 or parts[0] != lock.FOLDER.strip("/") or ".." in parts:
             sys.exit("The folder must be a folder under %s, written without '..'" % lock.FOLDER)
         self.folder = "/".join(parts)
+        # A number that cannot be meant is refused here, before a minute of work is spent on it.
+        wrong = [
+            name
+            for name, right in [
+                ("seed", self.seed >= 0),
+                ("height", self.height > 0),
+                ("triangles", self.triangles >= 0),
+                ("take", self.take >= 0),
+                ("mesh seed", self.mesh_seed >= -1),
+            ]
+            if not right
+        ]
+        if wrong:
+            sys.exit("Not a number this can be made with: %s" % ", ".join(wrong))
+
+    def kept(self) -> list[str]:
+        """The files made in the work folder that become the asset's."""
+        return KEPT + (KEPT_OF_A_RIG if self.kind == "humanoid" else [])
 
     def triangle_count(self) -> int:
         return self.triangles or KINDS[self.kind]
@@ -107,8 +131,8 @@ class Job:
 class Step:
     name: str
     commands: list[list[str]] = dataclasses.field(default_factory=list)
-    # The files the step must leave in the asset's folder. They are removed before it runs, so
-    # a step that fails cannot pass off the files of an earlier run as its own.
+    # The files the step must leave, named from the asset's folder. They are removed before it
+    # runs, so a step that fails cannot pass off the files of an earlier run as its own.
     outputs: list[str] = dataclasses.field(default_factory=list)
 
 
@@ -120,13 +144,16 @@ def steps(
     tools = root / "tools"
 
     def at(name: str) -> str:
-        return str(folder / name)
+        return str(folder / WORK / name)
+
+    def made(*files: str) -> list[str]:
+        return [WORK + "/" + file for file in files]
 
     def sheet(source: str, target: str) -> list[str]:
         return BLENDER + [str(tools / "blender/render_views.py"), "--", at(source), at(target)]
 
-    raw = WORK + "/mesh.glb"
-    solid = WORK + "/solid.ply"
+    raw = "mesh.glb"
+    solid = "solid.ply"
     plan = [
         Step(
             "concept",
@@ -136,7 +163,7 @@ def steps(
                 + ["--width", str(PICTURE["width"]), "--height", str(PICTURE["height"])]
                 + ["--output", at("concept.png"), "--prompt", job.text]
             ],
-            ["concept.png"],
+            made("concept.png"),
         ),
         Step(
             "cutout",
@@ -144,7 +171,7 @@ def steps(
                 PYTHON_WITH
                 + ["python", str(tools / "assets/cut_out.py"), at("concept.png"), at("cutout.png")]
             ],
-            ["cutout.png"],
+            made("cutout.png"),
         ),
         Step(
             "mesh",
@@ -152,14 +179,14 @@ def steps(
                 [str(trellis / ".venv/bin/python"), str(tools / "assets/trellis_generate.py")]
                 + [str(trellis), at("cutout.png"), "--seed", str(job.seed_of_the_mesh())]
                 + ["--pipeline-type", MESH["pipeline"], "--texture-size", str(MESH["texture"])]
-                + ["--output", at(WORK + "/mesh")]
+                + ["--output", at("mesh")]
             ],
-            [raw],
+            made(raw),
         ),
         Step(
             "solid",
             [SOLID_WITH + ["python", str(tools / "assets/solidify.py"), at(raw), at(solid)]],
-            [solid],
+            made(solid),
         ),
         Step(
             "clean",
@@ -169,25 +196,25 @@ def steps(
                 + ["--height", str(job.height), "--triangles", str(job.triangle_count())]
                 + ["--turn", str(job.turn)]
             ],
-            ["clean.glb"],
+            made("clean.glb"),
         ),
         Step(
             "sheets",
             [sheet(raw, "sheet_mesh.png"), sheet("clean.glb", "sheet_clean.png")],
-            ["sheet_mesh.png", "sheet_clean.png"],
+            made("sheet_mesh.png", "sheet_clean.png"),
         ),
     ]
     godot_import = [godot, "--path", str(root), "--headless", "--import"]
     if job.kind == "humanoid":
         rig = BLENDER + [str(tools / "blender/rig_humanoid.py"), "--", at("clean.glb")]
-        plan.append(
-            Step("rig", [rig + [at("rigged.glb"), at("sheet_poses.png")]], ["rigged.glb", "sheet_poses.png"])
-        )
-        plan.append(Step("import", [godot_import], ["clean.glb.import", "rigged.glb.import"]))
+        rigged = [at("rigged.glb"), at("sheet_poses.png")]
+        plan.append(Step("rig", [rig + rigged], made("rigged.glb", "sheet_poses.png")))
+        # Godot writes each mesh's colour as a picture of its own beside it.
+        plan.append(Step("import", [godot_import], IMPORTED + IMPORTED_OF_A_RIG))
         # The settings are fresh from the import step, so the bone map can be written into them.
         plan.append(Step("bones", [godot_import]))
     else:
-        plan.append(Step("import", [godot_import], ["clean.glb.import"]))
+        plan.append(Step("import", [godot_import], IMPORTED))
     plan.append(Step("lock"))
     if start:
         known = [step.name for step in plan]
@@ -207,10 +234,16 @@ def changed_since(before: dict, job: Job, start: str, order: list[str]) -> list[
     ]
 
 
-def taken_by_another(job: Job, entries: dict) -> list[str]:
-    """Files the lock already records under this id that are not in the job's folder."""
-    saved = entries.get(job.id, {}).get("saved", [])
-    return [item["file"] for item in saved if not item["file"].startswith(job.folder + "/")]
+def taken_by_another(job: Job, entries: dict) -> str:
+    """Why the job's id or folder is not its to use, going by the lock. Empty when it is."""
+    inside = job.folder + "/"
+    for name, made in entries.items():
+        files = [item["file"] for item in made.get("saved", [])]
+        if name == job.id and not all(file.startswith(inside) for file in files):
+            return "The id %s is another asset's in the lock. Choose another id." % job.id
+        if name != job.id and any(file.startswith(inside) for file in files):
+            return "The folder %s holds the files of %s. Choose another folder." % (job.folder, name)
+    return ""
 
 
 def take_number(job: Job, entries: dict) -> int:
@@ -298,7 +331,7 @@ def write_lock(job: Job, root: pathlib.Path, today: str) -> None:
     """Writes the job's entry with the checksums of its own files. No other entry is touched."""
     entries = lock.read(root)
     if taken_by_another(job, entries):
-        sys.exit("The id %s is another asset's in the lock." % job.id)
+        sys.exit(taken_by_another(job, entries))
     files = [
         str(path.relative_to(root))
         for path in own_files(job, root)
@@ -309,6 +342,21 @@ def write_lock(job: Job, root: pathlib.Path, today: str) -> None:
         saved["sha"] = lock.sha_of(root / saved["file"])
     entries[job.id] = made
     lock.write(root, entries)
+
+
+def place(job: Job, root: pathlib.Path) -> None:
+    """Puts the files made in the work folder in place of the asset's earlier files."""
+    folder = root / job.folder
+    missing = [name for name in job.kept() if not (folder / WORK / name).is_file()]
+    if missing:
+        sys.exit(
+            "%s: not made yet: %s. Start again at the step that makes them."
+            % (job.id, ", ".join(missing))
+        )
+    for path in own_files(job, root):
+        path.unlink()
+    for name in job.kept():
+        shutil.copyfile(folder / WORK / name, folder / name)
 
 
 def execute(command: list[str]) -> tuple[int, str]:
@@ -324,12 +372,12 @@ def prepare(job: Job, root: pathlib.Path, start: str, order: list[str]) -> None:
     """Starts the asset over, or checks that a run from a later step is of the same asset."""
     folder = root / job.folder
     if taken_by_another(job, lock.read(root)):
-        sys.exit("The id %s is another asset's in the lock. Choose another id." % job.id)
+        sys.exit(taken_by_another(job, lock.read(root)))
     asked = folder / ASKED
     if not start or start == order[0]:
-        for path in own_files(job, root) if folder.is_dir() else []:
-            path.unlink()
-        (folder / WORK).mkdir(parents=True, exist_ok=True)
+        # Only the work folder is emptied. The asset's own files stay until the new ones are made.
+        shutil.rmtree(folder / WORK, ignore_errors=True)
+        (folder / WORK).mkdir(parents=True)
         # Godot is kept out of the working files: it would import the large generated mesh.
         (folder / WORK / ".gdignore").touch()
         asked.write_text(json.dumps(job.asked()))
@@ -362,6 +410,8 @@ def run(
         again = "Start again with --from %s" % step.name
         for output in step.outputs:
             (folder / output).unlink(missing_ok=True)
+        if step.name == "import":
+            place(job, root)
         imported = write_bone_map(job, root) if step.name == "bones" else None
         if step.name == "lock":
             write_lock(job, root, datetime.date.today().isoformat())
@@ -416,6 +466,12 @@ def find_port(root: pathlib.Path) -> pathlib.Path:
     )
 
 
+def programs(plan: list[Step]) -> set[str]:
+    """The programs the steps of a plan start, but for the port's own Python."""
+    started = {command[0] for step in plan for command in step.commands}
+    return {name for name in started if not name.endswith("/.venv/bin/python")}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--id", required=True)
@@ -433,13 +489,14 @@ def main() -> None:
     start = options.pop("start")
     root = pathlib.Path(__file__).resolve().parents[2]
     job = Job(**options)
-    plan = steps(job, root, pathlib.Path("."), start)
-    programs = {command[0] for step in plan for command in step.commands if "/" not in command[0]}
     godot = os.environ.get("GODOT", "godot")
-    absent = sorted(name for name in (programs - {"godot"}) | {godot} if shutil.which(name) is None)
+    plan = steps(job, root, pathlib.Path("port"), start, godot)
+    absent = sorted(name for name in programs(plan) if shutil.which(name) is None)
     if absent:
-        sys.exit("Not found on the PATH: %s" % ", ".join(absent))
-    run(job, root, find_port(root), start, godot)
+        sys.exit("Not found: %s" % ", ".join(absent))
+    # The port is only looked for when the mesh is to be made.
+    port = find_port(root) if "mesh" in [step.name for step in plan] else pathlib.Path("port")
+    run(job, root, port, start, godot)
 
 
 if __name__ == "__main__":
