@@ -633,3 +633,28 @@ still counts. At any other time a critical only does what it did before [D62].
 
 Why: if any hit stopped a blow, holding attack would be the best defence; a blow that nothing can
 stop was recommended and not chosen. Monsters' telegraphed attacks are not covered by this.
+
+## Round 15: closing the asset pipeline trial (2026-12-30)
+
+### D85. The asset pipeline trial is closed, and its pipeline is the slice's starting one
+
+The asset pipeline trial is closed. Every step from prompt to an animated, locked asset in Godot
+ran on the development machine for one humanoid; the monster and the prop went as far as
+clean-up and the lock. The steps as they were run are what the slice starts from;
+they are written in `asset-pipeline.md`. This changes the details of D53:
+
+- A generated mesh is first made into one closed surface, then reduced and given a baked colour
+  texture. The weights are computed on that mesh itself, with no separate proxy.
+- Joints are found from the mesh's shape. Pose estimation is not used.
+- The shared animation library is the Quaternius Universal Animation Library (CC0), starting
+  with its free tier.
+- The pipeline stays in Harrowgate's `tools/` [D58]. It is not yet proven enough to move into
+  Content Studio.
+
+The five-mesh rigging test that D51 asked for was not run: one humanoid was rigged, and no
+other body type. The rigging pass rate is therefore not known, and the rented-GPU fallback in
+D53 stays. The test is made on the slice's first real characters instead.
+
+Why: the trial's question was whether the chain works at all on this machine with allowed
+licences, and it does. How often it works, and how it looks in the game's own style, can only
+be learnt on characters that are meant to be kept, and trial art would be made twice.

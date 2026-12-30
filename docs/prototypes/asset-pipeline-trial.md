@@ -1,11 +1,12 @@
 # Asset pipeline trial
 
 The second of the two experiments in D51: one humanoid, one monster and one prop, from prompt to
-an animated asset in Godot with its provenance record. Its output is answers to the questions
-under "Answered by the asset pipeline trial" in `../open-questions.md`. It is in progress.
+an animated asset in Godot with its provenance record. It is closed [D85]: its answers are at the
+end of this file, the pipeline it arrived at is in `../asset-pipeline.md`, and what it left open
+is in `../open-questions.md`. Its assets in `assets/trial/` are never shipped.
 
-The steps it tries are in `../asset-pipeline.md`; the rigging test is specified in
-`../research/blender-agent-rigging.md`.
+The rigging test it was to include is specified in `../research/blender-agent-rigging.md`. Only
+one of that test's five meshes was made.
 
 ## The machine
 
@@ -254,3 +255,40 @@ Findings:
   rest, so a Godot version that writes them differently would show up as changed bytes.
 - The entries were written by a one-off script. A script that writes the entry as part of
   making the asset is the missing piece, and belongs with the batch generation script.
+
+## Conclusion
+
+The chain works on the development machine, with allowed licences and no manual step, for one
+humanoid. The questions the trial was given:
+
+| Question                                                   | Answer                                                     |
+| ---------------------------------------------------------- | ---------------------------------------------------------- |
+| Does TRELLIS.2 give A-pose humanoids with separated limbs? | Yes, on the first seed, from a front-on A-pose picture     |
+| The humanoid rigging pass rate; is the rented GPU needed?  | Not known: one of one passed. The fallback stays           |
+| Which CC0 animation library; does Godot's retargeting work? | Quaternius Universal Animation Library; yes, in Godot 4.7.2 |
+| Generation time and memory                                 | See below                                                  |
+| The lock format and the provenance check                   | `assets/lock.json` and `tools/assets/lock.py`              |
+
+Time for one humanoid, each step run once:
+
+| Step                          | Time              |
+| ----------------------------- | ----------------- |
+| Concept image                 | 7 s, 18 GB peak   |
+| Mesh (of which 75 s is loading the model) | 2 to 4 minutes |
+| Making it solid, clean-up     | under a minute    |
+| Rigging and the pose sheet    | about 10 s        |
+| Import to Godot               | seconds           |
+
+What the trial changed in the plan [D85]:
+
+- A generated mesh must be made solid before anything else can be done with it. That step was
+  not in the plan, and once it is done the plan's proxy mesh and weight transfer are not needed.
+- Joints were found from geometry alone, so pose estimation was dropped.
+- One model in the chain, DINOv3, has a licence outside the allowed three. It was read in full
+  and recorded as an exception [D83].
+
+What it did not do:
+
+- The five-mesh rigging test: no robed, bulky or slight humanoid, no wolf, no spider.
+- Anything about style. The trial's art is outlined cartoon, not the look in D14.
+- A batch: every asset was made by hand-run commands, and the lock entries by a one-off script.
