@@ -4,8 +4,8 @@ Reasons are in `decisions.md` (numbers in brackets). Licence evidence is in
 `research/ai-asset-licences.md`; the rigging design is in `research/blender-agent-rigging.md`.
 The 3D steps are the ones the D51 trial arrived at [D85], and are being proven before they move
 into Content Studio [D90]. Two humanoids have been through all of
-them; props and one monster have gone as far as clean-up and import. Only a humanoid can be
-rigged and animated. The measurements and findings are in
+them; props and one monster have gone as far as clean-up and import. Only a humanoid is rigged
+and animated by the batch command. The measurements and findings are in
 `prototypes/asset-pipeline-trial.md`.
 
 ## Rules
@@ -155,8 +155,12 @@ looping. The free tier has no parry and no shield animation.
 ### Other body types [D54]
 
 Not built. The plan stands: one template skeleton and animation set for each body type, added
-deliberately, and shader animation for creatures without a skeleton. The trial's monster was
-made and cleaned but not rigged.
+deliberately, and shader animation for creatures without a skeleton.
+
+A quadruped has been rigged as an experiment: `tools/blender/rig_quadruped.py` rigged the
+trial's monster and a wolf from their shape and gave each one scripted walk cycle, which Godot
+plays. It is not in the batch command, and there is no animation set for it. See step 7 in
+`prototypes/asset-pipeline-proving.md`.
 
 ### Excluded and fallback
 
