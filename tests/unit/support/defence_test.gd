@@ -5,7 +5,8 @@ extends "res://tests/unit/support/aim_test.gd"
 const STOPS: Array[int] = [5]
 const FAILS: Array[int] = [19]
 
-## The hero starts facing down the screen.
+## The hero starts facing down the screen, and the cursor is put there: a button pressed turns it to
+## the cursor, which otherwise is wherever the test before left it.
 var front: Vector3
 var behind: Vector3
 
@@ -14,6 +15,7 @@ func before_each() -> void:
 	super()
 	front = _screen(Vector2.DOWN) * 2.0
 	behind = -front
+	_point_at(hero.position + front)
 
 
 func after_each() -> void:
