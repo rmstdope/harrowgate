@@ -43,6 +43,16 @@ class Steps(unittest.TestCase):
     def test_handover_also_lets_go_of_the_keys(self):
         self.assertEqual(play.parse_step("handover"), [("handover",)])
 
+    def test_a_modifier_is_refused_since_it_could_not_be_pressed(self):
+        for name in ["shift", "alt", "ctrl"]:
+            with self.assertRaises(ValueError, msg=name):
+                play.parse_step("key %s down" % name)
+
+    def test_a_long_burst_is_waited_for(self):
+        self.assertEqual(play.patience({"do": "shot"}), play.PATIENCE)
+        burst = {"do": "burst", "count": 40.0, "every": 1.0}
+        self.assertGreaterEqual(play.patience(burst), play.PATIENCE + 40)
+
     def test_a_step_it_cannot_read_is_refused(self):
         for step in ["", "dance", "key f13 down", "key w", "mouse 1", "shot a/b", "shot ..",
                      "wait soon", "click left sideways"]:

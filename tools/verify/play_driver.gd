@@ -31,6 +31,8 @@ const _STICKS: Dictionary[String, Array] = {
 const _TRIGGERS: Dictionary[String, JoyAxis] = {
 	"left": JOY_AXIS_TRIGGER_LEFT, "right": JOY_AXIS_TRIGGER_RIGHT
 }
+## Where the aim rests until the mouse is moved, as shares of the picture: below the hero.
+const _RESTING: Vector2 = Vector2(0.5, 0.75)
 ## Marks the mouse events made here, to tell them from a person's.
 const _AID_MOUSE: int = 7
 ## The most pictures one burst takes, as they are all held until the last is taken.
@@ -66,6 +68,12 @@ func _ready() -> void:
 ## cannot turn the hero or take the focus by clicking.
 func _drive(driving: bool) -> void:
 	_driving = driving
+	if driving:
+		# A person who had the window may have left the game not listening.
+		get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+		# Never wherever the person's own pointer is, which a key would otherwise aim at.
+		if not AimInput.pointed.is_finite():
+			AimInput.pointed = get_viewport().get_visible_rect().size * _RESTING
 	if DisplayServer.has_feature(DisplayServer.FEATURE_MOUSE):
 		get_window().mouse_passthrough = driving
 
@@ -96,6 +104,9 @@ func run(command: Dictionary) -> Dictionary:
 			reply = await _shoot(command)
 		"burst":
 			reply = await _burst(command)
+		"drive":
+			# Said before keys, which do not come this way.
+			_drive(true)
 		"handover":
 			_hand_over()
 		"quit":
@@ -123,10 +134,13 @@ func _process(_delta: float) -> void:
 	# Input is heard from the last node first, so this one stays last, to hear it before the game.
 	if get_index() < get_parent().get_child_count() - 1:
 		get_parent().move_child(self, -1)
+	# One command at a time: whoever comes while one is under way waits to be taken.
+	if _busy:
+		return
 	if _server.is_listening() and _server.is_connection_available():
 		_peer = _server.take_connection()
 		_received = PackedByteArray()
-	if _peer == null or _busy:
+	if _peer == null:
 		return
 	_peer.poll()
 	if _peer.get_status() != StreamPeerTCP.STATUS_CONNECTED:

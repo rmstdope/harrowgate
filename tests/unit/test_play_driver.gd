@@ -85,6 +85,40 @@ func test_after_a_handover_the_real_mouse_is_heard() -> void:
 	assert_false(hero.hides_cursor())
 
 
+func test_driving_again_after_a_handover_the_game_listens_again() -> void:
+	for verb: Dictionary in [{"do": "stick", "side": "left", "x": 1.0, "y": 0.0}, {"do": "drive"}]:
+		await driver.run({"do": "handover"})
+		get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+		await wait_process_frames(1)
+		await driver.run(verb)
+		Play.stick(Vector2.RIGHT)
+		await wait_physics_frames(5)
+		assert_almost_eq(hero.velocity, _screen(Vector2.RIGHT) * 6.0, NEAR, str(verb))
+		Play.stick(Vector2.ZERO)
+
+
+func test_until_the_mouse_is_moved_the_aim_rests_below_the_hero() -> void:
+	await wait_process_frames(1)
+	Play.key(KEY_D, true)
+	Play.key(KEY_D, false)
+	await wait_physics_frames(2)
+	assert_true(AimInput.pointed.is_finite(), "not wherever a person's pointer is")
+	var middle: Vector2 = get_viewport().get_visible_rect().get_center()
+	assert_eq(AimInput.pointed.x, middle.x)
+	assert_gt(AimInput.pointed.y, middle.y)
+
+
+func test_the_answer_goes_to_the_one_who_asked() -> void:
+	assert_eq(driver.listen(0), OK)
+	# A command still under way for a client that has given up.
+	driver._busy = true
+	var first: StreamPeerTCP = await _connect()
+	first.disconnect_from_host()
+	var second: StreamPeerTCP = await _connect()
+	driver._answer('{"do": "dance"}')
+	assert_has(await _ask(second, '{"do": "ping"}'), "pid")
+
+
 func test_handover_lets_go_of_everything_and_gives_the_cursor_back() -> void:
 	await driver.run({"do": "mouse_move", "x": 10.0, "y": 10.0})
 	await driver.run({"do": "mouse_button", "name": "left", "down": true})
@@ -118,23 +152,34 @@ func test_a_picture_is_refused_without_a_window_to_take_it_of() -> void:
 
 func test_it_answers_a_command_sent_to_its_port() -> void:
 	assert_eq(driver.listen(0), OK)
+	var reply: Dictionary = await _ask(await _connect(), '{"do": "ping"}')
+	assert_eq(int(reply["pid"]), OS.get_process_id())
+
+
+func _connect() -> StreamPeerTCP:
 	var client: StreamPeerTCP = StreamPeerTCP.new()
 	client.connect_to_host("127.0.0.1", driver.port())
-	var sent: bool = false
+	for frame: int in 60:
+		client.poll()
+		if client.get_status() == StreamPeerTCP.STATUS_CONNECTED:
+			break
+		await wait_process_frames(1)
+	await wait_process_frames(2)
+	return client
+
+
+## The first line that comes back.
+func _ask(client: StreamPeerTCP, line: String) -> Dictionary:
+	client.put_data((line + "\n").to_utf8_buffer())
 	var answer: String = ""
 	for frame: int in 120:
 		client.poll()
-		if client.get_status() == StreamPeerTCP.STATUS_CONNECTED:
-			if not sent:
-				client.put_data('{"do": "ping"}\n'.to_utf8_buffer())
-				sent = true
-			if client.get_available_bytes() > 0:
-				answer += client.get_utf8_string(client.get_available_bytes())
-		if answer.ends_with("\n"):
+		if client.get_available_bytes() > 0:
+			answer += client.get_utf8_string(client.get_available_bytes())
+		if answer.contains("\n"):
 			break
 		await wait_process_frames(1)
-	var reply: Dictionary = JSON.parse_string(answer)
-	assert_eq(int(reply["pid"]), OS.get_process_id())
+	return JSON.parse_string(answer.get_slice("\n", 0))
 
 
 ## A spot on the floor, as a place in a screenshot.

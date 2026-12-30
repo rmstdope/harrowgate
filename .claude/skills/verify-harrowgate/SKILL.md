@@ -78,6 +78,7 @@ What to know:
   window in the background (the navigator agreed, 2026-12-30). Say so in the report.
 - **The game does not wait for you.** The enemy acts while you think, so chain a whole action and
   its pictures in one `do`.
+- Until the first `mouse` step, and again after a `handover`, the aim rests below the hero.
 - The view follows the hero, who is always in the middle: judge movement by the surroundings.
 - **Rolls are random.** For a rare outcome (a fumble, a critical), hold attack and take bursts. If
   it has not come after a few minutes, it is a gap.
@@ -128,11 +129,19 @@ bd update <id> --set-metadata verified_at=<full sha>
 bd dolt push
 ```
 
+A bead from the second-look list is open: pass it with the labels cleared and the bead closed, as
+`agents/verifier.md`, *The second-look list*, says.
+
 Say in chat what passed and where the pictures are. **Only then** ask about proposed follow-ups, in
 one question, so that an unanswered question holds up no pass. File the approved ones at P4.
 
 Anything else is asked of the navigator, with the pictures, and recorded by the recipes in
-`agents/verifier.md`. An epic family is passed with `verifier-pass-epic-family` under the same rule:
-yours only when no child and no success criterion needs a person.
+`agents/verifier.md`. An epic family is passed under the same rule: yours only when no child and no
+success criterion needs a person. Give the reason, or it is recorded as the navigator's:
+
+```bash
+.cerebro/cerebro/scripts/verifier-pass-epic-family <epic-id> --sha <full sha> \
+  --reason "verified by Psylocke at <short sha>: every agreed check passed, nothing needed a person"
+```
 
 End with `python3 tools/verify/play.py stop`, and stop only the servers and tabs you opened.
