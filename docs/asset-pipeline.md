@@ -6,7 +6,8 @@ The 3D steps are the ones the D51 trial arrived at [D85], and are being proven b
 into Content Studio [D90]. Three humanoids have been through all of
 them; props and one monster have gone as far as clean-up and import. Only a humanoid can be
 rigged and animated. The measurements and findings are in
-`prototypes/asset-pipeline-trial.md`.
+`prototypes/asset-pipeline-trial.md` for the trial and in
+`prototypes/asset-pipeline-proving.md` for what has been made since.
 
 ## Rules
 
