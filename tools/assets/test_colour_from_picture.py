@@ -72,6 +72,12 @@ class Turns(unittest.TestCase):
         found = [(0.9, (0, 0)), (0.89, (3, 0)), (0.6, (6, 0))]
         self.assertEqual(colour_from_picture.few_of_the_best(found), [(0, 0), (3, 0)])
 
+    def test_of_turns_that_fit_alike_the_one_that_agrees_best_is_used(self) -> None:
+        self.assertEqual(colour_from_picture.chosen([(0.93, 0.2), (0.92, 0.6), (0.93, 0.1)]), 1)
+
+    def test_a_mirrored_outline_that_fits_worse_cannot_win_by_agreeing_better(self) -> None:
+        self.assertEqual(colour_from_picture.chosen([(0.93, -0.07), (0.79, 0.21)]), 0)
+
 
 class Reporting(unittest.TestCase):
     def test_the_lines_say_how_it_lined_up_and_what_the_colours_were_and_are(self) -> None:
@@ -282,6 +288,25 @@ class Colouring(unittest.TestCase):
             folder = pathlib.Path(name)
             box(folder, front=(DARK_RED, DARK_BLUE), back=(DARK_BLUE, DARK_RED))
             Image.fromarray(np.zeros((64, 64, 4), dtype=np.uint8), "RGBA").save(folder / "cutout.png")
+            with self.assertRaises(SystemExit):
+                run(folder)
+
+    def test_a_picture_that_is_not_square_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = pathlib.Path(name)
+            box(folder, front=(DARK_RED, DARK_BLUE), back=(DARK_BLUE, DARK_RED))
+            wide = np.zeros((64, 128, 4), dtype=np.uint8)
+            wide[16:48, 32:96] = (*GREEN, 255)
+            Image.fromarray(wide, "RGBA").save(folder / "cutout.png")
+            with self.assertRaises(SystemExit):
+                run(folder)
+
+    def test_a_picture_that_was_not_cut_out_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = pathlib.Path(name)
+            box(folder, front=(DARK_RED, DARK_BLUE), back=(DARK_BLUE, DARK_RED))
+            whole = np.full((64, 64, 4), 255, dtype=np.uint8)
+            Image.fromarray(whole, "RGBA").save(folder / "cutout.png")
             with self.assertRaises(SystemExit):
                 run(folder)
 

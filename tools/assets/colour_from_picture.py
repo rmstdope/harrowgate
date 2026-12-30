@@ -43,8 +43,11 @@ OUTLINE_POINTS = 300000
 # The table has this many levels of red, of green and of blue. They lie closer in the dark,
 # where the mesh model's colours crowd.
 LEVELS = 24
-# A cell of the table is filled from the picture when at least this many shown texels fall in it.
+# A cell of the table takes part when at least this many shown texels fall in it. After the
+# smoothing a cell that stands alone needs about half as many again to count as filled.
 LEAST_IN_A_CELL = 20
+# A turn is in the running only if its overlap is within this of the best turn's.
+NEAR_THE_BEST = 0.03
 # A texel is given at least and at most this much of its cell's brightness.
 DARKEST, LIGHTEST = 0.6, 1.6
 # glTF's numbers for the kinds of whole numbers a list of corners can be stored as.
@@ -179,6 +182,10 @@ class Subject:
         import numpy as np
         from PIL import Image
 
+        if opaque.shape[0] != opaque.shape[1]:
+            sys.exit("The picture must be square: this one is %d by %d." % opaque.shape[::-1])
+        if opaque.all():
+            sys.exit("The picture has no clear background: it has to be cut out first.")
         small = Image.fromarray((opaque * 255).astype(np.uint8)).resize((GRID, GRID), Image.BILINEAR)
         self.outline = np.asarray(small) > 127
         if not self.outline.any():
@@ -237,6 +244,18 @@ def best_turns(points: Points, subject: Subject) -> list[Turn]:
     coarse = max(overlaps(coarse_turns()))[1]
     best = few_of_the_best(overlaps(fine_turns(coarse)))
     return best + [twin(turn) for turn in best]
+
+
+def chosen(found: list[tuple[float, float]]) -> int:
+    """Which of the turns to use, each given as its overlap and its agreement.
+
+    A turn's twin shows the mirrored outline, so unless the subject is the same left and right
+    it overlaps worse, and agreement alone must not let it win. Only the turns whose overlap is
+    near the best are compared, and of those the one that agrees best is used.
+    """
+    best = max(overlap for overlap, _ in found)
+    near = [index for index, (overlap, _) in enumerate(found) if overlap >= best - NEAR_THE_BEST]
+    return max(near, key=lambda index: found[index][1])
 
 
 class Shown:
@@ -346,7 +365,8 @@ def colour(mesh: str, picture: str, target: str) -> None:
         sys.exit("This colours a mesh of one part. This one has %d." % len(parts))
     part = parts[0]
     material = None if part.material is None else scene.materials[part.material]
-    base = material and material.pbrMetallicRoughness.baseColorTexture
+    surface = material and material.pbrMetallicRoughness
+    base = surface and surface.baseColorTexture
     image = None if base is None else scene.images[scene.textures[base.index].source]
     if image is None or image.bufferView is None or part.attributes.TEXCOORD_0 is None:
         sys.exit("The mesh has no colour picture inside it that its faces use.")
@@ -368,10 +388,10 @@ def colour(mesh: str, picture: str, target: str) -> None:
     seen = np.asarray(Image.open(picture).convert("RGBA")).astype(np.float64)
     subject = Subject(seen[..., 3] > 127)
     old_brightness = texture[..., :3] @ np.array(WEIGHTS)
-    turn, shown = max(
-        ((turn, Shown(points, turn, subject, seen, old_brightness)) for turn in best_turns(points, subject)),
-        key=lambda found: found[1].agreement,
-    )
+    turns = best_turns(points, subject)
+    views = [Shown(points, turn, subject, seen, old_brightness) for turn in turns]
+    which = chosen([(view.overlap, view.agreement) for view in views])
+    turn, shown = turns[which], views[which]
     if shown.overlap < LEAST_OVERLAP:
         sys.exit(
             "The mesh does not line up with its picture: at best %.0f%% of the two outlines is "

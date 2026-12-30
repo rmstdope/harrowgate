@@ -816,7 +816,7 @@ records it. A mesh that does not line up with its picture is refused; D91's matc
 kept as a second way.
 
 Why: D91's step moves brightness only, and the mesh model gets hues wrong [D95]. The picture is
-what was approved, so its colours are the right ones. On the second guard the surface's median
+what was approved, so its colours are the right ones. On the styled guard the surface's median
 colour went from a dark brown to within 13 of 255 of the picture's olive and khaki. Painting
 the picture straight onto the sides it shows was tried too and declined: it added nothing that
 could be seen, and it smears when the line-up is a little off. One way to colour is simpler than

@@ -218,11 +218,18 @@ What it does not do:
   has perspective where the line-up has none. Where the two outlines differ, a point takes the
   colour of what lies beside it in the picture. Taking only the colours near each cell's
   middle brightness keeps most of that out.
-- **A side the picture never shows is coloured by likeness.** The picture shows about an
-  eighth to a quarter of the texture that the faces use. The rest gets the colour that
+- **A side the picture never shows is coloured by likeness.** The table is built from about a
+  tenth to a fifth of the texture that the faces use. The rest gets the colour that
   like-coloured places got where they were shown. So two things the mesh model painted alike
   but the picture shows differently cannot be told apart, and a colour found only on the back
   takes the colour of the nearest one that was shown.
+- **A very dark texture gives coarse colours.** Where the mesh model painted near black, as on
+  the first guard (median 7, 6, 3), one step of the old colour is a tenth or more of the new
+  brightness.
+- **A picture from the side works, on one try.** The trial's chest, drawn from three quarters,
+  lines up at 0.92 turned 51 degrees. A first version chose the chest's back in a mirrored
+  outline, because it compared turns by agreement alone; only turns that overlap nearly as
+  well as the best are compared now. The chest was not remade.
 - **A turned symmetrical object lines up ambiguously.** A barrel has the same outline from
   every side. The styled barrel was found at 96 degrees, and an earlier run of the same method
   found it at 303. For a barrel the colours come out alike either way. An object with a
@@ -238,13 +245,14 @@ from before the colour change show the same loss, hidden while the jacket was da
 
 The cause is in the clean-up's bake. The mesh model gives its material a picture of how metallic
 each place is, and the colour the bake reads is dimmed where that is high. The model had marked
-the padded jacket, and the barrels' hoops, as metal. `tools/blender/normalise.py` now takes the
+the padded jacket (a third of the styled guard's texture) and the first barrel's hoops as metal. `tools/blender/normalise.py` now takes the
 metallic value out of the generated material before it bakes, so the base colour comes through
 as it is. The four assets were remade from the clean-up: the styled guard's jacket is olive on
 every sheet, and the first barrel's hoops are dark grey, not black.
 
 This was a third cause of dark assets, beside the model and the port, and it was there through
-the trial and step 1. How much of the first guard's blackness it accounts for was not measured.
+the trial and step 1. It accounts for none of the first guard's blackness: that mesh's metallic
+picture is nought throughout, as step 6 found. The styled barrel's is nought too.
 The warrior, the chest, the monster and the wolf were not remade.
 
 ## Step 2: style
