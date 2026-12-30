@@ -17,3 +17,8 @@ tabletop-style rules with small, flat numbers.
 
 The area files describe the current state. `decisions.md` is the history: a decision is changed
 by adding a new entry, and the area files are then updated to match.
+
+An entry's number is claimed before it is written, so that two branches open at once never use the
+same one: run `python3 tools/decisions/number.py claim` on your branch. The claim is kept on
+`origin`, and `sh tools/check.sh` refuses a new entry whose number the branch has not claimed. An
+unused number stays a gap.

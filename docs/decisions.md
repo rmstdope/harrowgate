@@ -3,6 +3,9 @@
 Each entry is a settled decision with its reason. Newest last. A decision is changed by adding a
 new entry that supersedes the old one, not by editing history.
 
+A new entry's number comes from `python3 tools/decisions/number.py claim`, never from reading this
+file.
+
 ## Round 1: foundations (2026-12-29)
 
 ### D1. No Dragonbane licence; mechanics only

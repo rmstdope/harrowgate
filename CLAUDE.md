@@ -48,6 +48,9 @@ playable scene exists, that a player can play it from start to finish with eithe
   and only from a model that `docs/asset-pipeline.md` allows.
 - A change to a decision is a new entry in `docs/decisions.md`, followed by an update to the area
   file it affects. History is not edited.
+- A new decision's number is never picked by reading the file. On your branch, run
+  `python3 tools/decisions/number.py claim` and use the number it prints; the checks refuse any
+  other. If a merge then conflicts in `docs/decisions.md`, keep both entries.
 
 ## Producer review
 
