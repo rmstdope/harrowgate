@@ -259,7 +259,8 @@ Findings:
 - The picture came out with the arms straight out, not halfway down as asked. The rig coped.
 - **A pale ground shadow passes the cut-out**, though the words ask for none, and the mesh model
   builds a white slab under the feet from it. The cut-out has to remove it.
-- The look is quite clay-like. Whether that is the look in D14 is the navigator's to say.
+- The look is quite clay-like. The navigator keeps it for now; whether it is the look in D14 is
+  still open [D93].
 - The guard's colours are the fault in the reference comparison above: its surface median is
   55, 26, 8 before the colour step and 192, 112, 33 after, against 128, 129, 93 in the picture.
   On 27% of the surface a colour would pass full and was paled, against about 5% on the first
@@ -270,6 +271,9 @@ Findings:
 Done as an experiment, outside the batch command. The question was whether, and how, a generated
 four-legged creature can be rigged and moved. The answer is yes, by the same method as the
 humanoid, on the two meshes tried.
+
+The navigator has left D54 as it is (2026-12-30): this stays an experiment until the first
+four-legged monster is planned. What it lacks most is an animation set, not the rig.
 
 `tools/blender/rig_quadruped.py` is `rig_humanoid.py` rewritten for a body that lies along the
 ground. It finds the joints from the shape, builds a skeleton of 19 bones (17 without a tail),
@@ -500,7 +504,8 @@ holds on a Steam Deck is not known; it has to be measured there.
 The navigator has since chosen a 512-pixel texture for every asset and 6,000 triangles for a
 character [D94]. The rest is still for the navigator to decide.
 
-- **Texture: 512 for a humanoid or a monster, 256 for a prop.** 256 already gives the same
+- **Texture: 512 for a humanoid or a monster, 256 for a prop.** (The navigator chose 512 for
+  every asset [D94].) 256 already gives the same
   picture; 512 leaves room for a figure shown larger somewhere, at a quarter of the memory of
   1024. If nothing is ever shown closer than this, 256 will do for all.
 - **Triangles: 6,000 for a humanoid, 1,500 for a prop,** made by the clean-up, not by reducing
