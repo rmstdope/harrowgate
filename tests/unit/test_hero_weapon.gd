@@ -83,3 +83,13 @@ func test_after_a_fumble_it_hangs_low_and_still_with_no_trail() -> void:
 	assert_false(weapon.trail.visible)
 	_run(0.5)
 	assert_eq(weapon.blade.transform, at)
+
+
+func test_the_trail_goes_on_fading_under_the_parry() -> void:
+	_strike()
+	_run(0.12)
+	weapon.show_guard(swing.since_strike)
+	assert_true(weapon.trail.visible)
+	_run(0.17)
+	weapon.show_guard(swing.since_strike)
+	assert_false(weapon.trail.visible)

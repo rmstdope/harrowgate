@@ -13,7 +13,7 @@ Roll a d20 equal to or under the skill value to succeed. 1 is a critical success
   or dodge by the target [D16].
 - Humanoid enemies roll against their skill in the same way [D17].
 - Monsters and bosses do not roll. Their attacks are telegraphed and always hit unless the target
-  moves out of the way, dodges or parries [D17].
+  moves out of the way, dodges or parries [D17]. A monster's cannot be parried [D92].
 - A critical attack rolls its damage dice twice and adds them, and cannot be parried or dodged
   [D62].
 - A humanoid enemy draws back before it strikes. A critical on it then stops the blow and leaves
@@ -27,9 +27,10 @@ Roll a d20 equal to or under the skill value to succeed. 1 is a critical success
 The parry is held: it is up for as long as its button is held, every hit that arrives meanwhile
 from the front half, 90 degrees to either side of the way the character faces, is rolled against,
 and the character cannot attack until the button is released [D82, D88]. A hit from behind lands
-as if there were no parry. The dodge
-is a button with a timing window, followed by a short recovery [D18]. For either, a failed roll
-means the hit lands.
+as if there were no parry, and so does a monster's telegraphed attack from any side [D92].
+
+The dodge is a button with a timing window, followed by a short recovery [D18]. For either defence,
+a failed roll means the hit lands.
 
 | Defence | Rolls against | Cost                                              |
 | ------- | ------------- | ------------------------------------------------- |

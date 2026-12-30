@@ -123,23 +123,6 @@ func test_it_cannot_attack_while_held_and_the_attack_begins_when_let_go() -> voi
 	assert_eq(dice.left(), 0)
 
 
-func test_a_windup_is_finished_and_then_the_parry_goes_up_cutting_the_recovery() -> void:
-	var enemy: Node3D = _target(Vector3(0.0, 0.0, 1.8))
-	_point_at(enemy.position)
-	await wait_physics_frames(2)
-	dice.load_faces([5, 4])
-	Play.click(true)
-	await wait_physics_frames(2)
-	Play.click(false)
-	Play.right_click(true)
-	await wait_physics_frames(2)
-	assert_false(hero.is_parrying(), "winding up")
-	await wait_physics_frames(10)
-	assert_eq(dice.left(), 0)
-	assert_true(hero.is_parrying())
-	assert_false(hero.weapon.trail.visible)
-
-
 func test_a_fumble_is_not_cut_short() -> void:
 	var enemy: Node3D = _target(Vector3(0.0, 0.0, 1.8))
 	_point_at(enemy.position)

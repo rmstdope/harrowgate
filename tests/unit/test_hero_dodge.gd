@@ -163,10 +163,10 @@ func test_it_cuts_the_recovery_short() -> void:
 	Play.click(true)
 	await wait_physics_frames(2)
 	Play.click(false)
-	await wait_physics_frames(10)
+	await wait_physics_frames(14)
 	await _press()
 	assert_eq(hero.guard.state, Guard.State.HOP)
-	assert_false(hero.weapon.trail.visible)
+	assert_true(hero.weapon.trail.visible)
 
 
 func test_dodging_while_parrying_hops_and_the_held_parry_comes_back() -> void:

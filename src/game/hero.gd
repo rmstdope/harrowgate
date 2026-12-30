@@ -71,6 +71,8 @@ var _pressed: bool = false
 ## Parry, and dodge, were pressed since the last physics tick.
 var _parry_pressed: bool = false
 var _dodge_pressed: bool = false
+## Dodge was pressed during a sweep, and the hop starts when it is over.
+var _dodge_waiting: bool = false
 var _body_material: StandardMaterial3D
 var _body_mesh: CapsuleMesh
 ## The way of the hop under way, how far it has gone, and how far at the last copy left.
@@ -148,6 +150,7 @@ func _notification(what: int) -> void:
 		AttackInput.release()
 		DefenceInput.release()
 		_forget_presses()
+		_dodge_waiting = false
 		_focused = false
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_focused = true
@@ -294,7 +297,7 @@ func _attack(delta: float) -> void:
 	if _swing.advance(delta, held):
 		_strike()
 	if is_parrying():
-		weapon.show_guard()
+		weapon.show_guard(_swing.since_strike)
 	else:
 		weapon.show_swing(_swing)
 	_paint()
@@ -304,12 +307,19 @@ func _parry_held() -> bool:
 	return _focused and (DefenceInput.parry_held() or _parry_pressed)
 
 
-## Starts a hop, raises or lowers the parry, as pressed and as the swing allows: a wind-up and a
-## fumble are seen through, a recovery is cut short.
+## Starts a hop, raises or lowers the parry, as pressed and as the swing allows: a wind-up, a sweep
+## and a fumble are seen through, the recovery after a sweep is cut short. Only a dodge pressed
+## during the sweep is remembered.
 func _defend_as_asked(walking: Vector3) -> void:
-	var free: bool = _swing.state == Swing.State.READY or _swing.state == Swing.State.RECOVERY
-	if _dodge_pressed and free and guard.dodge():
+	var sweeping: bool = _swing.is_sweeping()
+	var free: bool = (
+		not sweeping and (_swing.state == Swing.State.READY or _swing.state == Swing.State.RECOVERY)
+	)
+	var dodge: bool = _dodge_pressed or _dodge_waiting
+	_dodge_waiting = sweeping and dodge
+	if dodge and free and guard.dodge():
 		_swing.cut_recovery()
+		weapon.leave_trail()
 		_hop_way = walking.normalized() if not walking.is_zero_approx() else -facing
 		_hopped = 0.0
 		_leave_copy()
@@ -395,6 +405,7 @@ func _drop_guard() -> void:
 	guard.reset()
 	weapon.settle()
 	_forget_presses()
+	_dodge_waiting = false
 	_worn_words.clear()
 	body.position = Vector3.ZERO
 	weapon.show_swing(_swing)
@@ -522,6 +533,7 @@ func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 		AttackInput.release()
 		DefenceInput.release()
 		_forget_presses()
+		_dodge_waiting = false
 
 
 func _build_body() -> void:

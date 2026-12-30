@@ -144,6 +144,17 @@ func test_a_monsters_blow_that_is_dodged_or_not_is_told_the_same_way() -> void:
 	_assert_words(words, "Parry failed 5", OutcomeWords.RED, 72)
 
 
+func test_a_parry_up_against_a_blow_that_cannot_be_parried_says_so() -> void:
+	var landed: Hit = Hit.telegraphed(HERO.build(), 1, 6, dice_showing([6]))
+	var words: OutcomeWords = autofree(OutcomeWords.of_blow(landed, null, true))
+	_assert_words(words, "Cannot be parried 5", OutcomeWords.RED, 72)
+
+
+func dice_showing(faces: Array[int]) -> LoadedDice:
+	dice.load_faces(faces)
+	return dice
+
+
 func test_a_worn_out_weapon_is_said_in_orange() -> void:
 	_assert_words(autofree(OutcomeWords.worn_out()), "Weapon worn out", Color("ffa040"), 72)
 

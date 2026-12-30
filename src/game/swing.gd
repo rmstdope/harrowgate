@@ -9,6 +9,8 @@ enum State { READY, WINDUP, RECOVERY, FUMBLE }
 const WINDUP: float = 0.12
 const RECOVERY: float = 0.28
 const FUMBLE_HOLD: float = 1.2
+## So that ticks which add up to the sweep end it, whatever their last decimals say.
+const _SLACK: float = 0.0001
 
 var state: State = State.READY
 ## Seconds since the last strike that swept, or INF.
@@ -41,11 +43,16 @@ func fumble() -> void:
 	_enter(State.FUMBLE, FUMBLE_HOLD)
 
 
-## A parry or a dodge ends the recovery where it is. A wind-up and a fumble it cannot.
+## A parry or a dodge ends the recovery where it is, and the trail goes on fading. A wind-up and a
+## fumble it cannot, and nobody asks it to before the sweep is over.
 func cut_recovery() -> void:
 	if state == State.RECOVERY:
 		state = State.READY
-		since_strike = INF
+
+
+## Whether the weapon is still on its way across after a strike.
+func is_sweeping() -> bool:
+	return since_strike < HeldWeapon.SWEEP - _SLACK
 
 
 func is_busy() -> bool:

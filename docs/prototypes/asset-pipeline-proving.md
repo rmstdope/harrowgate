@@ -42,7 +42,7 @@ Findings:
   picture converted to linear light would be. And the model did not judge the guard to be
   metal (its metallic texture is zero throughout). What is left is the subject: both dark
   results, this guard and the trial's monster, are muted, dark-clothed or dark-skinned figures.
-  Lighter pictures, or putting the picture's colours back onto the mesh, are the next tries.
+  This was step 6, and it is answered below.
 - The port writes the mesh a second time as a 109 MB text file. The command deletes it.
 - Godot does not always import a file again when its import settings change a moment after it
   read them. The remade guard came out without its bone map and stood still in the scene,
@@ -51,6 +51,68 @@ Findings:
 - A Blender script that raises an error still ends as a success unless Blender is started with
   `--python-exit-code`. The command now passes it, removes each step's files before the step
   runs, and stops when a step has not written them.
+
+## Step 6: the dark texture
+
+Taken before style, since nothing can be judged on a black figure.
+
+**The cause is the mesh model's own colour output.** Each stage on the way was looked at:
+
+- The cut-out is fully opaque inside the figure, so nothing is darkened by transparency.
+- The picture as the model receives it, cropped and on black, has the right colours.
+- The same texture baker ran for the guard and the barrel.
+- The texture stage runs without guidance by default, so no setting over-drives it.
+- The values the model's texture decoder gives, read before they are clipped and baked, have a
+  median of 0.03 for the guard and 0.59 for the barrel. The picture's clothes are about 0.27.
+
+A lighter picture does not cure it. With the guard's picture lifted from a mean of 89 to 128 (of
+255), the decoder's median rose only from 0.03 to 0.12. The detail is kept throughout: the
+model paints the right pattern about ten times too dark.
+
+**The answer is a colour step after the mesh step** [D91], `tools/assets/match_colour.py`. The
+brightness of the mesh's surface is moved, in order, onto the brightness of the concept
+picture's subject: the darkest tenth of the surface gets the brightness of the darkest tenth of
+the picture, and so on. A point's three colours are scaled alike, so it keeps its hue. Only
+the part of the colour picture that the mesh's faces use is read and changed; for the guard
+that is 69% of it, and the rest is filler of another brightness that would skew the result.
+The step runs for every asset, since the picture is what was approved.
+
+Measured on the surface, as red, green, blue and as brightness, all of 255:
+
+| | Median colour | Brightness at 5%, 25%, 50%, 75%, 95% |
+| --- | --- | --- |
+| Guard before | 7, 6, 3 | 0, 4, 6, 23, 178 |
+| Guard after | 88, 76, 38 | 2, 55, 76, 102, 186 |
+| Guard's picture | 87, 78, 66 | 1, 55, 79, 91, 179 |
+| Barrel before | 149, 104, 75 | 70, 99, 112, 123, 138 |
+| Barrel after | 129, 91, 65 | 39, 69, 98, 122, 142 |
+| Barrel's picture | 122, 94, 76 | 39, 69, 98, 122, 142 |
+
+The guard reads as pictured in brightness: a dark jacket, lighter trousers, dark boots, skin.
+The barrel was near its picture already; its shadows become darker, as they are in the picture.
+
+What it does not do:
+
+- **It does not restore hue.** The guard's blue stays low (38 against the picture's 66), so the
+  trousers are brown where the picture has khaki. Matching red, green and blue each on its own
+  was tried: it brings the clothes closer and blotches the face pink and green, so it was not
+  used.
+- **It cannot separate what the model stored as one value.** The colour picture has 256 levels
+  a colour. On the guard 23% of the surface has one single dark brightness before the step, and
+  18% still shares one after. Reading the model's values before they are rounded would cure
+  this; that means changing the port, and has not been done.
+- **The picture's ink outlines count as part of the picture.** About 6% of the guard's picture
+  is black line, so the darkest part of the surface is taken to black. Whether outlines should
+  be there at all is for the style step.
+- **It trusts the front picture for the whole surface.** A subject whose back is much lighter
+  or darker than its front would be skewed.
+- A colour that scaling would push past full is paled towards grey, so its brightness holds
+  and its hue weakens. That happens on about 5% of the guard's surface, mostly skin.
+- It does not explain the trial monster's dark patches, which are local, not overall. That
+  stays open.
+
+The guard and the barrel were remade from the colour step on. To see them:
+`godot --path . prototypes/asset_trial/animation_sheet.tscn`.
 
 ## Step 7: a quadruped
 
@@ -131,7 +193,8 @@ What does not:
 - A side-view mesh comes out facing sideways. The turn (-90 degrees here) was found by looking
   at the sheet; the batch command cannot know it.
 - Both meshes are dark or blotched, as the guard was (step 1). It is the same fault and it
-  makes the sheets hard to read.
+  makes the sheets hard to read. The wolf was made before the colour step of step 6 existed
+  and has not been remade with it.
 - The walk is sines keyed by script: no weight shift, no foot planted on the ground, and the
   same angles for every creature whatever its leg length. It shows the rig carries animation;
   it is not animation to ship as it is.
@@ -158,7 +221,7 @@ one quadruped is tried as an extra with five or six cycles before the boss is pr
 Before that: put the script into the batch command as a kind of its own, draw quadrupeds in
 three-quarter view, and run three seeds each of two shapes to get a pass rate.
 
-## Steps 2 to 6 and 8
+## Steps 2 to 5 and 8
 
-Not started: style, the twelve humanoids, their animation in Godot, five props, the dark
-texture, and what the look needs at game distance.
+Not started: style, the twelve humanoids, their animation in Godot, five props, and what the
+look needs at game distance.

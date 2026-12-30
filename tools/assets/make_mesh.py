@@ -41,9 +41,11 @@ MODELS = [
     },
 ]
 PICTURE = {"width": 1024, "height": 1024, "steps": 4}
-MESH = {"pipeline": "512", "texture": 1024}
+# The mesh model paints some subjects far too dark, so its colour is always matched to the picture.
+MESH = {"pipeline": "512", "texture": 1024, "colour": "brightness matched to the picture"}
 PYTHON_WITH = ["uv", "run", "-q", "--with", "numpy", "--with", "scipy", "--with", "pillow"]
 SOLID_WITH = PYTHON_WITH + ["--with", "trimesh", "--with", "scikit-image"]
+COLOUR_WITH = PYTHON_WITH + ["--with", "pygltflib==1.16.5"]
 # Without the exit code a Blender script that raises still ends as a success.
 BLENDER = ["blender", "--background", "--python-exit-code", "1", "--python"]
 # Where the files are made. The generated mesh and the solid stay there and are not kept in the
@@ -153,6 +155,7 @@ def steps(
         return BLENDER + [str(tools / "blender/render_views.py"), "--", at(source), at(target)]
 
     raw = "mesh.glb"
+    coloured = "coloured.glb"
     solid = "solid.ply"
     plan = [
         Step(
@@ -184,6 +187,15 @@ def steps(
             made(raw),
         ),
         Step(
+            "colour",
+            [
+                COLOUR_WITH
+                + ["python", str(tools / "assets/match_colour.py")]
+                + [at(raw), at("cutout.png"), at(coloured)]
+            ],
+            made(coloured),
+        ),
+        Step(
             "solid",
             [SOLID_WITH + ["python", str(tools / "assets/solidify.py"), at(raw), at(solid)]],
             made(solid),
@@ -192,7 +204,7 @@ def steps(
             "clean",
             [
                 BLENDER
-                + [str(tools / "blender/normalise.py"), "--", at(raw), at(solid), at("clean.glb")]
+                + [str(tools / "blender/normalise.py"), "--", at(coloured), at(solid), at("clean.glb")]
                 + ["--height", str(job.height), "--triangles", str(job.triangle_count())]
                 + ["--turn", str(job.turn)]
             ],
@@ -200,7 +212,7 @@ def steps(
         ),
         Step(
             "sheets",
-            [sheet(raw, "sheet_mesh.png"), sheet("clean.glb", "sheet_clean.png")],
+            [sheet(coloured, "sheet_mesh.png"), sheet("clean.glb", "sheet_clean.png")],
             made("sheet_mesh.png", "sheet_clean.png"),
         ),
     ]
