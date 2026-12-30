@@ -316,8 +316,8 @@ another size is cleaned again. The two styled assets were remade from the cut-ou
   better. On one the hoops came out grey, as pictured; on the other they took the brown of the
   wood. A line-up a little off in height mixes a narrow band with what lies beside it. The one
   kept has grey hoops. Props have more such bands than humanoids do.
-- The texture's pieces now lie about one and a half texels apart, where they lay three; whether
-  the smaller copies Godot draws from a distance show seams for it was not looked at.
+- The texture's pieces now lie about one and a half texels apart, where they lay three. No
+  seams show for it at the game's distance: see "The remade assets in the scene" in step 8.
 - The first guard and the first barrel were not remade: they have 12,000 and 3,000 triangles,
   and were cleaned at 1,024 pixels, which their lock entries do not record.
 
@@ -453,14 +453,14 @@ godot --path . --resolution 1280x800 prototypes/asset_trial/game_distance.tscn -
 ```
 
 After `--` it takes `--shot=<png>`, `--texture=<n>`, `--meshes=half`, `--look=contrast|rim|outline`,
-`--floor=dark`, `--layout=detail|generated`, `--crowd=<n>`, `--lod=0` and `--measure`; the
+`--floor=dark`, `--layout=detail|generated|remade`, `--crowd=<n>`, `--lod=0` and `--measure`; the
 script's first lines say what each does. One thing was changed at a time, and every variant was
 compared with the plain picture both by eye, magnified four times, and by the difference between
 the two pictures' pixels. The differences were taken by hand over the whole picture, most of
 which is floor, so only the largest difference says much; no script for it is kept.
 
-The six pictures have their own lock entry, `trial/game-distance`, written by hand: they show
-all five trial assets, so no one asset's prompt and seed describes them.
+The pictures have their own lock entry, `trial/game-distance`, written by hand: they show
+several trial assets together, so no one asset's prompt and seed describes them.
 
 ### How large things are
 
@@ -553,6 +553,25 @@ three. The frame time did not follow the load: runs of the same scene differed b
 scenes did, by about 2 ms. So this measurement cannot show a cost smaller than about 2 ms, and
 it times the whole loop, not the drawing alone; 30 humanoids cost less than that here. Whether that
 holds on a Steam Deck is not known; it has to be measured there.
+
+### The remade assets in the scene
+
+`game_distance_remade.png`, and its middle enlarged twice in `game_distance_remade_close.png`,
+taken with `--layout=remade` at 1920 x 1080: the first guard and barrel on the left, the
+clay-styled pair on the right, each guard once standing and once walking. This is the first
+look in Godot at assets whose colours come from the picture [D96]; until now they were judged
+on Blender's sheets. It was also looked at on the dark floor; that picture is not kept.
+
+- **The first guard is no longer near black.** Its jacket, trousers and face can be told
+  apart. It is still the darkest thing in the room and has little contrast on either floor.
+- **The clay-styled guard reads best.** Cap, jacket, trousers, boots and skin are each one
+  clear patch at 76 pixels tall, standing and walking.
+- **No seams show at 512 pixels.** The styled pair's textures have their pieces about one and
+  a half texels apart and are imported with smaller copies; no line of wrong colour shows on
+  either at this distance. Nearer than the game's camera was not looked at.
+- **The styled barrel's hoops are a pale grey** and stand out less than the first barrel's
+  dark ones. The dents on its staves do not show at this distance.
+- The pale bits under the styled guard's boots do not show at this distance.
 
 ### Recommendations
 
