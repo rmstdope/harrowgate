@@ -682,3 +682,25 @@ The blow also hurts only the hero: another enemy standing in the marked area is 
 Why: a blow that nothing stops would make a critical feel weaker against a monster, and one that
 any hit stops would make standing still and striking the best defence. A blow that also hurt
 other enemies would let a clever player leave the fight to the monster.
+
+## Round 17: proving the 3D pipeline (2026-12-30)
+
+### D88. The 3D pipeline is proven in Harrowgate before it moves to Content Studio
+
+The pipeline is proven first, in Harrowgate's `tools/`, and its move into Content Studio [D58]
+starts only after that. It counts as proven when:
+
+- at least nine of twelve humanoids (a plain, a robed, a bulky and a slight one, three seeds
+  each) are rigged and animated with no manual step, and the navigator accepts how they look in
+  the scene; below that the rented-GPU fallback [D53] is tried first;
+- at least four of five different props come out usable on the first or second seed;
+- the navigator has approved a way to get the look in D14 from the image model, and it is
+  written in `asset-pipeline.md`;
+- all of it was made by the batch command, none by hand-run steps.
+
+When it moves, the scripts move with it into the studio and Harrowgate keeps the lock check. In
+the studio a mesh's concept image is a stage inside the mesh with its own take, not an image the
+game lists. The record of the proving is `prototypes/asset-pipeline-proving.md`.
+
+Why: D85 closed the trial on one humanoid. Building the studio's part around a pipeline that
+may still change shape, or may need a rented GPU, would mean building it twice.

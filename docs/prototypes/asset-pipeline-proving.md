@@ -1,0 +1,43 @@
+# Proving the 3D pipeline
+
+The work D88 asks for before the 3D pipeline moves into Content Studio. The pipeline itself is
+described in `../asset-pipeline.md`; what the earlier trial found is in
+`asset-pipeline-trial.md`. This file is the record of the proving, step by step. It is in
+progress.
+
+## What "proven" means [D88]
+
+- Humanoids: at least nine of twelve (a plain, a robed, a bulky and a slight one, three seeds
+  each) are rigged and animated with no manual step, and the navigator accepts how they look.
+- Props: at least four of five come out usable on the first or second seed.
+- Style: the navigator has approved a way to get the look in D14.
+- Everything was made by the batch command.
+
+## Step 1: the batch command
+
+Done. `tools/assets/make_mesh.py` runs the chain for one asset and writes its lock entry. It was
+run on one prop and one humanoid, neither touched by hand:
+
+| Asset          | Kind     | Seed | Time  | Result                                              |
+| -------------- | -------- | ---- | ----- | --------------------------------------------------- |
+| `trial/barrel` | Prop     | 41   | 189 s | Usable: closed surface, hoops and staves kept       |
+| `trial/guard`  | Humanoid | 51   | 135 s | Rigged, all eight stress poses read; colour is wrong |
+
+Most of the time is the mesh step (154 s and 113 s), of which about 75 s is loading the model.
+
+Findings:
+
+- The second humanoid rigged with no change to the script. The joint finder's proportions,
+  tuned on the trial's warrior, held for a figure in a jacket with pockets and laced boots.
+- **The mesh step darkens some subjects, and it is not the picture.** The guard's concept image
+  is olive and khaki; the generated mesh is close to black (mean colour 0.16, 0.11, 0.07, against
+  0.55, 0.40, 0.30 for the barrel). The texture is fully filled, so this is what the model
+  produced, not holes in the bake as was guessed for the trial's monster. The clean-up carries
+  the dark colour over faithfully. Whether it follows the seed, the subject's darkness or the
+  material the model guesses is step 6's question, and it now also blocks judging humanoids.
+- The port writes the mesh a second time as a 109 MB text file. The command deletes it.
+
+## Steps 2 to 8
+
+Not started: style, the twelve humanoids, their animation in Godot, five props, the dark
+texture, a quadruped, and what the look needs at game distance.

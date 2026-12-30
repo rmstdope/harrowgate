@@ -29,7 +29,6 @@ end of `prototypes/asset-pipeline-trial.md`. It did not answer these:
 - Whether the free tier of the animation library is enough. It has no parry and no shield
   animation, which the held parry needs [D82].
 - Which MIT background remover to use when a concept image does not come on plain white.
-- A batch script for the whole chain, which also writes the lock entry.
 
 ## Drafting work, for Henrik to edit
 

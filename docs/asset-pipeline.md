@@ -2,7 +2,8 @@
 
 Reasons are in `decisions.md` (numbers in brackets). Licence evidence is in
 `research/ai-asset-licences.md`; the rigging design is in `research/blender-agent-rigging.md`.
-The 3D steps are the ones the D51 trial arrived at [D85]. Only one asset, a humanoid, has been
+The 3D steps are the ones the D51 trial arrived at [D85], and are being proven before they move
+into Content Studio [D88]. Only one asset, a humanoid, has been
 through all of them. A monster and a prop went as far as clean-up: neither was rigged or
 animated, and only a humanoid can be. The measurements and findings are in
 `prototypes/asset-pipeline-trial.md`.
@@ -61,23 +62,33 @@ illustrations, Steam store art.
 
 ## 3D pipeline [D53, D58, D85]
 
-Steps 2 to 7 are scripts in `tools/`, each run by hand or by an agent. Steps 1, 8 and 9 are not
-yet: the concept image is made by calling the model's own command, the import settings are
-written into the `.import` file by hand, and a lock entry is written by hand and then sealed by
-the script. There is no batch script. The table's last column says what each step has been run
-on.
+One command runs the whole chain for one asset, unattended, and writes its lock entry:
+
+```sh
+python3 tools/assets/make_mesh.py --id <asset id> --text "<what to draw>" --seed <n> \
+    --kind prop|humanoid|creature --height <metres> --folder assets/<folder>
+```
+
+It takes about three minutes. It writes `concept.png`, `cutout.png`, `clean.glb`, the review
+sheets and, for a humanoid, `rigged.glb` into the folder. The generated mesh and the solid are
+kept in a `work/` folder beside them, which git and Godot both ignore. A step that fails stops
+the run; `--from <step>` starts again there. The TRELLIS port is looked for in `$TRELLIS_MAC`, or
+beside the repository as `trellis-mac`. A creature is made and cleaned but not rigged.
+
+The steps it runs are these. Each can also be run by itself; the table's last column says what
+each had been run on when the trial closed.
 
 | Step | What it does | With | Run on |
 | ---- | ------------ | ---- | ------ |
-| 1. Concept image | One picture per character, creature or prop | FLUX.2 [klein] 4B (Apache 2.0), by `mflux-generate-flux2`; no script of ours | All three |
+| 1. Concept image | One picture per character, creature or prop | FLUX.2 [klein] 4B (Apache 2.0), by `mflux-generate-flux2` | All three |
 | 2. Cut-out | Makes the plain white background transparent | `tools/assets/cut_out.py`, no model | All three |
 | 3. Mesh | Picture to textured mesh, about 200,000 triangles | TRELLIS.2-4B (MIT) through its Mac port, by `tools/assets/trellis_generate.py`; it reads the picture through DINOv3 (DINOv3 License [D83]) | All three |
 | 4. Solid | Turns the mesh, which is layers of open surfaces, into one closed surface | `tools/assets/solidify.py` | All three |
 | 5. Clean-up | Reduces the solid to a triangle count, bakes the colour onto a new texture, turns it forward, stands it on the ground, scales it to a height | `tools/blender/normalise.py` | All three |
 | 6. Rig | Humanoids only: finds the joints, builds the skeleton, skins with automatic weights, renders stress poses | `tools/blender/rig_humanoid.py` | The humanoid |
 | 7. Review | A person or an agent looks at the contact sheets | `tools/blender/render_views.py` and the pose sheet from step 6 | All three; poses for the humanoid |
-| 8. Import | Godot imports the GLB; a humanoid gets the shared bone map | The `.import` file, edited by hand; no script | All three imported; bone map and animation on the humanoid |
-| 9. Lock | The asset's entry is written by hand, then sealed and checked | `tools/assets/lock.py` for sealing and checking | All three |
+| 8. Import | Godot imports the GLB; a humanoid gets the shared bone map | The `.import` file, written by the batch command | All three imported; bone map and animation on the humanoid |
+| 9. Lock | The asset's entry is written, sealed and checked | The batch command and `tools/assets/lock.py` | All three |
 
 The commands, with their arguments, are in each script's first lines and in the trial document,
 which also has the import settings and the model's command.
@@ -180,5 +191,5 @@ Stylised, low-detail 3D with hand-painted-looking textures, viewed from a distan
 ## Open
 
 The list is under "Left open by the asset pipeline trial" in `open-questions.md`. In short: the
-rigging pass rate, the style of the concept images, other body types, the triangle budgets, and
-a batch script that also writes the lock entry.
+rigging pass rate, the style of the concept images, other body types and the triangle budgets.
+They are being worked through in `prototypes/asset-pipeline-proving.md` [D88].

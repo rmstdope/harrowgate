@@ -42,7 +42,7 @@ validated by automated tests [D37].
 | `src/game/`                | Scenes and their scripts                                   |
 | `tools/check.sh`           | Runs formatting, linting, the asset lock check and unit tests |
 | `tools/play.sh`            | Imports the project, then starts the game                  |
-| `tools/assets/`            | The asset pipeline's Python scripts and the asset lock check; see `asset-pipeline.md` |
+| `tools/assets/`            | The asset pipeline's Python scripts, its batch command and the asset lock check; see `asset-pipeline.md` |
 | `tools/blender/`           | The asset pipeline's headless Blender scripts              |
 | `assets/lock.json`         | What every file under `assets/` was made from [D24]        |
 | `prototypes/combat_arena/` | The grey-box combat prototype [D51]; see `prototypes/combat-arena.md` |
