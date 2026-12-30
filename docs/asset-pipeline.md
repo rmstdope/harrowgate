@@ -61,22 +61,26 @@ illustrations, Steam store art.
 
 ## 3D pipeline [D53, D58, D85]
 
-Each step is a script run by hand or by an agent. There is no batch script yet. The table's last
-column says what each step has been run on.
+Steps 2 to 7 are scripts in `tools/`, each run by hand or by an agent. Steps 1, 8 and 9 are not
+yet: the concept image is made by calling the model's own command, the import settings are
+written into the `.import` file by hand, and a lock entry is written by hand and then sealed by
+the script. There is no batch script. The table's last column says what each step has been run
+on.
 
 | Step | What it does | With | Run on |
 | ---- | ------------ | ---- | ------ |
-| 1. Concept image | One picture per character, creature or prop | FLUX.2 [klein] 4B (Apache 2.0) | All three |
+| 1. Concept image | One picture per character, creature or prop | FLUX.2 [klein] 4B (Apache 2.0), by `mflux-generate-flux2`; no script of ours | All three |
 | 2. Cut-out | Makes the plain white background transparent | `tools/assets/cut_out.py`, no model | All three |
 | 3. Mesh | Picture to textured mesh, about 200,000 triangles | TRELLIS.2-4B (MIT) through its Mac port, by `tools/assets/trellis_generate.py`; it reads the picture through DINOv3 (DINOv3 License [D83]) | All three |
 | 4. Solid | Turns the mesh, which is layers of open surfaces, into one closed surface | `tools/assets/solidify.py` | All three |
 | 5. Clean-up | Reduces the solid to a triangle count, bakes the colour onto a new texture, turns it forward, stands it on the ground, scales it to a height | `tools/blender/normalise.py` | All three |
 | 6. Rig | Humanoids only: finds the joints, builds the skeleton, skins with automatic weights, renders stress poses | `tools/blender/rig_humanoid.py` | The humanoid |
 | 7. Review | A person or an agent looks at the contact sheets | `tools/blender/render_views.py` and the pose sheet from step 6 | All three; poses for the humanoid |
-| 8. Import | Godot imports the GLB; a humanoid gets the shared bone map | The `.import` file | All three imported; bone map and animation on the humanoid |
-| 9. Lock | The asset's entry is written and sealed | `tools/assets/lock.py` | All three |
+| 8. Import | Godot imports the GLB; a humanoid gets the shared bone map | The `.import` file, edited by hand; no script | All three imported; bone map and animation on the humanoid |
+| 9. Lock | The asset's entry is written by hand, then sealed and checked | `tools/assets/lock.py` for sealing and checking | All three |
 
-The commands, with their arguments, are in each script's first lines and in the trial document.
+The commands, with their arguments, are in each script's first lines and in the trial document,
+which also has the import settings and the model's command.
 
 Rules for each step:
 
