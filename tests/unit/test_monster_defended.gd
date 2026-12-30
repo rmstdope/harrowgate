@@ -8,10 +8,11 @@ var monster: Monster
 var foe_dice: LoadedDice
 
 
-## A monster straight ahead of the hero, or behind it, whose blow does 5 past the hero's armour.
-func _monster(way: Vector3) -> void:
+## A monster straight ahead of the hero, or behind it, whose damage die shows [param face]; the
+## hero's armour takes 1 of it.
+func _monster(way: Vector3, face: int = 6) -> void:
 	foe_dice = LoadedDice.new()
-	foe_dice.load_faces([6])
+	foe_dice.load_faces([face])
 	monster = Monster.new(MONSTER)
 	monster.prey = hero
 	monster.dice = foe_dice
@@ -27,11 +28,11 @@ func _until_the_blow() -> void:
 	fail_test("no blow came")
 
 
-func _parry_up_against(way: Vector3) -> void:
+func _parry_up_against(way: Vector3, face: int = 6) -> void:
 	_point_at(front)
 	Play.right_click(true)
 	await wait_physics_frames(2)
-	_monster(way)
+	_monster(way, face)
 
 
 func test_a_held_parry_does_not_stop_the_marked_blow_and_says_why() -> void:
@@ -56,8 +57,7 @@ func test_the_words_are_the_same_with_the_back_to_the_monster() -> void:
 
 func test_a_blow_armour_takes_whole_says_no_damage_to_a_parrying_hero() -> void:
 	dice.load_faces(STOPS)
-	await _parry_up_against(front)
-	foe_dice.load_faces([1])
+	await _parry_up_against(front, 1)
 	await _until_the_blow()
 	assert_eq(hero.combatant.hit_points, 14)
 	assert_eq(_words(), ["No damage"] as Array[String])
