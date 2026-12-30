@@ -49,7 +49,8 @@ const MOVE_HINT: String = "Move: W A S D or left stick"
 const AIM_HINT: String = "Aim: mouse or right stick (let go of the stick to lock on)"
 const ATTACK_HINT: String = "Attack: left mouse button, X or right trigger (hold to keep attacking)"
 const PARRY_HINT: String = (
-	"Parry: right mouse button or left shoulder button" + " (hold; stops hits from the front)"
+	"Parry: right mouse button or left shoulder button"
+	+ " (hold; stops hits from the front, but not a marked blow)"
 )
 const DODGE_HINT: String = "Dodge: space bar or A (just before the blow lands)"
 
