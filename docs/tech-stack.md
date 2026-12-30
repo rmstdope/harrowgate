@@ -87,7 +87,10 @@ What goes to the fleet and what does not:
 - Direct sessions: experiments whose output is an answer, such as the grey-box combat prototype's
   feel tuning and the asset pipeline trial.
 
-`verification` is `none` in `project.conf` until a playable scene exists.
+The verifier plays each merged change herself, as `.claude/skills/verify-harrowgate` says, and
+records a pass without the navigator when nothing needs a person [D89]. `tools/verify/` is what she
+plays with: it starts the game in the background, sends it real key events, and sends mouse and
+gamepad input from inside it. It works on macOS only and is no part of the game.
 
 ## Content Studio integration [D59]
 

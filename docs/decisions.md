@@ -694,3 +694,16 @@ rolled against. A dodge covers every side.
 
 Why: a parry that covered every side would be stronger, with no need to turn, and one that covered
 only straight ahead would be the hardest to use.
+
+## Round 18: who says a change works (2026-12-30)
+
+### D89. The verifier records a pass herself when nothing needs a person
+
+The verifier plays each merged change in the running game. When every agreed check passed and
+nothing needs a person, she records the pass without asking the navigator. Fails, checks she could
+not make, proposed follow-ups, and how something sounds, feels, looks as art or reads as text stay
+the navigator's. Real key events are sent to the game in the background; mouse and gamepad input is
+sent from inside it, because neither reaches a background window.
+
+*Why:* the navigator's time goes to what only a person can judge, and finished work is still
+looked at.
