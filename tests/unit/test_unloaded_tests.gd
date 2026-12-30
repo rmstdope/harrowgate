@@ -51,12 +51,22 @@ func test_names_each_test_file_that_did_not_load_or_run() -> void:
 	assert_does_not_have(result.named, _dir.path_join("test_healthy.gd"))
 
 
+func test_names_a_test_directory_that_is_not_there() -> void:
+	_write("test_healthy.gd", HEALTHY)
+	var missing: String = _dir.path_join("missing")
+
+	var result: Dictionary = _check("," + missing)
+
+	assert_eq(result.status, 1)
+	assert_eq(result.named, [missing] as Array[String])
+
+
 func _write(file: String, source: String) -> void:
 	FileAccess.open(_dir.path_join(file), FileAccess.WRITE).store_string(source)
 
 
 ## Runs GUT on the fixtures and the check on its log.
-func _check() -> Dictionary:
+func _check(more_dirs: String = "") -> Dictionary:
 	var log_lines: Array = []
 	(
 		OS
@@ -69,7 +79,7 @@ func _check() -> Dictionary:
 				"-s",
 				"addons/gut/gut_cmdln.gd",
 				"-gconfig=",
-				"-gdir=" + _dir,
+				"-gdir=" + _dir + more_dirs,
 				"-gexit",
 			],
 			log_lines,
