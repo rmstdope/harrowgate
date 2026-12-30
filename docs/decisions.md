@@ -732,3 +732,17 @@ game lists. The record of the proving is `prototypes/asset-pipeline-proving.md`.
 
 Why: D85 closed the trial on one humanoid. Building the studio's part around a pipeline that
 may still change shape, or may need a rented GPU, would mean building it twice.
+
+## Round 20: the mesh's colour (2026-12-30)
+
+### D91. A generated mesh's colour is matched to its picture
+
+The pipeline D85 made the starting one gets a step: straight after the mesh step, the
+brightness of the mesh's colour is moved onto the brightness of the concept picture it was made
+from, with each point keeping its hue. It runs for every asset, and the lock entry records it.
+
+Why: the mesh model paints some subjects about ten times too dark, with the detail kept, and
+nothing can be judged on a black figure. The picture is what was looked at and approved, so
+the picture is what the mesh is held to. What was tried and what the step cannot do are in
+`prototypes/asset-pipeline-proving.md`. Whether the picture's ink outlines should count is a
+question of the look and waits for the style step [D90].

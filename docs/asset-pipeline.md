@@ -125,10 +125,11 @@ Rules for each step:
   already have a transparent background when it reaches the mesh step.
 - **Mesh.** The port lives beside the repository (`../trellis-mac`, or where `$TRELLIS_MAC`
   says) and needed four fixes to build, listed in the trial document.
-- **Colour.** The mesh model paints some subjects many times too dark. Straight after the mesh
-  step, `tools/assets/match_colour.py` gives the mesh's colour the brightness of the picture it
-  was made from, keeping each point's hue. It runs for every asset and is recorded in the lock
-  entry. The reasons and limits are in `prototypes/asset-pipeline-proving.md`.
+- **Colour [D91].** The mesh model paints some subjects many times too dark. Straight after the
+  mesh step, `tools/assets/match_colour.py` moves the brightness of the mesh's surface onto the
+  brightness of the picture it was made from. A point keeps its hue unless that would take a
+  colour past full. It runs for every asset and is recorded in the lock entry. It does not
+  correct hue. The measurements and limits are in `prototypes/asset-pipeline-proving.md`.
 - **Solid and clean-up.** The generated mesh cannot be reduced or skinned as it is. Only the
   base colour is carried over; the material is plain and matt, and no normal map is baked. The
   trial used 12,000 triangles for a character and 3,000 for a prop; these are not yet a budget.

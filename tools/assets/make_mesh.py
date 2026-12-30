@@ -45,7 +45,7 @@ PICTURE = {"width": 1024, "height": 1024, "steps": 4}
 MESH = {"pipeline": "512", "texture": 1024, "colour": "brightness matched to the picture"}
 PYTHON_WITH = ["uv", "run", "-q", "--with", "numpy", "--with", "scipy", "--with", "pillow"]
 SOLID_WITH = PYTHON_WITH + ["--with", "trimesh", "--with", "scikit-image"]
-COLOUR_WITH = PYTHON_WITH + ["--with", "pygltflib"]
+COLOUR_WITH = PYTHON_WITH + ["--with", "pygltflib==1.16.5"]
 # Without the exit code a Blender script that raises still ends as a success.
 BLENDER = ["blender", "--background", "--python-exit-code", "1", "--python"]
 # Where the files are made. The generated mesh and the solid stay there and are not kept in the
