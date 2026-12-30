@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Henrik Kurelid. See LICENSE in this folder.
 """Cleans up a generated mesh for the game: one closed surface, facing -Y, standing on the
 ground, scaled to a given height, within a triangle budget, with the generated colour baked
 onto a texture of its own.

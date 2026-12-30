@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Henrik Kurelid. See LICENSE in this folder.
 """Rigs a cleaned humanoid mesh: finds the joints from the mesh's shape, builds a skeleton with
 Godot's humanoid bone names, skins the mesh with automatic weights, and renders stress poses.
 
