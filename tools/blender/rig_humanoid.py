@@ -27,8 +27,9 @@ SHOULDER_BELOW_NECK = 0.06
 SHOULDER_INSET = 0.03
 # Where the crotch is put, as a share of the height, when a robe or a skirt hides the legs.
 CROTCH_UNDER_A_ROBE = 0.47
-# The height, as a share, at which two legs are looked for to tell a robe from trousers.
-SHIN = 0.15
+# The heights, as shares, between which two legs are looked for to tell a robe from trousers.
+SHIN_FROM = 0.1
+SHIN_TO = 0.2
 # How far apart the points sampled on the surface are, in metres.
 SAMPLE_SPACING = 0.004
 # Vertices further apart than this along X, as a share of the height, are separate limbs.
@@ -86,12 +87,12 @@ class Shape:
     def limb_on(self, z: float, side: float, within: float) -> list[Vector]:
         """The limb on one side whose centre is nearest the middle but not across it.
 
-        Under a robe or a skirt there is one limb, across the middle: its half on that side is
+        Under a robe to the ankles there is one limb, across the middle: its half on that side is
         the leg. That is done only once `legs_hidden` has been set.
         """
         middle = self.central(z)
         if self.legs_hidden and middle[0].x <= 0.0 <= middle[-1].x:
-            half = [point for point in middle if point.x * side > 0.0]
+            half = [point for point in middle if 0.0 < point.x * side < within]
             if half:
                 return half
         limbs = [limb for limb in self.limbs_at(z) if centre_of(limb).x * side > 0.0]
@@ -141,9 +142,12 @@ def find_joints(points: list[Vector]) -> dict[str, Vector]:
         if len(near_the_middle(z)) == 1:
             crotch = z
             break
-    # A robe or a skirt shows one limb at the shins as well. The crotch is then put where it is
-    # on most bodies, and each leg is taken to be its half of the robe.
-    if len(near_the_middle(height * SHIN)) == 1:
+    # A robe to the ankles shows one limb at the shins as well, in most of the slices there: one
+    # slice alone could be two boots that touch. The crotch is then put where it is on most
+    # bodies, and each leg is taken to be its half of the robe.
+    shins = range(int(SLICES * SHIN_FROM), int(SLICES * SHIN_TO))
+    single = [index for index in shins if len(near_the_middle((index + 0.5) * step)) == 1]
+    if len(single) > len(shins) * 0.5:
         shape.legs_hidden = True
         crotch = height * CROTCH_UNDER_A_ROBE
     print("LEGS %s" % ("hidden: the crotch is placed by proportion" if shape.legs_hidden else "seen"))
@@ -208,6 +212,8 @@ def find_joints(points: list[Vector]) -> dict[str, Vector]:
         knee = centre_of(shape.limb_on(knee_z, side, within))
         foot = [point for point in points if point.z < ankle_z and point.x * side > 0.0
                 and abs(point.x - ankle.x) < height * 0.1]
+        if not foot:
+            sys.exit("No foot was found on one side: the rig needs both feet to show.")
         front = min(point.y for point in foot)
         back = max(point.y for point in foot)
         joints[side_name + "UpperLeg"] = Vector((hip.x, joints["Hips"].y, hips_z))

@@ -659,17 +659,20 @@ half minutes on the Mac, two of them in the mesh step.
 | Body   | 61 | 62 | 63 | What was seen on the pose sheets |
 | ------ | -- | -- | -- | -------------------------------- |
 | Plain  | Rigged | Rigged | Rigged | Every pose reads |
-| Robed  | Stopped at the rig, then rigged | The same | The same | Arms read. The robe tears in the step and the crouch; seed 63's worst |
-| Bulky  | Rigged | Rigged | Rigged | Every pose reads. On 61 and 63 the arms hang curved in the picture, not straight |
+| Robed  | Stopped at the rig, then rigged | The same | The same | The robe tears in the step and the crouch on all three. Arms read on 62; with arms up 61 has small holes in its sleeves and 63 tears at the shoulders and across the back |
+| Bulky  | Rigged | Rigged | Rigged | 62 reads. On 61 and 63 the arms hang curved in the picture, not straight; with arms down they run into the flanks, and held forward the forearms sink into the belly |
 | Slight | Rigged | Rigged | Rigged | 62 and 63 read. On 61 the raised arms bend at the elbow and the upper arms stay level |
 
-- **Nine of twelve were rigged with no manual step, as the script was.** That is the count D90
-  asks for, though not yet the navigator's word on how they look.
+- **Nine of twelve ran through the rig with no manual step, as the script was**, and of those
+  nine, six show no fault on their sheets: the three plain ones, bulky 62 and slight 62 and 63.
+  D90 asks for nine that are rigged and animated; whether the three with faults count is the
+  navigator's to say.
 - **All three robed figures stopped at the rig.** The script follows two legs up to where they
   join, and under a robe there are none: it failed with an error, not with a bad rig. The
-  script was then changed, and with the change the three are rigged with no manual step. If
-  two legs do not show at 15% of the height, each half of the robe is taken for a leg and the
-  crotch is put at 47% of the height. The other nine come out the same, byte for byte. The
+  script was then changed, and the three were rigged by the batch command again, from its rig
+  step (`--from rig`), with no manual step. If most slices between 10% and 20% of the height
+  show one limb and not two legs, each half of the robe is taken for a leg and the crotch is
+  put at 47% of the height. A skirt to the knees is not handled. The other nine come out the same, byte for byte. The
   first try at the change had altered two of the bulky ones, whose thighs touch; looking at
   the shins is what tells them from a robe.
 - **A robe cannot bend like two legs.** The stress poses, a 60-degree step and a deep crouch,
@@ -685,14 +688,18 @@ and a seed in each row, with the shared library's `Walk` and `Idle`.
 - Each kind of body can be told from the others at the game's distance.
 - The robed figures walk without the tears of the stress poses; at this distance the robe
   reads as a robe. No animation with a longer stride than the walk was looked at.
-- The slight figure of seed 61 holds one arm up and back in both animations: the fault its
-  pose sheet shows.
+- The library's `Idle` stands with the legs apart and the arms away from the body, so several
+  figures hold an arm out in that picture. The slight figure of seed 61 holds one arm up and
+  back in both: the fault its pose sheet shows. Whether the others' arms are right cannot be
+  told from a still.
 - Only one moment of each animation was looked at, in a still picture. They were not watched
   moving.
+- The robed figures all came out with the hood up, though the wording asks for it down.
 
-So D90's count for humanoids is met on the numbers: nine rigged without the change and twelve
-with it. Eight show no fault on their pose sheets; the three robes tear in the stress poses
-and one slight figure has a bad arm. Whether they look right is the navigator's to say.
+So on the numbers: nine ran through without the change and twelve with it, and six show no
+fault on their pose sheets. The three robes tear in the stress poses, two bulky figures have
+arms that run into the body, and one slight figure has a bad arm. All twelve walk and stand in
+the scene. Whether they look right is the navigator's to say.
 
 ## Step 5
 
