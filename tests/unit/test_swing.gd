@@ -82,7 +82,27 @@ func test_the_recovery_can_be_cut_short_and_nothing_else_can() -> void:
 	swing.advance(Swing.WINDUP, false)
 	swing.cut_recovery()
 	assert_eq(swing.state, Swing.State.READY)
-	assert_eq(swing.since_strike, INF)
+	assert_eq(swing.since_strike, 0.0, "the trail goes on fading")
 	swing.fumble()
 	swing.cut_recovery()
 	assert_eq(swing.state, Swing.State.FUMBLE)
+
+
+func test_the_sweep_lasts_a_tenth_from_the_strike() -> void:
+	assert_false(swing.is_sweeping())
+	swing.advance(TICK, true)
+	assert_false(swing.is_sweeping(), "winding up")
+	swing.advance(Swing.WINDUP, false)
+	assert_true(swing.is_sweeping())
+	for tick: int in 5:
+		swing.advance(1.0 / 60.0, false)
+	assert_true(swing.is_sweeping())
+	swing.advance(1.0 / 60.0, false)
+	assert_false(swing.is_sweeping(), "six ticks add up to the tenth")
+
+
+func test_a_fumble_sweeps_nothing() -> void:
+	swing.advance(TICK, true)
+	swing.advance(Swing.WINDUP, false)
+	swing.fumble()
+	assert_false(swing.is_sweeping())
