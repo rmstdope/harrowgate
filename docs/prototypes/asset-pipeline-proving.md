@@ -42,7 +42,7 @@ Findings:
   picture converted to linear light would be. And the model did not judge the guard to be
   metal (its metallic texture is zero throughout). What is left is the subject: both dark
   results, this guard and the trial's monster, are muted, dark-clothed or dark-skinned figures.
-  Lighter pictures, or putting the picture's colours back onto the mesh, are the next tries.
+  This was step 6, and it is answered below.
 - The port writes the mesh a second time as a 109 MB text file. The command deletes it.
 - Godot does not always import a file again when its import settings change a moment after it
   read them. The remade guard came out without its bone map and stood still in the scene,
@@ -52,7 +52,46 @@ Findings:
   `--python-exit-code`. The command now passes it, removes each step's files before the step
   runs, and stops when a step has not written them.
 
-## Steps 2 to 8
+## Step 6: the dark texture
 
-Not started: style, the twelve humanoids, their animation in Godot, five props, the dark
-texture, a quadruped, and what the look needs at game distance.
+Taken before style, since nothing can be judged on a black figure.
+
+**The cause is the mesh model's own colour output.** Each stage on the way was looked at:
+
+- The cut-out is fully opaque inside the figure, so nothing is darkened by transparency.
+- The picture as the model receives it, cropped and on black, has the right colours.
+- The same texture baker ran for the guard and the barrel.
+- The texture stage runs without guidance by default, so no setting over-drives it.
+- The values the model's texture decoder gives, read before they are clipped and baked, have a
+  median of 0.03 for the guard and 0.59 for the barrel. The picture's clothes are about 0.27.
+
+A lighter picture does not cure it. With the guard's picture lifted from a mean of 89 to 128 (of
+255), the decoder's median rose only from 0.03 to 0.12. The detail is kept throughout: the
+model paints the right pattern about ten times too dark.
+
+**The answer is a colour step after the mesh step**, `tools/assets/match_colour.py`. Each level
+of brightness in the mesh's colour picture is moved to the brightness that the same share of
+the concept picture's subject has; a texel's three colours are scaled alike, so it keeps its
+hue. It runs for every asset, since the picture is what was approved:
+
+| | Median colour before | After | Picture |
+| --- | --- | --- | --- |
+| Guard | 10, 8, 5 | olive jacket, khaki trousers, as pictured | 87, 78, 66 |
+| Barrel | 148, 104, 75 | no change the eye sees | its own |
+
+What it does not do:
+
+- It trusts the front picture for the whole surface. A subject whose back is much lighter or
+  darker than its front would be skewed.
+- Hue comes from very dark values in a case like the guard's, so it is coarse: the guard's
+  trousers are a little browner than pictured.
+- It does not explain the trial monster's dark patches, which are local, not overall. That
+  stays open.
+
+The guard and the barrel were remade from the colour step on. To see them:
+`godot --path . prototypes/asset_trial/animation_sheet.tscn`.
+
+## Steps 2 to 5, 7 and 8
+
+Not started: style, the twelve humanoids, their animation in Godot, five props, a quadruped,
+and what the look needs at game distance.
