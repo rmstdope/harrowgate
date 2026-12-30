@@ -121,3 +121,14 @@ func test_a_on_the_gamepad_is_remembered_and_unplugging_forgets_it() -> void:
 	Input.joy_connection_changed.emit(0, false)
 	await wait_physics_frames(8)
 	assert_eq(hero.guard.state, Guard.State.DOWN)
+
+
+func test_pressed_in_the_windup_of_a_strike_that_sweeps_it_is_not_remembered() -> void:
+	await _strike(
+		func() -> void:
+			Play.space(true)
+			await wait_physics_frames(1)
+			Play.space(false)
+	)
+	await wait_seconds(0.5)
+	assert_eq(hero.position, Vector3.ZERO)
