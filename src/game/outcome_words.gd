@@ -13,6 +13,8 @@ const LARGE: int = 110
 const GREY: Color = Color("b9b9b9")
 const YELLOW: Color = Color("ffd933")
 const ORANGE: Color = Color("ffa040")
+## What an enemy's blow did to the hero.
+const RED: Color = Color("ff6a55")
 ## Render priorities are bounded: this many words can be told apart, far more than are ever up.
 const _ORDERS: int = 64
 
@@ -21,9 +23,13 @@ static var _up: Array[OutcomeWords] = []
 
 var _age: float = 0.0
 var _from: float = 0.0
+## Whether these tell of a blow at the hero.
+var _at_hero: bool = false
 
 
-func _init(attack: Attack) -> void:
+## [param at_hero] for a blow at the hero, whose damage is told in red.
+func _init(attack: Attack, at_hero: bool = false) -> void:
+	_at_hero = at_hero
 	_say(attack)
 	outline_modulate = Color.BLACK
 	outline_size = font_size * 16 / MIDDLE
@@ -83,9 +89,9 @@ func _say(attack: Attack) -> void:
 		text = "No damage"
 	elif attack.outcome == SkillCheck.Outcome.CRITICAL:
 		text = "Critical %d" % damage
-		modulate = YELLOW
+		modulate = RED if _at_hero else YELLOW
 		font_size = LARGE
 	else:
 		text = str(damage)
-		modulate = Color.WHITE
+		modulate = RED if _at_hero else Color.WHITE
 		font_size = MIDDLE
