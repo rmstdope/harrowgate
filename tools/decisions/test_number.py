@@ -1,6 +1,8 @@
 """Tests for number.py, against a throwaway origin and two clones of it."""
 
 import os
+import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -74,6 +76,35 @@ class DecisionNumberTest(unittest.TestCase):
         self.assertEqual(self.claim(self.one), "D4")
         self.assertEqual(self.claim(self.two), "D5")
         self.assertEqual(self.claim(self.one), "D6")
+
+    def test_a_number_claimed_in_the_very_moment_is_not_taken_over(self):
+        # A git in front of the real one: another branch claims D4 after the tool has read the
+        # claims and before its own push starts.
+        wrappers = self.root / "wrappers"
+        wrappers.mkdir()
+        wrapper = wrappers / "git"
+        real = shlex.quote(shutil.which("git"))
+        wrapper.write_text(
+            "#!/bin/sh\n"
+            'if [ "$1" = push ] && [ ! -e "$0.done" ]; then\n'
+            '    touch "$0.done"\n'
+            f"    empty=$({real} -C ../two mktree </dev/null)\n"
+            f'    rival=$({real} -C ../two commit-tree "$empty" -m "D4 claimed for two")\n'
+            f'    {real} -C ../two push -q origin "$rival:refs/decisions/D4"\n'
+            "fi\n"
+            f'exec {real} "$@"\n'
+        )
+        wrapper.chmod(0o755)
+        path = f"{wrappers}{os.pathsep}{self.env['PATH']}"
+        result = self.run_tool(self.one, "claim", PATH=path)
+        self.assertEqual(result.stdout.strip(), "D5", result.stderr)
+        self.write(self.one, OLD + "\n### D4. Theirs\n")
+        self.assert_refused(self.run_tool(self.one, "check"), "claimed for two")
+
+    def test_check_reads_every_number_of_a_shared_heading(self):
+        number = self.claim(self.one)
+        self.write(self.one, OLD + f"\n### {number} / D3. Two in one\n")
+        self.assert_refused(self.run_tool(self.one, "check"), "D3 is used 2 times")
 
     def test_a_number_written_but_not_yet_merged_is_skipped(self):
         self.write(self.one, OLD + "\n### D7. Written by hand\n")

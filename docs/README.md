@@ -22,3 +22,6 @@ An entry's number is claimed before it is written, so that two branches open at 
 same one: run `python3 tools/decisions/number.py claim` on your branch. The claim is kept on
 `origin`, and `sh tools/check.sh` refuses a new entry whose number the branch has not claimed. An
 unused number stays a gap.
+
+A claim belongs to the branch name it was made on. An entry carried by a branch built on top of
+that one, or renamed from it, is refused until the first branch is merged; do not renumber it.

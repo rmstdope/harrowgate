@@ -19,7 +19,8 @@ from pathlib import Path
 LOG = "docs/decisions.md"
 MAIN = "main"
 CLAIMS = "refs/decisions/"
-HEADING = re.compile(r"^#{2,4}\s+D(\d+)\b(.*)$", re.MULTILINE)
+# A heading can carry more than one number, as "D40 / D55." does.
+HEADING = re.compile(r"^#{2,4}\s+(D\d+(?:\s*/\s*D\d+)*)\b(.*)$", re.MULTILINE)
 
 
 class Refused(Exception):
@@ -35,7 +36,11 @@ def git(*args, stdin=None):
 
 def headings(text):
     """The decision entries of the log, as (number, title) pairs."""
-    return [(int(number), title.strip()) for number, title in HEADING.findall(text)]
+    return [
+        (int(number), title.strip())
+        for numbers, title in HEADING.findall(text)
+        for number in re.findall(r"\d+", numbers)
+    ]
 
 
 def local_headings():
