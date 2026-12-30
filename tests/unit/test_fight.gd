@@ -57,6 +57,17 @@ func test_the_hero_cannot_walk_through_it() -> void:
 	assert_almost_eq(hero.position, PLACE - Vector3(1.0, 0.0, 0.0), Vector3.ONE * 0.02)
 
 
+func test_the_hero_slides_round_it() -> void:
+	foe.prey = null
+	# Pushing towards +X, a little to one side of its middle.
+	hero.position = PLACE + Vector3(-1.5, 0.0, 0.4)
+	Play.key(KEY_S, true)
+	Play.key(KEY_D, true)
+	await wait_physics_frames(60)
+	assert_gt(hero.position.x, PLACE.x + 1.0)
+	assert_eq(hero.position.y, 0.0)
+
+
 func test_it_walks_round_a_block_to_the_hero() -> void:
 	# The long block at 7, -6 lies between.
 	foe.position = Vector3(7.0, 0.0, -8.0)

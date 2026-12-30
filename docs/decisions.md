@@ -607,3 +607,15 @@ slice starts from. They are tuned again once there is real art and animation.
 
 Why: capsules can show that the rules work in real time, which they did. They cannot show how a
 timing feels behind an animation, so tuning them further now would be wasted.
+
+## Round 13: the first enemy that strikes back (2026-12-30)
+
+### D83. A critical stops a humanoid enemy's warned blow
+
+A humanoid enemy draws back before it strikes [D17]. An ordinary hit on it then does not stop the
+blow. A critical does: the blow never comes, and the enemy reels, is pushed back and does nothing
+for a moment (0.9 seconds to start with). A blow that lands in the very moment of the critical
+still counts. At any other time a critical only does what it did before [D62].
+
+Why: if any hit stopped a blow, holding attack would be the best defence; a blow that nothing can
+stop was recommended and not chosen. Monsters' telegraphed attacks are not covered by this.

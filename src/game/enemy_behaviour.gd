@@ -59,11 +59,6 @@ func advance(delta: float, far: float, prey_beaten: bool) -> bool:
 	return false
 
 
-## Whether it is to move its feet now.
-func is_walking(prey_beaten: bool) -> bool:
-	return state == State.RETURNING or (state == State.COMING and not prey_beaten)
-
-
 ## It is back in its place.
 func arrived() -> void:
 	_enter(State.WAITING)

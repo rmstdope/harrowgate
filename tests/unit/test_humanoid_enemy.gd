@@ -177,6 +177,33 @@ func test_a_critical_in_the_warning_stops_the_blow_and_it_reels_back() -> void:
 	assert_eq(hero.combatant.hit_points, 14)
 
 
+## The hero strikes by hand during the warning, with [param faces] on its dice.
+func _strike_the_warning(faces: Array[int]) -> void:
+	_foe(1.6)
+	foe_dice.load_faces(HIT)
+	_point_at(foe.position)
+	await _until(EnemyBehaviour.State.WINDUP)
+	dice.load_faces(faces)
+	Play.click(true)
+	await wait_physics_frames(2)
+	Play.click(false)
+	await wait_physics_frames(15)
+
+
+func test_a_critical_rolled_by_the_hero_stops_the_blow() -> void:
+	await _strike_the_warning([1, 2, 2])
+	assert_eq(foe.behaviour.state, EnemyBehaviour.State.REELING)
+	await wait_seconds(0.4)
+	assert_eq(foe_dice.left(), 2)
+
+
+func test_a_hit_rolled_by_the_hero_does_not_stop_the_blow() -> void:
+	await _strike_the_warning([5, 4])
+	assert_eq(foe.combatant.hit_points, 5)
+	await _until(EnemyBehaviour.State.RECOVERY)
+	assert_eq(hero.combatant.hit_points, 11)
+
+
 func test_a_critical_at_any_other_time_only_does_its_damage() -> void:
 	_foe(5.0)
 	await wait_physics_frames(2)
@@ -207,6 +234,20 @@ func test_a_blow_landing_in_the_moment_it_is_beaten_still_counts() -> void:
 	await wait_physics_frames(2)
 	assert_eq(hero.combatant.hit_points, 11)
 	assert_true(foe.is_beaten())
+
+
+func test_a_critical_in_the_moment_the_blow_lands_does_not_stop_it() -> void:
+	_foe(1.6)
+	foe_dice.load_faces(HIT)
+	await _until(EnemyBehaviour.State.WINDUP)
+	for tick: int in 60:
+		if foe.behaviour.blow_is_due(1.0 / Engine.physics_ticks_per_second):
+			break
+		await wait_physics_frames(1)
+	_critical()
+	await wait_physics_frames(2)
+	assert_eq(hero.combatant.hit_points, 11)
+	assert_eq(foe.behaviour.state, EnemyBehaviour.State.RECOVERY)
 
 
 func test_pushed_back_it_stops_at_a_wall() -> void:

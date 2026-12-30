@@ -92,7 +92,6 @@ func test_with_the_hero_beaten_it_neither_comes_nor_strikes() -> void:
 	_run(0.01, 4.0)
 	_run(0.01, 1.0, true)
 	assert_eq(behaviour.state, EnemyBehaviour.State.COMING)
-	assert_false(behaviour.is_walking(true))
 
 
 func test_a_blow_is_due_only_at_the_end_of_the_warning() -> void:
