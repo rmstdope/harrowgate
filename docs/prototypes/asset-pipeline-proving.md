@@ -321,6 +321,55 @@ another size is cleaned again. The two styled assets were remade from the cut-ou
 - The first guard and the first barrel were not remade: they have 12,000 and 3,000 triangles,
   and were cleaned at 1,024 pixels, which their lock entries do not record.
 
+### Narrow bands were looked into, and nothing was changed
+
+The barrel whose hoops had come out brown was made again from the earlier cut-out, with the
+same seed, and the colour step was run on it with the picture's place on the mesh moved by
+hand. The line-up works on a grid of 256 cells a side, so one cell is 0.4% of the picture. The
+numbers are the median colour the step gives the hoops' texels; in the picture the hoops are
+111, 102, 102.
+
+| The picture, against where the step lays it   | Hoops, red green blue |
+| --------------------------------------------- | --------------------- |
+| 4 cells higher (1.6% of the picture)          | 118, 112, 113         |
+| As the step lays it                           | 114, 104, 101         |
+| 2 cells lower                                 | 116, 101, 94          |
+| 6 cells lower                                 | 128, 109, 97          |
+| The mesh drawn 4% smaller                     | 117, 101, 93          |
+| The mesh drawn 4% larger                      | 114, 108, 109         |
+| 3 cells to either side                        | 114, 103, 100 and 113, 103, 101 |
+
+- **The remade mesh did not show the fault.** As the step lays it, its hoops are within 3
+  levels of the picture's. The brown of the first time was judged by eye on a sheet and was
+  not measured, and the mesh step may not have given the same mesh again: whether it repeats
+  for the same picture and seed was not checked. The cures below were therefore tried against
+  a line-up moved by hand, not against the fault itself.
+- **The colour drifts, it does not jump.** The hoops go from grey to a warm grey-brown over
+  about 2% of the picture's height, and sideways moves change nothing. As the step lays this
+  mesh, about three in ten of the hoops' well-shown texels already see wood.
+- **The cut-outs do not move the line-up themselves.** On the grid the two pictures' middles
+  lie 0.06 of a cell apart and their sizes differ by 0.1%. Whatever differed the first time
+  is in the mesh; where its hoops sit against the picture was not measured.
+- **Three cures were tried and none helped.**
+  - Taking each colour's median by colour instead of by brightness: as the step lays the mesh,
+    the share of grey texels went from 0.1807 to 0.1799. It was not tried with the line-up
+    moved.
+  - Taking colours only from places where the old texture is of one colour all round: the
+    hoops still drifted the same way.
+  - Choosing the line-up by how well light and dark agree, or by how few different new colours
+    each old colour gets: both measures preferred the mesh 4% smaller to the step's own
+    placement, and that makes the hoops browner. Probably a mesh is not a true copy of its
+    picture, so the fit that suits most of it does not suit a narrow band.
+- **Not tried:** taking colours only from places where the picture, not the old texture, is of
+  one colour all round; a line-up with perspective; a measure of a band's colour against the
+  picture, in place of judging by eye.
+- So the step is left as it is. A band as narrow as these hoops, about a fifteenth of the
+  picture's height, may come out between its own colour and its neighbour's, and that is seen
+  on the sheet. The only remedy at hand is to make the mesh again, with `--mesh-seed`; this
+  was not tried.
+
+The experiment's scripts are not kept.
+
 ## Step 7: a quadruped
 
 Done as an experiment, outside the batch command. The question was whether, and how, a generated

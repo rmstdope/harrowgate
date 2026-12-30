@@ -25,9 +25,11 @@ end of `prototypes/asset-pipeline-trial.md`. It did not answer these:
 - Whether the look the working wording gives is the look in D14 [D93]. The navigator keeps the
   wording for now.
 - Why the monster's generated texture has large dark patches.
-- How to cut out a pale grey subject without losing its feet to the ground-shadow rule, and
-  how to keep the colour step steady on narrow bands such as a barrel's hoops
+- How to cut out a pale grey subject without losing its feet to the ground-shadow rule
   (`prototypes/asset-pipeline-proving.md`, step 2).
+- How to keep the colour step steady on narrow bands such as a barrel's hoops. Three cures
+  were tried and none helped; until one is found, such an asset is judged on its sheet, and
+  making its mesh again is the only remedy at hand, itself untried (`prototypes/asset-pipeline-proving.md`, step 2).
 - Rigging anything that is not a humanoid [D54].
 - A prop's triangle count, and whether a baked normal map is missed in the game. Step 8 of
   `prototypes/asset-pipeline-proving.md` recommends 1,500 and no normal map; the navigator has
