@@ -15,3 +15,15 @@ after it failed. With `await wait_physics_frames(30)` it passed in both.
 **Prevent by.** An entry in `.cerebro/traps.md`: in a test, wait for movement in physics frames
 (`wait_physics_frames`), not in seconds.
 **Seen before.** none found.
+
+## Shipping returned the pull request: two branches took decision number D83
+
+**What happened.** `ship` returned PR #44 because it conflicted with main. This branch added D83
+(a critical stops a warned blow) and round 13 to `docs/decisions.md`; the asset trial, merged
+while #44 waited, had taken both. This one is now D84 in round 14.
+**Why.** A decision's number is picked from the branch's own copy of `docs/decisions.md`.
+**Cost.** A second producer session: a merge, a renumbering and another full gate.
+**Prevent by.** A step in `skills/produce-bead`: before writing a decision entry, take the next
+number that is free on `origin/main` and in every open pull request.
+**Seen before.** `docs/retrospectives/hg-dyf.4.md` (D76), with the same prevention proposed; D81
+in `docs/decisions.md` records an earlier one (D75).
