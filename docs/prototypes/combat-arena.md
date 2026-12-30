@@ -75,7 +75,8 @@ weapons from `data/weapons/` [D73].
 
 - Parry [D82]. The parry is up for as long as its button is held, and the hero turns cyan. Every
   hit that arrives meanwhile is rolled against the weapon skill; a failed roll means the hit
-  lands. While it is up the hero moves at half speed and cannot attack.
+  lands. While it is up the hero moves at half speed and cannot attack. The monster's area attack
+  can no longer be parried, since the prototype shares the rules core [D92].
   - A parry that stops a hit costs one weapon durability; at zero the parry drops and cannot be
     raised.
 - Dodge [D18]. Pressing it opens a window of 0.3 seconds, and the hero turns green. A hit that

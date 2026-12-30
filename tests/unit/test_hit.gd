@@ -30,8 +30,19 @@ func test_a_telegraphed_attack_rolls_only_its_damage_and_can_always_be_defended(
 		assert_eq(dice.roll(20), twin.roll(20), "no d20 is rolled for the attack")
 
 
-func test_a_telegraphed_attack_can_be_parried() -> void:
-	_assert_stopped(Defence.parry)
+func test_a_telegraphed_attack_cannot_be_parried_and_nothing_is_rolled() -> void:
+	var target: Combatant = _target()
+	var hit: Hit = Hit.telegraphed(target, DICE_COUNT, DICE_SIDES, Dice.new(1))
+	var dice: Dice = Dice.new(7)
+	assert_false(hit.can_be_parried)
+	assert_null(Defence.parry(hit, dice))
+	assert_eq(dice.roll(20), Dice.new(7).roll(20), "no d20 is rolled")
+	assert_eq(target.weapon.durability, 12)
+	assert_true(hit.is_open_to_defence(), "it can still be dodged")
+
+
+func test_any_other_hit_can_be_parried() -> void:
+	assert_true(Hit.new(_target(), 3, true).can_be_parried)
 
 
 func test_a_telegraphed_attack_can_be_dodged() -> void:

@@ -7,6 +7,8 @@ var target: Combatant
 ## The damage rolled, before armour.
 var damage: int
 var can_be_defended: bool
+## Whether a parry is among the defences it can take. A dodge is not held to this.
+var can_be_parried: bool = true
 ## The hit points the target lost. Zero until the hit is applied, and for a stopped hit.
 var damage_taken: int = 0
 
@@ -22,9 +24,12 @@ func _init(hit_target: Combatant, rolled_damage: int, defendable: bool) -> void:
 
 
 ## The hit of a monster's or boss's telegraphed attack, which lands without an attack roll and so
-## is never a critical or a fumble. Whether the target walked out of it is the caller's to judge.
+## is never a critical or a fumble. It can be dodged but not parried [D92], which is decided for
+## monsters; a boss's is open. Whether the target walked out of it is the caller's to judge.
 static func telegraphed(hit_target: Combatant, dice_count: int, dice_sides: int, dice: Dice) -> Hit:
-	return Hit.new(hit_target, dice.roll_sum(dice_count, dice_sides), true)
+	var hit: Hit = Hit.new(hit_target, dice.roll_sum(dice_count, dice_sides), true)
+	hit.can_be_parried = false
+	return hit
 
 
 ## A hit takes one parry or dodge at most, and only before it has been applied.

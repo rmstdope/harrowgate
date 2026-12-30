@@ -30,14 +30,15 @@ class Planning(unittest.TestCase):
         found = names(make_mesh.steps(job(), ROOT, TRELLIS))
         self.assertEqual(
             found,
-            ["concept", "cutout", "mesh", "solid", "clean", "sheets", "import", "lock"],
+            ["concept", "cutout", "mesh", "colour", "solid", "clean", "sheets", "import", "lock"],
         )
 
     def test_a_humanoid_is_also_rigged_and_given_the_bone_map(self) -> None:
         found = names(make_mesh.steps(job(kind="humanoid"), ROOT, TRELLIS))
         self.assertEqual(
             found,
-            ["concept", "cutout", "mesh", "solid", "clean", "sheets", "rig", "import", "bones", "lock"],
+            ["concept", "cutout", "mesh", "colour", "solid", "clean", "sheets"]
+            + ["rig", "import", "bones", "lock"],
         )
 
     def test_the_seed_and_the_words_reach_the_image_model(self) -> None:
@@ -56,11 +57,21 @@ class Planning(unittest.TestCase):
         self.assertEqual(command[command.index("--seed") + 1], "31")
         self.assertEqual(command[command.index("--output") + 1], "/repo/assets/trial/chest/work/mesh")
 
+    def test_the_meshs_colour_is_matched_to_the_picture_before_it_is_used(self) -> None:
+        plan = {step.name: step for step in make_mesh.steps(job(), ROOT, TRELLIS)}
+        work = "/repo/assets/trial/chest/work/"
+        colour = plan["colour"].commands[0]
+        self.assertEqual(colour[-3:], [work + "mesh.glb", work + "cutout.png", work + "coloured.glb"])
+        self.assertIn(work + "coloured.glb", plan["clean"].commands[0])
+        self.assertNotIn(work + "mesh.glb", plan["clean"].commands[0])
+        self.assertIn(work + "coloured.glb", plan["sheets"].commands[0])
+        self.assertIn("colour", make_mesh.entry(job(), [], "2026-12-31")["inputs"]["mesh"])
+
     def test_a_kind_has_its_own_triangle_count_unless_one_is_given(self) -> None:
         self.assertEqual(job().triangle_count(), 3000)
         self.assertEqual(job(kind="humanoid").triangle_count(), 12000)
         self.assertEqual(job(triangles=500).triangle_count(), 500)
-        clean = make_mesh.steps(job(triangles=500, turn=-90.0), ROOT, TRELLIS)[4].commands[0]
+        clean = make_mesh.steps(job(triangles=500, turn=-90.0), ROOT, TRELLIS)[5].commands[0]
         self.assertEqual(clean[clean.index("--triangles") + 1], "500")
         self.assertEqual(clean[clean.index("--turn") + 1], "-90.0")
         self.assertEqual(clean[clean.index("--height") + 1], "0.7")

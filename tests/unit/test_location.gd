@@ -255,7 +255,7 @@ func test_the_five_lines_of_text_are_in_the_top_left_corner() -> void:
 			+ "Aim: mouse or right stick (let go of the stick to lock on)\n"
 			+ "Attack: left mouse button, X or right trigger (hold to keep attacking)\n"
 			+ "Parry: right mouse button or left shoulder button"
-			+ " (hold; stops hits from the front)\n"
+			+ " (hold; stops hits from the front, but not a marked blow)\n"
 			+ "Dodge: space bar or A (just before the blow lands)"
 		)
 	)
