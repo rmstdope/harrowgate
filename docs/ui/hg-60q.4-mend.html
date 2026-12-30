@@ -1,0 +1,457 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When is the weapon whole again? · The hero parries and dodges</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<meta name="claude:search" content="A drawing of a game room where a hero parries and dodges the blows of an enemy. It plays by itself until taken over with mouse and keyboard or a gamepad.">
+<style>.sc{font-family:system-ui,sans-serif}.sc .view{display:block;width:100%;aspect-ratio:16/9;border-radius:4px;touch-action:pan-y}.sc .pad{display:flex;gap:14px;align-items:center;margin-top:10px;font-size:14px;color:#3f3f46;min-height:66px}.sc .inp{width:236px;height:64px;flex:none}.sc .how{font-size:13px;color:#71717a;margin-top:6px}.sc .sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:13px;color:#71717a;align-items:center}.sc .sw button{font:inherit;padding:6px 10px;border:1px solid #d4d4d8;border-radius:6px;background:#fff;color:#18181b;cursor:pointer}.sc .sw button[aria-pressed=true]{background:#ede9fe;border-color:#7c3aed}</style>
+<script>
+// A stand-in for the game's picture: same camera, sizes, speed and colours as the agreed room.
+const D = Math.PI/180, SPEED = 6, SQ = Math.SQRT1_2, HALF = 18, RANGE = 5;
+const BACK = [Math.cos(50*D)*SQ, Math.sin(50*D), Math.cos(50*D)*SQ], RIGHT = [SQ, 0, -SQ];
+const UP = [BACK[1]*RIGHT[2]-BACK[2]*RIGHT[1], BACK[2]*RIGHT[0]-BACK[0]*RIGHT[2], BACK[0]*RIGHT[1]-BACK[1]*RIGHT[0]];
+const dot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2], SUN = [0.35, -0.606];
+const BLOCKS = [[-4,-7,1.6,1.6],[7,-6,3.2,1.2],[-9,3,1,1],[8,8,1.2,4],[1,-13,4,1.2],[13,1,2.6,2.6],[-13,-9,1,1],[3,12,2.4,1.2]];
+const TARGETS = [[4,-4.2],[-6,-0.5],[-3.6,-3.4]];
+const toGround = (x, y) => [SQ*x+SQ*y, -SQ*x+SQ*y]; // a way on the screen, as a way on the floor
+function hull(p){
+  p = p.slice().sort((a, b) => a[0]-b[0] || a[1]-b[1]);
+  const c = (o, a, b) => (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]), half = q => { const h = []; q.forEach(v => { while (h.length > 1 && c(h[h.length-2], h[h.length-1], v) <= 0) h.pop(); h.push(v); }); h.pop(); return h; };
+  return half(p).concat(half(p.reverse()));
+}
+const FOE={speed:3.5,from:1.7,reach:2.3,arc:120,wind:.45,rec:.9,fum:2};
+const ATK={wind:.12,rec:.28,fum:1.2,reach:2.2,arc:110}, mix=(a,b,k)=>a.map((n,i)=>n+(b[i]-n)*k);
+const held = {}; let keyAt = -1e9;
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k.length === 1 && 'wasdijkl qe'.includes(k) && !e.metaKey && !e.ctrlKey){ held[k] = true; if (k === ' ') e.preventDefault(); keyAt = performance.now(); } });
+addEventListener('keyup', e => { delete held[e.key.toLowerCase()]; });
+addEventListener('blur', () => { for (const k in held) delete held[k]; });
+const ways = (keys, u, l, d, r) => { const x = keys.includes(r)-keys.includes(l), y = keys.includes(d)-keys.includes(u), n = Math.hypot(x, y) || 1; return [x/n, y/n]; };
+function stickOf(x, y, dead){ const l = Math.hypot(x, y); if (l <= dead) return [0, 0]; const m = Math.min(1, (l-dead)/(1-dead)); return [x/l*m, y/l*m]; }
+const between = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0]*b[0]+a[1]*b[1])))/D;
+// kind: what the demo and the letter keys stand for, 'pad' or 'mouse'
+function scene(id, o){
+  o = Object.assign({kind: 'pad', look: 'post', mark: 'ring', away: 'keep', pick: 'clear', stick: 'snap', cursor: 'hide', words: ['Move: W A S D or left stick'], targets: TARGETS, start: [0, 0], steps: [[2, '', null, '']], free: false, zoom: 1.7, weapon: 'arc', hpShow: 'bar', wordsAre: 'size', gone: 'fall', back: 'never', fumble: 'colour', prefer: 'near', air: 'none', hp: 8, armour: 1, rolls: [], zero: '0', kinds: [], warn: 'both', hud: 'bar', hurt: 'red', notice: 1e9, end: 'auto', refill: true, foeRolls: [], foeFum: 'colour', heroHp: 14, fill: 0, leash: 0, stop: 'never', endWords: '', stagger: 'none', homeHeal: false, startHp: 0, side: 'all', pspeed: .5, wearMax: 12, wear: 12, wearHud: 'side', parryRolls: [], dodgeRolls: [], tell: 'both', hop: 'ghost', clear: 'free', worn: 'word', hopIdle: 'back', spentLook: 'dark', okWord: ['Parried', 'Dodged']}, o);
+  const host = document.getElementById(id); host.className = 'sc';
+  host.innerHTML = '<canvas class="view"></canvas><div class="pad"><canvas class="inp"></canvas><span class="say"></span></div>' + (o.free ? '<div class="sw"><span>The hero\'s next strike:</span><button data-f="miss">a miss</button><button data-f="hit">a hit</button><button data-f="none">a hit that does no damage</button><button data-f="critical">a critical</button><button data-f="fumble">a fumble</button></div><div class="sw"><span>The enemy\'s next strike:</span><button data-e="miss">a miss</button><button data-e="hit">a hit</button><button data-e="none">a hit that does no damage</button><button data-e="critical">a critical</button><button data-e="fumble">a fumble</button></div><div class="sw"><span>The next parry or dodge:</span><button data-d="ok">stops the hit</button><button data-d="no">fails</button><span>The weapon:</span><button data-w="12">12 left</button><button data-w="1">1 left</button><button data-w="0">worn out</button></div><div class="sw"><span>On this page the letter keys stand for:</span><button data-k="mouse">keyboard and mouse</button><button data-k="pad">a gamepad (W A S D left stick, I J K L right stick)</button></div>' : '') + '<div class="how"></div>';
+  const cv = host.querySelector('.view'), ip = host.querySelector('.inp'), say = host.querySelector('.say'), how = host.querySelector('.how'), g = cv.getContext('2d'), q = ip.getContext('2d');
+  const total = o.steps.reduce((a, s) => a+s[0], 0);
+  let p, face, cam, T, lock, mode, seen, last = null, W = 1, H = 1, started = false, mouse = null, mouseAt = -1e9, padAt = -1e9, keysAre = o.kind, spot = [2, 2], ghost = null, tg = [], st = 'ready', left = 0, fum = false, texts = [], ri = 0, hadHand = false, down = false, sweepT = 9, allGone = 0, force = null, pos = [], me = null, fi = 0, foeForce = null, up = false, ask = false, hopWas = false, hopDir = [0, 1], hopT = 9, ghosts = [], fx = [], hitFrom = null, hitT = 9, knock = 9, pi = 0, di = 0, defForce = null, rdown = false, spaceAt = false, hopFrom = [0, 0], wornT = 9, askWas = false, fresh = () => { me = {hp: o.fill || o.heroHp, pale: o.fill || o.heroHp, wait: 0, flash: 0, dead: -1, fallTo: 1, wear: o.wearMax}; up = false; hopT = 9; ghosts = []; fx = []; hitT = knock = wornT = 9; };
+  function reset(){ p = o.start.slice(); face = [SQ, SQ]; cam = p.slice(); T = 0; lock = -1; mode = o.kind; seen = !o.free; spot = [p[0]+2, p[1]+2]; pos = o.targets.map(a => a.slice()); tg = pos.map((a, i) => ({kind: o.kinds[i] || "post", hp: o.hp, flash: 0, dead: -1, hurt: false, fallTo: 1, st: "wait", left: 0, face: [SQ, SQ], fum: false, sweepT: 9})); fresh(); me.wear = o.wear; pi = di = 0; hopWas = false; if (o.startHp) tg.forEach(a => { a.hp = o.startHp; a.hurt = true; }); fi = 0; st = 'ready'; left = 0; fum = false; texts = []; ri = 0; sweepT = 9; allGone = 0; }
+  reset();
+  const forced = () => host.querySelectorAll('[data-f]').forEach(c => c.setAttribute('aria-pressed', c.dataset.f === force)); host.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => { force = force === b.dataset.f ? null : b.dataset.f; b.blur(); forced(); }; }); const foeSaid = () => host.querySelectorAll('[data-e]').forEach(c => c.setAttribute('aria-pressed', c.dataset.e === foeForce)); host.querySelectorAll('[data-e]').forEach(b => { b.onclick = () => { foeForce = foeForce === b.dataset.e ? null : b.dataset.e; b.blur(); foeSaid(); }; }); host.querySelectorAll('[data-k]').forEach(b => { const show = () => host.querySelectorAll('[data-k]').forEach(c => c.setAttribute('aria-pressed', c.dataset.k === keysAre)); b.onclick = () => { keysAre = b.dataset.k; b.blur(); show(); }; show(); });
+  cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || (o.kind === 'pad' && !o.free)) return; const r = cv.getBoundingClientRect(); mouse = [(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height]; mouseAt = performance.now(); });
+  cv.addEventListener('contextmenu', e => e.preventDefault()); addEventListener('blur', () => { down = rdown = false; }); addEventListener('mouseup', e => { if (e.button === 2) rdown = false; if (e.button === 0) down = false; }); cv.addEventListener('mousedown', e => { if (o.free || o.kind === 'mouse'){ if (e.button === 2) rdown = true; if (e.button === 0) down = true; } });
+  cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' && e.button === 0 && (o.free || o.kind === 'mouse')){ down = true; e.preventDefault(); } }); addEventListener('pointerup', () => { down = rdown = false; });
+  const P = a => { const r = [a[0]-cam[0], a[1], a[2]-cam[1]], z = 48-dot(r, BACK), f = o.zoom*H/2/Math.tan(10*D)/z; return [W/2+dot(r, RIGHT)*f, H/2-dot(r, UP)*f]; };
+  function floorAt(sx, sy){ const f = o.zoom*H/2/Math.tan(10*D), a = (sx-W/2)/f, b = (H/2-sy)/f, d = [0,1,2].map(i => -BACK[i]+RIGHT[i]*a+UP[i]*b), k = -BACK[1]*48/d[1]; return [cam[0]+BACK[0]*48+d[0]*k, cam[1]+BACK[2]*48+d[2]*k]; }
+  const trace = pts => { pts.forEach((a, i) => i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1])); g.closePath(); };
+  const poly = (pts, c) => { g.beginPath(); trace(pts); g.fillStyle = c; g.fill(); if (c[0] !== 'r' || !c.startsWith('rgba')){ g.strokeStyle = c; g.lineWidth = .6; g.stroke(); } };
+  function box(c, s, rgb, dir){
+    const f = dir || [0, -1], ax = f.length === 3 ? f : [[-f[1], 0, f[0]], [0, 1, 0], [-f[0], 0, -f[1]]];
+    const at = (i, j, k) => [0,1,2].map(n => c[n]+ax[0][n]*s[0]/2*i+ax[1][n]*s[1]/2*j+ax[2][n]*s[2]/2*k);
+    const eye = [cam[0]+BACK[0]*48, BACK[1]*48, cam[1]+BACK[2]*48];
+    [[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]].forEach(([a, d]) => {
+      const n = ax[a].map(m => m*d), mid = c.map((m, i) => m+n[i]*s[a]/2);
+      if (dot(n, eye.map((m, i) => m-mid[i])) <= 0) return;
+      const u = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i, j]) => a === 0 ? at(d, i, j) : a === 1 ? at(i, d, j) : at(i, j, d));
+      const l = 0.42+0.62*Math.max(0, dot(n, [-0.287, 0.819, 0.497]));
+      poly(u.map(P), `rgb(${rgb.map(m => Math.min(255, m*l*1.05|0))})`);
+    });
+  }
+  const circle = (c, r, y) => { const a = []; for (let i = 0; i < 40; i++) a.push(P([c[0]+r*Math.cos(i*Math.PI/20), y || 0, c[1]+r*Math.sin(i*Math.PI/20)])); return a; };
+  function shade(c, s){ const pts = []; for (const i of [-1,1]) for (const j of [-1,1]){ const x = c[0]+s[0]/2*i, z = c[2]+s[2]/2*j; pts.push(P([x,0,z]), P([x+SUN[0]*s[1],0,z+SUN[1]*s[1]])); } return hull(pts); }
+  const round = (c, r, h) => hull(circle(c, r).concat(circle([c[0]+SUN[0]*h, c[1]+SUN[1]*h], r)));
+  const L = HALF*2+1, m = HALF+.25, wall = [104,108,118];
+  const walls = [[[-m,.75,0],[.5,1.5,L]],[[0,.75,-m],[L,1.5,.5]],[[m,.25,0],[.5,.5,L]],[[0,.25,m],[L,.5,.5]]];
+  const blk = BLOCKS.map(a => [[a[0],.25,a[1]],[a[2],.5,a[3]]]);
+  function capsule(c, dir, cols, nose){
+    const pts = [], cap = (y, s) => { for (let a = 0; a < 16; a++) for (let b = 0; b <= 4; b++){ const th = a*Math.PI/8, ph = b*Math.PI/8; pts.push(P([c[0]+.5*Math.cos(ph)*Math.cos(th), y+s*.5*Math.sin(ph), c[1]+.5*Math.cos(ph)*Math.sin(th)])); } };
+    cap(.5, -1); cap(1.3, 1);
+    const h = hull(pts), xs = h.map(a => a[0]), ys = h.map(a => a[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const front = () => nose && box([c[0]+dir[0]*.5, 1.35, c[1]+dir[1]*.5], [.25,.25,.5], nose, dir), away = dir[0]+dir[1] < 0;
+    if (away) front();
+    const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, cols[0]); gr.addColorStop(.45, cols[1]); gr.addColorStop(1, cols[2]);
+    poly(h, gr); if (!away) front();
+  }
+  function foeWeapon(t){
+    if ((t.fum || t.stun === 'reel') && t.st === 'rec') return [turn(t.face, 35), 1.3, .45];
+    if (t.st === 'wind' && o.warn !== 'pale'){ const k = Math.min(1, (1-t.left/FOE.wind)*2.2); return [turn(t.face, 40+75*k), 1.6, 1.15]; }
+    if (t.st === 'rec' && t.sweepT < 9){ const k = Math.min(1, t.sweepT/.1), b = Math.max(0, (t.sweepT-.16)/.2); return b > 0 ? [turn(t.face, -60+100*Math.min(1, b)), 1.5, 1] : [turn(t.face, 70-130*k), 1.9, 1]; }
+    return [turn(t.face, 40), 1.3, .85];
+  }
+  function fallen(c, dead, way, paint){
+    if (dead < 0) return paint();
+    const f = Math.min(1, dead/.35), b = P([c[0], 0, c[1]]); g.save(); g.translate(b[0], b[1]); g.rotate(way*f*f*1.45); g.translate(-b[0], -b[1]); paint(); g.restore();
+  }
+  function foe(i){
+    const c = pos[i], t = tg[i]; if (t.dead > .8) return;
+    const wt = Math.min(1, t.flash/.2), pale = t.st === 'wind' && o.warn !== 'weapon' ? .5 : 0, or = t.fum && t.st === 'rec' && o.foeFum === 'colour';
+    const cols = (or ? [[255,192,112],[230,153,51],[125,76,16]] : [[224,104,94],[190,62,54],[94,26,22]]).map(m => { const v = mix(mix(m, [255,255,255], pale), [255,255,255], wt); return `rgb(${v.map(Math.round).join()})`; });
+    g.save(); if (t.dead > .4) g.globalAlpha = Math.max(0, 1-(t.dead-.4)/.4);
+    if (t.stun === 'reel' && t.st === 'rec' && t.dead < 0){ const b = P([c[0], 0, c[1]]), lean = Math.min(1, t.reel/.15)*Math.min(1, Math.max(0, t.left/.25)); g.translate(b[0], b[1]); g.rotate((Math.sign(t.push[0]-t.push[1]) || 1)*lean*.38); g.translate(-b[0], -b[1]); }
+    fallen(c, t.dead, t.fallTo || 1, () => {
+      const w = foeWeapon(t), away = w[0][0]+w[0][1] < 0, wp = () => box([c[0]+w[0][0]*(.35+w[1]/2), w[2], c[1]+w[0][1]*(.35+w[1]/2)], [.15,.15,w[1]], [84,84,92], w[0]);
+      if (away) wp(); capsule(c, t.face, cols, [60,60,64]); if (!away) wp();
+    });
+    if (t.dead < 0 && t.sweepT <= .26 && !t.fum){
+      const k = Math.min(1, t.sweepT/.1), a = 1-Math.max(0, t.sweepT-.1)/.16, pts = [], h = FOE.arc/2;
+      for (let j = 0; j <= 16; j++){ const d = turn(t.face, h-2*h*k*j/16); pts.push(P([c[0]+d[0]*FOE.reach, .9, c[1]+d[1]*FOE.reach])); }
+      for (let j = 16; j >= 0; j--){ const d = turn(t.face, h-2*h*k*j/16); pts.push(P([c[0]+d[0]*1.1, .9, c[1]+d[1]*1.1])); }
+      g.beginPath(); trace(pts); g.fillStyle = `rgba(255,255,255,${.55*a})`; g.fill();
+    }
+    g.restore();
+  }
+  function hud(){
+    if (!o.hud || !tg.some(t => t.kind === 'foe')) return;
+    const s = Math.max(H/648, .62), x = 16*s, n = o.heroHp, bw = 260*s, bh = 28*s, y = H-16*s-bh, txt = (v, tx, ty, px, al) => { g.font = `600 ${px*s}px "Open Sans","Noto Sans",system-ui,sans-serif`; g.textAlign = al; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = px*s/4; g.strokeStyle = '#000'; g.fillStyle = '#fff'; g.strokeText(v, tx, ty); g.fillText(v, tx, ty); };
+    const bar = (bx, by, w, h) => { g.fillStyle = '#000'; g.fillRect(bx-2*s, by-2*s, w+4*s, h+4*s); g.fillStyle = '#4b1a17'; g.fillRect(bx, by, w, h); g.fillStyle = '#ffd9d2'; g.fillRect(bx, by, w*me.pale/n, h); g.fillStyle = '#d8392b'; g.fillRect(bx, by, w*me.hp/n, h); };
+    if (o.hud === 'bar'){ bar(x, y, bw, bh); txt(`${me.hp} / ${n}`, x+bw/2, y+bh/2+s, 18, 'center'); txt('Armour 1', x+bw+14*s, y+bh/2+s, 18, 'left'); }
+    if (o.hud === 'pips'){ const w = bw/n; g.fillStyle = '#000'; g.fillRect(x-2*s, y-2*s, bw+4*s, bh+4*s); for (let i = 0; i < n; i++){ g.fillStyle = i < me.hp ? '#d8392b' : i < me.pale-.01 ? '#ffd9d2' : '#4b1a17'; g.fillRect(x+i*w+s, y, w-2*s, bh); } txt('Armour 1', x+bw+14*s, y+bh/2+s, 18, 'left'); }
+    if (o.hud === 'text'){ bar(x, y+14*s, bw, bh-14*s); txt(`Hit points ${me.hp} of ${n}`, x, y-2*s, 17, 'left'); txt('Armour 1', x+bw, y-2*s, 17, 'right'); }
+    if (o.wearHud){ const wy = y-10*s-20*s, n2 = o.wearMax, blink = o.worn && wornT < .9 && Math.floor(wornT/.15)%2 === 0, inside = o.wearHud === 'in', h2 = inside ? 28*s : 20*s, y2 = inside ? y-10*s-28*s : wy;
+      g.fillStyle = blink ? '#ffa040' : '#000'; g.fillRect(x-2*s, y2-2*s, bw+4*s, h2+4*s); g.fillStyle = '#1b2c40'; g.fillRect(x, y2, bw, h2); g.fillStyle = '#5b9bd5';
+      if (o.wearHud === 'marks'){ const w = bw/n2; for (let i = 0; i < n2; i++){ g.fillStyle = i < me.wear ? '#5b9bd5' : '#1b2c40'; g.fillRect(x+i*w+1.2*s, y2, w-2.4*s, h2); } } else g.fillRect(x, y2, bw*me.wear/n2, h2);
+      if (inside){ txt(`${me.wear} / ${n2}`, x+bw/2, y2+h2/2+s, 18, 'center'); txt(me.wear || !o.wornHud ? 'Weapon' : o.wornHud, x+bw+14*s, y2+h2/2+s, 18, 'left'); } else txt(o.wearHud === 'marks' ? 'Weapon' : (!me.wear && o.worn === 'corner' ? 'Weapon worn out' : `Weapon ${me.wear} / ${n2}`), x+bw+14*s, y2+h2/2+s, 18, 'left'); }
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  }
+  function target(i){
+    if (tg[i].kind === 'foe') return foe(i);
+    const c = pos[i], t = tg[i], w = [255,255,255], k = Math.min(1, t.flash/.2), col = a => mix(a, w, k);
+    let fallen = 0;
+    if (t.dead >= 0){ if (o.gone === 'once') return; fallen = Math.min(1, t.dead/(o.gone === 'fall' ? .35 : .5)); if (t.dead > .8) return; }
+    g.save();
+    if (t.dead >= 0){ const b = P([c[0], 0, c[1]]); g.globalAlpha = o.gone === 'fall' ? Math.max(0, 1-Math.max(0, t.dead-.4)/.4) : 1-fallen;
+      if (o.gone === 'fall'){ const s = Math.sign(face[0]-face[1]) || 1; g.translate(b[0], b[1]); g.rotate(s*fallen*fallen*1.45); g.translate(-b[0], -b[1]); } }
+    box([c[0],.9,c[1]], [.28,1.8,.28], col([170,122,74]), [SQ,SQ]); box([c[0],1.25,c[1]], [1.3,.22,.22], col([186,136,84]), [SQ,SQ]); box([c[0],1.1,c[1]], [.62,.8,.5], col([206,170,100]), [SQ,SQ]);
+    g.restore();
+  }
+  function health(i){
+    const c = pos[i], t = tg[i]; if (t.dead >= 0 || o.hpShow === 'none') return;
+    const a = P([c[0], 2.2, c[1]]), u = o.zoom*H/16.93;
+    if (o.hpShow === 'num'){ label(String(t.hp), a[0], a[1], .48*u, '#fff'); return; }
+    if (!t.hurt && !t.bar) return;
+    const wd = 1.3*u, h = .17*u; g.fillStyle = '#000'; g.fillRect(a[0]-wd/2-1.5, a[1]-h/2-1.5, wd+3, h+3); g.fillStyle = '#4b1a17'; g.fillRect(a[0]-wd/2, a[1]-h/2, wd, h); g.fillStyle = '#d8392b'; g.fillRect(a[0]-wd/2, a[1]-h/2, wd*t.hp/o.hp, h);
+  }
+  function label(s, x, y, px, color, alpha){
+    g.save(); g.globalAlpha = alpha === undefined ? 1 : alpha; g.font = `600 ${px}px "Open Sans","Noto Sans",system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = px/4.5; g.strokeStyle = '#000'; g.fillStyle = color; g.strokeText(s, x, y); g.fillText(s, x, y); g.restore();
+  }
+  const turn = (v, deg) => { const c = Math.cos(deg*D), s = Math.sin(deg*D); return [v[0]*c-v[1]*s, v[0]*s+v[1]*c]; };
+  function weaponAt(){ // the way it points, how long, how high; null when it is not seen
+    if (o.weapon === 'thrust') return st === 'ready' ? null : st === 'wind' ? [face, .8, 1] : [face, 2.2, 1];
+    if (fum && st === 'rec' && o.fumble === 'colour') return [turn(face, 35), 1.3, .45];
+    if (st === 'wind'){ const k = 1-left/ATK.wind; return [turn(face, 40+30*k), 1.5, 1]; }
+    if (st === 'rec' && sweepT < 9){ const k = Math.min(1, sweepT/.1), b = Math.max(0, (sweepT-.16)/.12); return b > 0 ? [turn(face, -60+100*Math.min(1, b)), 1.5, 1] : [turn(face, 70-130*k), 1.9, 1]; }
+    return [turn(face, 40), 1.3, .85];
+  }
+  function guardPose(){ let f = face; if (hitT < .22 && hitFrom) f = hitFrom; const pr = [-f[1], f[0]], k = knock < .3 ? 1 : 0, c = Math.cos((k ? 5 : 90)*D), s = Math.sin((k ? 5 : 90)*D);
+    const q2 = k ? turn(f, 70) : f, ln = k ? [q2[0], .1, q2[1]] : [pr[0]*c, s, pr[1]*c], nr = k ? [-q2[1], 0, q2[0]] : [f[0], 0, f[1]], th = [ln[1]*nr[2]-ln[2]*nr[1], ln[2]*nr[0]-ln[0]*nr[2], ln[0]*nr[1]-ln[1]*nr[0]];
+    box([p[0]+q2[0]*(k ? 1 : .85), k ? .8 : 1.2, p[1]+q2[1]*(k ? 1 : .85)], [.17,.17,1.7], hitT < .15 ? [255,255,255] : [222,222,170], [nr, th, ln]); }
+  function weapon(){ if (up || knock < .3) return guardPose(); const w = weaponAt(); if (!w) return; const off = o.weapon === 'thrust' ? turn(face, 90).map(n => n*.35) : [0,0], d = w[0], s = o.weapon === 'thrust' ? 0 : .35; box([p[0]+off[0]+d[0]*(s+w[1]/2), w[2], p[1]+off[1]+d[1]*(s+w[1]/2)], [.15,.15,w[1]], [222,222,170], d); }
+  const wAway = () => { if (up || knock < .3){ const f = hitT < .22 && hitFrom ? hitFrom : face; return f[0]+f[1] < 0; } const w = weaponAt(); return w && w[0][0]+w[0][1] < 0; };
+  function arc(){
+    if (o.weapon !== 'arc' || sweepT > .26 || fum) return;
+    const k = Math.min(1, sweepT/.1), a = 1-Math.max(0, sweepT-.1)/.16, pts = []; for (let i = 0; i <= 16; i++){ const d = turn(face, 55-110*k*i/16); pts.push(P([p[0]+d[0]*ATK.reach, .9, p[1]+d[1]*ATK.reach])); } for (let i = 16; i >= 0; i--){ const d = turn(face, 55-110*k*i/16); pts.push(P([p[0]+d[0]*1.1, .9, p[1]+d[1]*1.1])); }
+    g.beginPath(); trace(pts); g.fillStyle = `rgba(255,255,255,${.55*a})`; g.fill();
+  }
+  function say3(at, s, kind){ texts.push({at, s, kind, t: 0}); }
+  function sparks(){ fx.forEach(f => { const a = P(f.at), u = o.zoom*H/16.93, k = f.t/.22; g.save(); g.globalAlpha = 1-k; g.strokeStyle = '#fff'; g.lineCap = 'round'; for (let i = 0; i < 8; i++){ const w = i*Math.PI/4+.3, r0 = (.12+.35*k)*u, r1 = (.4+.6*k)*u*(i%2 ? .7 : 1); g.beginPath(); g.moveTo(a[0]+Math.cos(w)*r0, a[1]+Math.sin(w)*r0); g.lineTo(a[0]+Math.cos(w)*r1, a[1]+Math.sin(w)*r1); g.lineWidth = .1*u; g.strokeStyle = '#1d4f86'; g.stroke(); g.lineWidth = .06*u; g.strokeStyle = '#e8f4ff'; g.stroke(); } g.restore(); }); }
+  function drawTexts(){
+    const u = o.zoom*H/16.93, C = {good: '#8fd0ff', worn: '#ffa040', hit: '#fff', miss: '#b9b9b9', critical: '#ffd933', fumble: '#ffa040', mine: {red: '#ff6a55', white: '#fff', minus: '#fff'}[o.hurt], mineBig: {red: '#ff6a55', white: '#ffd933', minus: '#ffd933'}[o.hurt]};
+    texts.forEach(x => { if (x.lag > 0) return; if (x.stay) x.at = p; const a = P([x.at[0], 2.75+(x.stay ? 0 : 1.6*x.t/.9), x.at[1]]), sz = o.wordsAre === 'same' ? .72 : {good: .72, worn: .72, hit: .72, miss: .52, critical: 1.1, fumble: .72, mine: .72, mineBig: 1.1}[x.kind]; label(x.s, a[0], a[1], sz*u, C[x.kind], x.stay ? 1 : Math.min(1, 2*(1-x.t/.9))); });
+  }
+  function mark(c){
+    const s = H/648;
+    if (o.mark === 'disc') return poly(circle(c, .9, .03), 'rgba(255,217,51,.6)');
+    g.strokeStyle = '#ffd933'; g.lineWidth = 3.4*s; g.lineJoin = 'round';
+    g.beginPath(); trace(circle(c, .9, .03)); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 6*s; g.stroke(); g.strokeStyle = '#ffd933'; g.lineWidth = 3.4*s; g.stroke();
+  }
+  function over(c){ if (o.mark !== 'both') return; const a = P([c[0], 2.35, c[1]]), s = H/648*9; g.beginPath(); trace([[a[0]-s, a[1]-s], [a[0]+s, a[1]-s], [a[0], a[1]+s*.6]]); g.fillStyle = '#ffd933'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 2; g.stroke(); g.fill(); }
+  function arrow(x, y){ const s = Math.max(.8, H/648); g.save(); g.translate(x, y); g.scale(s, s); g.beginPath(); [[0,0],[0,19],[4.5,15],[8,22.5],[11,21],[7.6,13.8],[13.5,13.8]].forEach((a, i) => i ? g.lineTo(...a) : g.moveTo(...a)); g.closePath(); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.fill(); g.stroke(); g.restore(); }
+  function draw(hand){
+    g.fillStyle = '#1f2126'; g.fillRect(0, 0, W, H);
+    for (let x = -HALF; x < HALF; x += 2) for (let z = -HALF; z < HALF; z += 2) if (Math.hypot(x+1-cam[0], z+1-cam[1]) < 24) poly([[x,0,z],[x+2,0,z],[x+2,0,z+2],[x,0,z+2]].map(P), ((x+z)/2) & 1 ? '#b4b9c1' : '#a1a6ad');
+    g.save(); g.beginPath(); trace([[-HALF,0,-HALF],[HALF,0,-HALF],[HALF,0,HALF],[-HALF,0,HALF]].map(P)); g.clip(); g.beginPath();
+    walls.concat(blk).map(w => shade(...w)).concat([round(p, .5, 1.4)], pos.filter((t, i) => tg[i].dead < 0).map(t => round(t, .3, 1.4))).forEach(r => { const s = r.reduce((n, a, i) => { const b = r[(i+1)%r.length]; return n+a[0]*b[1]-b[0]*a[1]; }, 0) < 0 ? r.slice().reverse() : r; trace(s); });
+    g.fillStyle = '#4e525c'; g.fill('nonzero'); g.restore();
+    box(...walls[0], wall); box(...walls[1], wall);
+    if (lock >= 0) mark(pos[lock]); 
+    const behind = w => p[0] > w[0][0]+w[1][0]/2 || p[1] > w[0][2]+w[1][2]/2, near = blk.slice().sort((a, b) => a[0][0]+a[0][2]-b[0][0]-b[0][2]), bc = [150,142,130];
+    near.filter(behind).forEach(w => box(...w, bc));
+    pos.map((t, i) => [t[0]+t[1], () => target(i)]).concat([[p[0]+p[1], () => { const f = fum && st === 'rec' && o.fumble === 'colour' && me.dead < 0; if (o.hop === 'ghost') ghosts.forEach(h => { g.save(); g.globalAlpha = Math.max(0, .42*(1-h.t/.35)); capsule(h.at, h.face, ['#cfe3ff','#a9caf5','#7ba4d6']); g.restore(); });
+      const lift = st === 'dodge' && me.dead < 0 ? Math.sin(Math.PI*Math.min(1, hopT/.3)) : 0, low = P([p[0], 0, p[1]]), hi = P([p[0], .75*lift, p[1]]); g.save(); if (lift && o.hop === 'roll'){ const m2 = P([p[0], .9, p[1]]); g.translate(m2[0], m2[1]); g.rotate((Math.sign(hopDir[0]-hopDir[1]) || 1)*Math.min(1, hopT/.3)*2*Math.PI); g.scale(.92, .8); g.translate(-m2[0], -m2[1]); } else g.translate(0, hi[1]-low[1]);
+      if (st === 'spent' && o.spentLook === 'dark'){ g.translate(low[0], low[1]); g.scale(1.04, .88); g.translate(-low[0], -low[1]); }
+      fallen(p, me.dead, me.fallTo, () => { if (wAway()) weapon(); const wh = Math.min(1, me.flash/.2), hc = (f ? [[255,192,112],[230,153,51],[125,76,16]] : [[90,156,236],[63,127,206],[29,70,119]]).map(m => { let v = m; if (st === 'spent' && o.spentLook === 'dark') v = mix(m, [28,38,58], .62); if (st === 'dodge' && o.hop === 'green') v = mix(m, [150,225,95], .75); return v; }).map(m => `rgb(${mix(m, [255,255,255], wh).map(Math.round).join()})`); capsule(p, face, hc, [232,232,245]); if (!wAway()) weapon(); arc(); }); g.restore(); }]]).sort((a, b) => a[0]-b[0]).forEach(a => a[1]());
+    near.filter(w => !behind(w)).forEach(w => box(...w, bc));
+    box(...walls[2], wall); box(...walls[3], wall);
+    sparks(); pos.forEach((t, i) => health(i)); drawTexts(); hud();
+    if (o.end === 'fade'){ const v = me.dead >= 0 ? Math.min(1, Math.max(0, me.dead-1)/.8) : me.born !== undefined ? Math.max(0, 1-me.born/.5) : 0; if (v > 0){ g.fillStyle = `rgba(0,0,0,${v})`; g.fillRect(0, 0, W, H); } }
+    if (o.endWords && me.dead > .8) label(o.endWords, W/2, H*.3, Math.max(13, 26*H/648), '#fff');
+    const s = Math.max(9, 16*H/648); g.font = `500 ${s}px "Open Sans","Noto Sans",system-ui,sans-serif`; g.lineJoin = 'round'; g.textBaseline = 'alphabetic';
+    o.words.forEach((w, i) => { const y = 12*H/648+s+i*s*1.45; g.lineWidth = s/3; g.strokeStyle = '#000'; g.fillStyle = '#fff'; g.strokeText(w, 16*H/648, y); g.fillText(w, 16*H/648, y); });
+    const real = hand && (o.free || (mouse && o.kind === 'mouse'));
+    cv.style.cursor = o.free || o.kind === 'mouse' ? (mode === 'pad' && o.cursor === 'hide' ? 'none' : 'default') : 'default';
+    if (!real && (mode === 'mouse' || o.cursor === 'show')){ const a = mode === 'mouse' ? (ghost = P([spot[0], 0, spot[1]])) : ghost || [W*.7, H*.3]; arrow(a[0], a[1]); }
+  }
+  function input(move, aim, press, grd, hp){
+    const r = devicePixelRatio || 1; ip.width = 236*r; ip.height = 64*r; q.scale(r, r); q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = '600 13px system-ui';
+    if (mode === 'mouse'){
+      [['W',36,4,move[1] < -.1],['A',8,34,move[0] < -.1],['S',36,34,move[1] > .1],['D',64,34,move[0] > .1]].forEach(([k, x, y, on]) => { q.fillStyle = on ? '#2563eb' : '#fff'; q.strokeStyle = on ? '#2563eb' : '#a1a1aa'; q.beginPath(); q.roundRect(x, y, 24, 26, 5); q.fill(); q.stroke(); q.fillStyle = on ? '#fff' : '#52525b'; q.fillText(k, x+12, y+14); });
+      q.strokeStyle = '#2563eb'; q.lineWidth = 2; q.beginPath(); q.roundRect(118, 8, 32, 48, 15); q.moveTo(134, 8); q.lineTo(134, 26); q.stroke(); if (press){ q.fillStyle = '#2563eb'; q.beginPath(); q.roundRect(118, 8, 16, 19, [15,0,0,0]); q.fill(); } if (grd){ q.fillStyle = '#2563eb'; q.beginPath(); q.roundRect(134, 8, 16, 19, [0,15,0,0]); q.fill(); } q.lineWidth = 1; q.fillStyle = hp ? '#2563eb' : '#fff'; q.strokeStyle = hp ? '#2563eb' : '#a1a1aa'; q.beginPath(); q.roundRect(164, 34, 62, 26, 5); q.fill(); q.stroke(); q.fillStyle = hp ? '#fff' : '#52525b'; q.fillText('Space', 195, 48);
+    } else [[40, move, 'L'], [128, aim || [0, 0], 'R']].forEach(([x, v, n]) => { q.strokeStyle = '#a1a1aa'; q.beginPath(); q.arc(x, 32, 28, 0, 7); q.stroke(); q.fillStyle = Math.hypot(...v) > .01 ? '#2563eb' : '#a1a1aa'; q.beginPath(); q.arc(x+v[0]*17, 32+v[1]*17, 11, 0, 7); q.fill(); q.fillStyle = '#fff'; q.fillText(n, x+v[0]*17, 33+v[1]*17); }); if (mode === 'pad'){ q.fillStyle = press ? '#2563eb' : '#fff'; q.strokeStyle = '#a1a1aa'; q.beginPath(); q.arc(84, 12, 10, 0, 7); q.fill(); q.stroke(); q.fillStyle = press ? '#fff' : '#52525b'; q.fillText('X', 84, 13); [['LB', 180, 16, grd], ['A', 180, 46, hp]].forEach(([n, x, y, on]) => { q.fillStyle = on ? '#2563eb' : '#fff'; q.beginPath(); q.roundRect(x-16, y-12, 32, 24, 12); q.fill(); q.stroke(); q.fillStyle = on ? '#fff' : '#52525b'; q.fillText(n, x, y+1); }); }
+  }
+  function hit(x, z){
+    const lim = HALF-.5; let nx = Math.max(-lim, Math.min(lim, x)), nz = Math.max(-lim, Math.min(lim, z));
+    const push = (cx, cz, r) => { const dx = nx-cx, dz = nz-cz, d = Math.hypot(dx, dz); if (d < r && d > 0){ nx = cx+dx/d*r; nz = cz+dz/d*r; } };
+    BLOCKS.forEach(a => push(Math.max(a[0]-a[2]/2, Math.min(a[0]+a[2]/2, nx)), Math.max(a[1]-a[3]/2, Math.min(a[1]+a[3]/2, nz)), .5));
+    pos.forEach((t, i) => { if (tg[i].dead < 0) push(t[0], t[1], 1); });
+    return [nx, nz];
+  }
+  const far = i => Math.hypot(pos[i][0]-p[0], pos[i][1]-p[1]);
+  const wayTo = i => { const d = far(i) || 1; return [(pos[i][0]-p[0])/d, (pos[i][1]-p[1])/d]; };
+  function roll(demo){
+    const n = demo && ri < o.rolls.length ? o.rolls[ri++] : null; if (n) return n;
+    const w = force; force = null; host.querySelectorAll('[data-f]').forEach(c => c.setAttribute('aria-pressed', false)); if (w === 'none') return ['hit', 0]; if (w === 'hit') return ['hit', 1+Math.floor(Math.random()*7)];
+    const d = w === 'critical' ? 1 : w === 'fumble' ? 20 : w === 'miss' ? 15 : 1+Math.floor(Math.random()*20), e = () => 1+Math.floor(Math.random()*8); return d === 1 ? ['critical', Math.max(0, e()+e()-o.armour)] : d === 20 ? ['fumble', 0] : d <= 12 ? ['hit', Math.max(0, e()-o.armour)] : ['miss', 0];
+  }
+  function strike(demo){
+    let best = -1; pos.forEach((t, i) => { if (tg[i].dead < 0 && far(i) <= ATK.reach && between(face, wayTo(i)) <= ATK.arc/2 && (best < 0 || far(i) < far(best))) best = i; });
+    if (o.prefer === 'ring' && lock >= 0 && far(lock) <= ATK.reach) best = lock;
+    fum = false; sweepT = 0; st = 'rec'; left = ATK.rec;
+    if (best < 0){ if (o.air === 'word') say3([p[0]+face[0]*1.8, p[1]+face[1]*1.8], 'Miss', 'miss'); return; }
+    const [kind, dmg] = roll(demo), t = tg[best], c = pos[best];
+    if (kind === 'fumble'){ fum = true; left = ATK.fum; say3(p.slice(), 'Fumble', 'fumble'); texts[texts.length-1].stay = o.fumble === 'stay'; return; }
+    if (kind === 'miss'){ say3(c, 'Miss', 'miss'); return; }
+    if (dmg === 0) say3(c, o.zero, o.zero === '0' ? 'hit' : 'miss'); else say3(c, kind === 'critical' ? 'Critical '+dmg : String(dmg), kind);
+    if (dmg > 0){ t.hp = Math.max(0, t.hp-dmg); t.flash = .2; t.hurt = true; if (t.st === 'wind' && (o.stop === 'any' || (o.stop === 'crit' && kind === 'critical'))){ t.st = 'rec'; t.left = FOE.rec; t.stun = o.stagger; t.reel = 0; t.push = face.slice(); if (o.stagger === 'word') texts[texts.length-1].s += ', stopped'; } if (!t.hp){ t.dead = 0; t.fallTo = Math.sign(face[0]-face[1]) || 1; if (lock === best) lock = -1; } }
+  }
+  const home = i => Math.hypot(o.targets[i][0]-p[0], o.targets[i][1]-p[1]);
+  function revive(t){ const i = tg.indexOf(t); pos[i] = o.targets[i].slice(); Object.assign(t, {hp: o.hp, dead: -1, hurt: false, st: 'wait', left: 0, fum: false, sweepT: 9, face: [SQ, SQ]}); if (o.refill && i === tg.length-1){ const ww = me.wear; fresh(); if (o.wearKeep) me.wear = ww; me.hp = me.pale = o.heroHp; } }
+  function foeRoll(demo){
+    const n = demo && fi < o.foeRolls.length ? o.foeRolls[fi++] : null; if (n) return n;
+    const w = foeForce; foeForce = null; foeSaid(); if (w === 'none') return ['hit', 0]; if (w === 'hit') return ['hit', 1+Math.floor(Math.random()*5)];
+    const d = w === 'critical' ? 1 : w === 'fumble' ? 20 : w === 'miss' ? 15 : 1+Math.floor(Math.random()*20), e = () => 1+Math.floor(Math.random()*6); return d === 1 ? ['critical', e()+e()-1] : d === 20 ? ['fumble', 0] : d <= 9 ? ['hit', e()-1] : ['miss', 0];
+  }
+  function wornOut(){ wornT = 0; if (o.worn === 'word' || o.worn === 'both') texts.push({at: p.slice(), s: o.wornWord || 'Weapon worn out', kind: 'worn', t: 0, lag: .45}); }
+  const defSaid = () => host.querySelectorAll('[data-d]').forEach(c => c.setAttribute('aria-pressed', c.dataset.d === defForce)); host.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => { defForce = defForce === b.dataset.d ? null : b.dataset.d; b.blur(); defSaid(); }; }); host.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => { me.wear = +b.dataset.w; b.blur(); }; });
+  function defend(what, demo){ const l = what === 'parry' ? o.parryRolls : o.dodgeRolls; if (demo && (what === 'parry' ? pi : di) < l.length) return !!l[what === 'parry' ? pi++ : di++]; const f = defForce; defForce = null; defSaid(); if (f) return f === 'ok'; return 1+Math.floor(Math.random()*20) <= (what === 'parry' ? 12 : 11); }
+  function foes(dt, demo){
+    me.flash = Math.max(0, me.flash-dt); if (me.born !== undefined) me.born += dt; me.wait = Math.max(0, me.wait-dt); if (!me.wait) me.pale = Math.max(me.hp, me.pale-dt*12);
+    tg.forEach((t, i) => {
+      if (t.kind !== 'foe' || t.dead >= 0) return; t.sweepT += dt; t.left -= dt; if (t.st !== 'rec') t.stun = null; if (t.stun === 'reel'){ t.reel += dt; if (t.reel < .2) pos[i] = slide(pos[i][0]+t.push[0]*3*dt, pos[i][1]+t.push[1]*3*dt, dt); } const c = pos[i], d = far(i) || 1, to = [(p[0]-c[0])/d, (p[1]-c[1])/d];
+      if (t.st === 'wait'){ if (me.dead < 0 && (d <= o.notice || t.hurt)) t.st = 'walk'; else return; }
+      if (t.st === 'wind' && t.left <= 0){
+        t.st = 'rec'; t.left = FOE.rec; t.sweepT = 0; t.fum = false;
+        const od = Math.hypot(hopFrom[0]-c[0], hopFrom[1]-c[1]), was = o.clear === 'rolled' && st === 'dodge' && od <= FOE.reach; if (me.dead >= 0 || (!was && (d > FOE.reach || between(t.face, to) > FOE.arc/2))) return;
+        const [k, dmg] = foeRoll(demo);
+        let failed = '';
+        if (k === 'hit' && up && (o.side === 'all' || between(face, [-to[0], -to[1]]) <= o.side/2)){ hitFrom = [-to[0], -to[1]]; if (defend('parry', demo)){ me.wear--; hitT = 0; fx.push({at: [p[0]+hitFrom[0]*.95, 1.25, p[1]+hitFrom[1]*.95], t: 0}); if (o.tell !== 'none') say3(p.slice(), o.okWord[0], 'good'); if (!me.wear){ up = false; wornOut(); } return; } failed = 'Parry failed '; if (o.tell === 'knock') knock = 0; }
+        else if (k === 'hit' && st === 'dodge'){ if (defend('dodge', demo)){ if (o.tell !== 'none') say3(p.slice(), o.okWord[1], 'good'); return; } failed = 'Dodge failed '; }
+        if (o.tell !== 'both') failed = '';
+        if (k === 'fumble'){ t.fum = true; t.left = FOE.fum; say3(c.slice(), 'Fumble', 'fumble'); }
+        else if (k === 'miss') say3(p.slice(), 'Miss', 'miss');
+        else if (dmg <= 0) say3(p.slice(), 'No damage', 'miss');
+        else { say3(p.slice(), failed+(k === 'critical' ? 'Critical ' : '')+(o.hurt === 'minus' ? '\u2212' : '')+dmg, k === 'critical' ? 'mineBig' : 'mine'); me.hp = Math.max(0, me.hp-dmg); me.flash = .2; me.wait = .3; if (!me.hp){ me.dead = 0; me.fallTo = Math.sign(t.face[0]-t.face[1]) || 1; lock = -1; } }
+        return;
+      }
+      if (t.st === 'rec' && t.left <= 0){ t.st = 'walk'; t.fum = false; }
+      if (t.st !== 'walk' || me.dead >= 0){ if (t.st !== 'back') return; }
+      if (o.leash && t.st === 'walk' && d > o.leash) t.st = 'back';
+      if (t.st === 'back'){ if (d <= o.notice && me.dead < 0) t.st = 'walk'; else { const h = o.targets[i], l = Math.hypot(h[0]-c[0], h[1]-c[1]); if (l < .1){ t.st = 'wait'; if (o.homeHeal){ t.hp = o.hp; } t.hurt = false; t.bar = !o.homeHeal && t.hp < o.hp; t.face = [SQ, SQ]; return; } t.face = [(h[0]-c[0])/l, (h[1]-c[1])/l]; pos[i] = slide(c[0]+t.face[0]*FOE.speed*dt, c[1]+t.face[1]*FOE.speed*dt, dt); return; } }
+      t.face = to; if (d <= FOE.from){ t.st = 'wind'; t.left = FOE.wind; return; }
+      let x = c[0]+to[0]*FOE.speed*dt, z = c[1]+to[1]*FOE.speed*dt;
+      pos.forEach((a, j) => { if (j === i || tg[j].dead >= 0) return; const dx = x-a[0], dz = z-a[1], l = Math.hypot(dx, dz); if (l < 1.05 && l > 0){ x = a[0]+dx/l*1.05-dz/l*dt*1.5; z = a[1]+dz/l*1.05+dx/l*dt*1.5; } });
+      [x, z] = slide(x, z, dt);
+      pos[i] = [x, z];
+    });
+  }
+  function slide(x, z, dt){
+      BLOCKS.forEach(a => { const cx = Math.max(a[0]-a[2]/2, Math.min(a[0]+a[2]/2, x)), cz = Math.max(a[1]-a[3]/2, Math.min(a[1]+a[3]/2, z)), dx = x-cx, dz = z-cz, l = Math.hypot(dx, dz); if (l < .5 && l > 0){ x = cx+dx/l*.5-dz/l*dt*2; z = cz+dz/l*.5+dx/l*dt*2; } });
+    const lim = HALF-.5; return [Math.max(-lim, Math.min(lim, x)), Math.max(-lim, Math.min(lim, z))];
+  }
+  function startOver(){ p = o.start.slice(); cam = p.slice(); face = [SQ, SQ]; st = 'ready'; left = 0; fum = false; sweepT = 9; lock = -1; texts = []; allGone = 0; tg.forEach(revive); fresh(); me.hp = me.pale = o.heroHp; me.born = 0; }
+  function fight(press, dt, demo, move, grd, hp){
+    hitT += dt; knock += dt; wornT += dt; hopT += dt; fx.forEach(f => { f.t += dt; }); fx = fx.filter(f => f.t < .22); ghosts.forEach(h => { h.t += dt; }); ghosts = ghosts.filter(h => h.t < .35);
+    const edge = hp && !hopWas; hopWas = hp;
+    if (edge && (st === 'ready' || (st === 'rec' && !fum))){ st = 'dodge'; left = .3; hopT = 0; hopFrom = p.slice(); sweepT = 9; up = false; const w = toGround(...move), l = Math.hypot(...w); hopDir = l > .01 ? w.map(n => n/l) : o.hopIdle === 'front' ? face.slice() : face.map(n => -n); }
+    if (st === 'dodge' && (!ghosts.length || Math.hypot(ghosts[ghosts.length-1].at[0]-p[0], ghosts[ghosts.length-1].at[1]-p[1]) > .5)) ghosts.push({at: p.slice(), face: face.slice(), t: 0});
+    if (grd && !askWas && !me.wear && (st === 'ready' || st === 'rec')) wornOut(); askWas = grd;
+    up = !!grd && me.wear > 0 && (st === 'ready' || (st === 'rec' && !fum)); if (up){ st = 'ready'; sweepT = 9; } if (grd) press = false;
+    if (st !== 'ready'){ left -= dt; if (left <= 0){ if (st === 'dodge'){ st = 'spent'; left = .35; } else if (st === 'wind') strike(demo); else { st = 'ready'; fum = false; } } }
+    if (st === 'ready' && press){ st = 'wind'; left = ATK.wind; }
+    sweepT += dt; texts.forEach(x => { if (x.lag > 0) x.lag -= dt; else x.t += dt; }); texts = texts.filter(x => x.t < (x.stay ? 1.2 : .9));
+    tg.forEach((t, i) => { t.flash = Math.max(0, t.flash-dt); if (t.dead >= 0){ t.dead += dt; if (o.back === 'each' && t.dead > 5 && far(i) > 1) revive(t); } });
+    allGone = tg.length && tg.every(t => t.dead >= 0) ? allGone+dt : 0; if ((o.back === 'all' && allGone > 1.5 && tg.every((t, i) => home(i) > (tg[i].kind === 'foe' ? 3 : 1))) || (demo === false && o.back === 'never' && !o.free && allGone > 1.5)) tg.forEach(t => revive(t));
+  }
+  function choose(ref, arc){
+    let best = -1; pos.forEach((t, i) => { if (tg[i].dead < 0 && far(i) <= RANGE && between(ref, wayTo(i)) <= arc/2+.001 && (best < 0 || far(i) < far(best))) best = i; });
+    if (lock >= 0 && best >= 0 && best !== lock && far(lock) <= RANGE && between(ref, wayTo(lock)) <= arc/2+.001){
+      if (o.pick === 'hold' || (o.pick === 'clear' && far(best) > far(lock)-1)) return lock;
+    }
+    return best;
+  }
+  function step(move, aim, dt, press, demo, grd, hp){
+    foes(dt, demo);
+    if (me.dead >= 0){
+      const was = me.dead; me.dead += dt; me.up = me.up || !press; move = [0, 0]; aim = mode === 'mouse' ? p.slice() : null; lock = -1; st = 'ready'; left = 0; up = false;
+      if (o.end === 'press' ? me.dead > .8 && me.up && press : me.dead > 2) return startOver();
+      sweepT += dt; texts.forEach(x => { x.t += dt; }); texts = texts.filter(x => x.t < .9); const e = 1-Math.exp(-8*dt); cam = cam.map((n, j) => n+(p[j]-n)*e); return;
+    }
+    if (lock >= 0 && tg[lock].dead >= 0) lock = -1;
+    const w = toGround(...move), k = Math.hypot(...w); const sp = SPEED*(st === 'ready' ? (up ? o.pspeed : 1) : .35), hv = (o.hopLen || 2)/.3; p = st === 'dodge' ? hit(p[0]+hopDir[0]*hv*dt, p[1]+hopDir[1]*hv*dt) : hit(p[0]+w[0]*sp*dt, p[1]+w[1]*sp*dt);
+    const go = k > .01 ? w.map(n => n/k) : null; let want = null;
+    if (seen && mode === 'mouse'){ lock = -1; const d = [aim[0]-p[0], aim[1]-p[1]], l = Math.hypot(...d); if (l > .1) want = d.map(n => n/l); }
+    else if (seen){
+      const st = aim && Math.hypot(...aim) > .01 ? toGround(...aim) : null;
+      if (st){ const l = Math.hypot(...st); want = st.map(n => n/l); lock = o.stick === 'snap' ? choose(want, 50) : -1; }
+      else { want = go; lock = choose(o.away === 'keep' && lock >= 0 ? wayTo(lock) : go || face, o.away === 'round' ? 360 : 140); }
+      if (lock >= 0) want = wayTo(lock);
+    }
+    if (want) face = want;
+    fight(press, dt, demo, move, grd, hp); const e = 1-Math.exp(-8*dt); cam = cam.map((n, j) => n+(p[j]-n)*e);
+  }
+  function demo(t, dt){
+    for (const s of o.steps){ if (t < s[0]){
+      const kd = s[4] || o.kind; if (kd !== mode) mode = kd;
+      const mv = ways(s[1].split(''), 'w', 'a', 's', 'd'); let aim = s[2];
+      if (mode === 'mouse'){ const aa = s[2] === 'foe' ? pos[0] : s[2]; if (aa){ const e = 1-Math.exp(-7*dt); spot = spot.map((n, j) => n+(aa[j]-n)*e); } aim = spot; }
+      const nr = tg.some(a => a.st === 'wind' && a.dead < 0 && a.left < (o.hopAt || .12)); return [s[6] === 'T' && !nr && st !== 'dodge' ? [0, 0] : mv, aim, s[3], !!s[5], s[6] === 'P', s[6] === 'D' || (s[6] === 'T' && nr)]; } t -= s[0]; }
+    return [[0, 0], mode === 'mouse' ? spot : null, ''];
+  }
+  function live(now){
+    if (o.how) return null;
+    const keys = Object.keys(held), pad = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(Boolean);
+    let l = pad ? stickOf(pad.axes[0], pad.axes[1], .2) : [0, 0], r = pad ? stickOf(pad.axes[2], pad.axes[3], .3) : [0, 0];
+    const padUsed = pad && (Math.hypot(...l) > 0 || Math.hypot(...r) > 0 || pad.buttons.some(b => b.pressed));
+    const allowMouse = o.free || o.kind === 'mouse', mv = ways(keys, 'w', 'a', 's', 'd'), rv = ways(keys, 'i', 'j', 'k', 'l');
+    if (padUsed && (o.free || o.kind === 'pad')) padAt = now;
+    if (keys.length && keysAre === 'pad'){ padAt = now; l = mv; r = rv; }
+    const mAt = allowMouse ? Math.max(mouseAt, keysAre === 'mouse' && keys.length ? now : -1e9) : -1e9;
+    const pb = pad && (pad.buttons[2]?.pressed || pad.buttons[7]?.value > .3); if (down || rdown) mouseAt = now;
+    const newest = Math.max(padAt, mAt);
+    if (newest < 0 || (!o.free && now-newest > 5000)) return null;
+    mode = padAt > mAt ? 'pad' : 'mouse'; seen = true;
+    if (mode === 'mouse') return [keysAre === 'mouse' || !o.free ? mv : [0, 0], mouse ? floorAt(mouse[0]*W, mouse[1]*H) : [p[0]+face[0], p[1]+face[1]], '', down, rdown, !!held[' ']];
+    return [l, r, '', pb || (keysAre === 'pad' && !!held[' ']), !!(pad && pad.buttons[4]?.pressed) || !!held['q'], !!(pad && pad.buttons[0]?.pressed) || !!held['e']];
+  }
+  let hopShow = 0;
+  function frame(now){
+    requestAnimationFrame(frame);
+    if (!cv.clientWidth){ started = false; return; }
+    const ahead = +(location.hash.match(/t([\d.]+)/) || [])[1] || 0;
+    if (!started){ started = true; last = now; reset(); for (; T < ahead; T += 1/60){ const d = demo(T, 1/60); if (o.free && d[2]) seen = true; step(d[0], d[1], 1/60, d[3], true, d[4], d[5]); } }
+    const dt = Math.max(0, Math.min(.05, (now-last)/1000)); last = now;
+    const r = devicePixelRatio || 1; W = cv.clientWidth; H = W*9/16; if (cv.width !== Math.round(W*r)){ cv.width = Math.round(W*r); cv.height = Math.round(H*r); } g.setTransform(r, 0, 0, r, 0, 0);
+    const hand = live(now); let d = hand;
+    if (hand){ if (!hadHand && !o.free){ reset(); } hadHand = true; T = 1e9; } else if (hadHand && !o.free){ hadHand = false; reset(); d = demo(0, dt); } else { hadHand = false; T += dt; if (T >= total){ reset(); } d = demo(T, dt); if (o.free && d[2]) seen = true; }
+    step(d[0], d[1], dt, d[3], !hand, d[4], d[5]); draw(!!hand); hopShow = d[5] ? .25 : Math.max(0, hopShow-dt); input(d[0], mode === 'pad' ? d[1] : null, d[3], d[4], hopShow > 0);
+    say.textContent = hand ? 'You are playing. ' + (mode === 'mouse' ? 'Mouse and keyboard.' : lock >= 0 ? 'Gamepad: locked on.' : 'Gamepad: not locked on.') : d[2] || '';
+    how.textContent = o.how ? o.how : o.free ? 'Move the mouse over the picture, hold the left button to attack and the right button to parry, and press the space bar to dodge; or use a real gamepad. With the letter keys as a gamepad: space bar to attack, Q to parry, E to dodge.' : o.kind === 'pad' ? 'Playing by itself. On a computer, take over with a gamepad, or with W A S D for the left stick, I J K L for the right stick space bar to attack, Q to parry and E to dodge.' : 'Playing by itself. On a computer, take over by moving the mouse over the picture, pressing W A S D and holding the left button to attack, the right button to parry, and the space bar to dodge.' + (o.zoom > 1 ? ' Shown closer than in the game.' : '');
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">The hero parries and dodges</div>
+<h1 class="ux-heading">When is the weapon whole again?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — With each win<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — Only when the hero is beaten</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — With each win<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">a weapon is rarely worn out in this room</p>
+<p class="ux-why">Recommended: the same moment as the hero is made whole; nothing else mends a weapon yet</p>
+</div>
+<div class="ux-draw">
+<div id="a0"></div><script>scene("a0", {"kind": "mouse", "targets": [[3.2, -1.8]], "kinds": ["foe"], "words": ["Move: W A S D or left stick", "Aim: mouse or right stick (let go of the stick to lock on)", "Attack: left mouse button, X or right trigger (hold to keep attacking)"], "zero": "No damage", "prefer": "ring", "back": "all", "stop": "crit", "stagger": "reel", "homeHeal": true, "notice": 8, "leash": 0, "side": 180, "pspeed": 0.5, "tell": "both", "hop": "ghost", "startHp": 2, "wear": 7, "startWear": 7, "foeRolls": [["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3]], "parryRolls": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "rolls": [["hit", 2]], "steps": [[1.35, "", "foe", "A parry wears the weapon", "mouse", false, "P"], [0.35, "", "foe", "The parry is let go"], [0.2, "", "foe", "The last blow", "mouse", true], [1.6, "", "foe", "The enemy is beaten"], [2.6, "", "foe", "A new enemy, and the hero is whole again", "mouse", false, "P"]]})</script>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — Only when the hero is beaten</h2>
+<p class="ux-cost">after a few wins the parry is gone until the hero falls</p>
+</div>
+<div class="ux-draw">
+<div id="b0"></div><script>scene("b0", {"kind": "mouse", "targets": [[3.2, -1.8]], "kinds": ["foe"], "words": ["Move: W A S D or left stick", "Aim: mouse or right stick (let go of the stick to lock on)", "Attack: left mouse button, X or right trigger (hold to keep attacking)"], "zero": "No damage", "prefer": "ring", "back": "all", "stop": "crit", "stagger": "reel", "homeHeal": true, "notice": 8, "leash": 0, "side": 180, "pspeed": 0.5, "tell": "both", "hop": "ghost", "startHp": 2, "wear": 7, "startWear": 7, "foeRolls": [["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3], ["hit", 3]], "parryRolls": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "rolls": [["hit", 2]], "steps": [[1.35, "", "foe", "A parry wears the weapon", "mouse", false, "P"], [0.35, "", "foe", "The parry is let go"], [0.2, "", "foe", "The last blow", "mouse", true], [1.6, "", "foe", "The enemy is beaten"], [2.6, "", "foe", "A new enemy, and the hero is whole again", "mouse", false, "P"]], "wearKeep": true})</script>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>

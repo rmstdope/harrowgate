@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Henrik Kurelid. See LICENSE in this folder.
 """Renders a contact sheet of a GLB from four sides, for review without opening Blender.
 
 Usage: blender --background --python render_views.py -- <in.glb> <out.png>
