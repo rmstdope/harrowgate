@@ -759,3 +759,42 @@ it: no parry is rolled and nothing wears. This replaces "or parries" in D17 for 
 boss's telegraphed attack can be parried is decided when there is a boss.
 
 Why: the mark on the ground is a threat the player has to move away from.
+
+## Round 22: what the proving has settled so far (2026-12-30)
+
+### D93. The concept picture is described as a 3D render, for now
+
+A concept picture is asked for in these words, after the words for the subject:
+
+> Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified
+> forms, large simple shapes, lineless, soft ambient light, no cast shadow.
+
+This is the way to get the look in D14 from the image model that D90 asks for. It is kept for
+now, and the navigator may come back to it.
+
+Why: every other wording gave an inked cartoon with outlines, which the mesh model builds as
+dark ridges. This one gives simple painted shapes that survive the mesh step, the clean-up and
+the rig. It was judged on one barrel and one guard.
+
+### D94. A mesh has a 512-pixel texture, and a character 6,000 triangles
+
+A finished mesh's colour texture is 512 pixels square, for every kind of asset. A humanoid or a
+monster has 6,000 triangles, made by the clean-up and not by reducing a finished mesh. A prop's
+count is not decided and stays at the trial's 3,000. This replaces the trial's 1,024 pixels and
+12,000 triangles, which D85 took over without making them a budget.
+
+Why: from the game's camera a humanoid is 76 pixels tall. Nothing in a 1,024 texture is seen,
+and Godot already draws a 12,000-triangle figure as 6,000 from there. The measurements are step
+8 of `prototypes/asset-pipeline-proving.md`. Nothing was measured on a Steam Deck.
+
+### D95. Part of the darkness D91 mends is the Mac port's, not the model's
+
+D91's step stays as it is. Its reason is corrected: the mesh model run as its authors publish
+it paints the same picture about twice as light as the Mac port does, so the port causes part
+of the darkness. The model itself gets hues wrong, which D91's step does not correct. On the
+second guard a quarter of the surface was paled, not the 5% D91 names, so "a point keeps its
+hue" holds less well than D91 says.
+
+Why: D91 blamed the model alone, on what was known that morning. The comparison is under step 6
+of `prototypes/asset-pipeline-proving.md`. The port's fault was not looked for further; the
+answer sought for both faults is to colour the mesh from its picture.

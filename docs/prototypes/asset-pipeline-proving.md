@@ -158,7 +158,7 @@ repository.
 
 ## Step 2: style
 
-In progress. Not yet approved by the navigator, so no decision is recorded.
+The navigator keeps this wording for now and may come back to it [D93].
 
 **Describing the picture as a 3D render removes the ink outlines.** Several wordings were tried
 on the guard's picture. The one used for the two assets below is:
@@ -417,7 +417,8 @@ holds on a Steam Deck is not known; it has to be measured there.
 
 ### Recommendations
 
-For the navigator to decide; none of this is yet a decision or a budget.
+The navigator has since chosen a 512-pixel texture for every asset and 6,000 triangles for a
+character [D94]. The rest is still for the navigator to decide.
 
 - **Texture: 512 for a humanoid or a monster, 256 for a prop.** 256 already gives the same
   picture; 512 leaves room for a figure shown larger somewhere, at a quarter of the memory of
