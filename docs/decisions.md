@@ -625,7 +625,8 @@ encoder can be replaced if the terms turn worse.
 ### D84. The asset pipeline trial is closed, and its pipeline is the slice's starting one
 
 The asset pipeline trial is closed. Every step from prompt to an animated, locked asset in Godot
-ran on the development machine, and the steps as they were run are what the slice starts from;
+ran on the development machine for one humanoid; the monster and the prop went as far as
+clean-up and the lock. The steps as they were run are what the slice starts from;
 they are written in `asset-pipeline.md`. This changes the details of D53:
 
 - A generated mesh is first made into one closed surface, then reduced and given a baked colour
