@@ -34,6 +34,8 @@ var _last_blow: bool = false
 var _push: Vector3 = Vector3.ZERO
 var _push_left: float = 0.0
 var _lean_axis: Vector3 = Vector3.RIGHT
+## The side it has been made to step round on, as 1 or -1, because the other was shut, or 0.
+var _side: float = 0.0
 
 
 ## Puts it in its place, facing [param yaw], and keeps that as the one it goes back to.
@@ -78,6 +80,7 @@ func stand_again() -> void:
 	behaviour = _new_behaviour()
 	_last_blow = false
 	_push_left = 0.0
+	_side = 0.0
 	position = home
 	rotation.y = home_yaw
 
@@ -157,6 +160,7 @@ func _act(delta: float) -> void:
 			_walk(_push * step)
 		# The warning's first moment is the last one it turns in.
 		EnemyBehaviour.State.WINDUP when behaviour.elapsed == 0.0:
+			_side = 0.0
 			_face(to_prey)
 		EnemyBehaviour.State.COMING when not beaten:
 			_face(to_prey)
@@ -189,9 +193,15 @@ func _stride(motion: Vector3) -> void:
 		return
 	var aside: Vector3 = Vector3.UP.cross(met.get_normal()).normalized()
 	# To the side it already leans towards, and dead in line, always the same one.
-	if aside.dot(motion) < -0.001 * motion.length():
-		aside = -aside
-	_walk(aside * SIDESTEP * get_physics_process_delta_time())
+	var side: float = _side
+	if side == 0.0:
+		side = -1.0 if aside.dot(motion) < -0.001 * motion.length() else 1.0
+	var shut: KinematicCollision3D = _walk(
+		aside * side * SIDESTEP * get_physics_process_delta_time()
+	)
+	# A wall or a block is on that side: go round on the other, and keep to it.
+	if shut != null and not shut.get_collider() is WalkingEnemy:
+		_side = -side
 
 
 ## Moves by [param motion], sliding along what it meets, which is returned.
