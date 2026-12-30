@@ -1,4 +1,17 @@
 #!/usr/bin/env sh
+# Git LFS: upload the large files of the commits being pushed. This is outside the section that
+# beads manages. The list of pushed refs on stdin is read once and handed on to beads below.
+# Without git-lfs the push is refused, as Git LFS's own hook does: otherwise commits could reach
+# the remote without the files they point to.
+if ! command -v git-lfs >/dev/null 2>&1; then
+  echo "This repository uses Git LFS, but git-lfs was not found on the PATH." >&2
+  exit 2
+fi
+_lfs_refs="$(mktemp)"
+trap 'rm -f "$_lfs_refs"' EXIT
+cat >"$_lfs_refs"
+git lfs pre-push "$@" <"$_lfs_refs" || exit 1
+exec <"$_lfs_refs"
 # --- BEGIN BEADS INTEGRATION vHEAD-5b9e938 ---
 # This section is managed by beads. Do not remove these markers.
 if command -v bd >/dev/null 2>&1; then

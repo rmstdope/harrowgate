@@ -28,3 +28,4 @@ __pycache__/
 
 # Worktrees of direct sessions
 .claude/worktrees/
+assets/trial/solid/

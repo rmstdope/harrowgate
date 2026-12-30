@@ -1,0 +1,15 @@
+# Binary assets are kept in Git LFS [D38]. Only the folders that hold generated assets are
+# covered, so the images that come with vendored add-ons stay ordinary files.
+assets/**/*.glb filter=lfs diff=lfs merge=lfs -text
+assets/**/*.blend filter=lfs diff=lfs merge=lfs -text
+assets/**/*.fbx filter=lfs diff=lfs merge=lfs -text
+assets/**/*.png filter=lfs diff=lfs merge=lfs -text
+assets/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+assets/**/*.webp filter=lfs diff=lfs merge=lfs -text
+assets/**/*.exr filter=lfs diff=lfs merge=lfs -text
+# The asset lock records these files' exact bytes, so their line endings are never converted.
+assets/**/*.tres -text
+assets/**/*.txt -text
+audio/**/*.wav filter=lfs diff=lfs merge=lfs -text
+audio/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+audio/**/*.mp3 filter=lfs diff=lfs merge=lfs -text

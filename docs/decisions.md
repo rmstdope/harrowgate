@@ -607,3 +607,17 @@ slice starts from. They are tuned again once there is real art and animation.
 
 Why: capsules can show that the rules work in real time, which they did. They cannot show how a
 timing feels behind an animation, so tuning them further now would be wasted.
+
+## Round 13: the asset pipeline trial (2026-12-30)
+
+### D83. DINOv3 is an allowed exception to the model licence list
+
+TRELLIS.2 reads the concept image through Meta's DINOv3, which is under the DINOv3 License and
+not MIT, Apache 2.0 or CC0. It is allowed as a second recorded exception to D22, for that use.
+The licence was read in full on 2026-12-30 in its version of 19 August 2025; the reading is in
+`research/ai-asset-licences.md`. It is read again if Meta changes it.
+
+Why: it permits commercial use and claims nothing over what is made with the model, and the
+game never distributes the model. What it adds over the allowed licences (Meta may change or
+end it, an indemnity, no transfer) bears on the model and not on meshes already made, and the
+encoder can be replaced if the terms turn worse.

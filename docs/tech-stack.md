@@ -45,7 +45,7 @@ validated by automated tests [D37].
 | `prototypes/combat_arena/` | The grey-box combat prototype [D51]; see `prototypes/combat-arena.md` |
 | `.github/workflows/ci.yml` | Runs `tools/check.sh` on pull requests and pushes to `main` |
 
-Planned paths, not yet created: `assets/` (generated art), `audio/` (Content Studio's output), `tools/blender/`.
+Planned path, not yet created: `audio/` (Content Studio's output).
 
 - `tools/check.sh` also formats, lints and tests `prototypes/`, so a prototype breaks the build
   when the rules core changes under it.
@@ -59,8 +59,10 @@ Planned paths, not yet created: `assets/` (generated art), `audio/` (Content Stu
 - `Dice` in `src/rules/dice.gd` is the rules core's only source of randomness and is created
   from a seed.
 - GDScript warnings for untyped declarations are errors in `project.godot`.
-- Git LFS is not set up yet: it is not installed on the development machine, and no binary
-  assets exist so far.
+- Git LFS holds the binary files under `assets/` and `audio/`; `.gitattributes` lists the kinds.
+  The push hook in `.beads/hooks/pre-push` uploads them, since the hooks folder is beads'. A new
+  clone needs `git lfs install` once on the machine. `.lfsconfig` turns off the check for file
+  locks, which are not used.
 
 ## Agent fleet: Cerebro
 
