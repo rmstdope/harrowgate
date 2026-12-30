@@ -182,6 +182,18 @@ def bake_colour(source: bpy.types.Object, body: bpy.types.Object, height: float)
     nodes.active = picture
     body.data.materials.append(material)
 
+    # Only the base colour is wanted. The colour the bake reads is dimmed where the generated
+    # material is metallic, so that is taken out first.
+    for generated in source.data.materials:
+        if generated is None or generated.node_tree is None:
+            continue
+        for node in generated.node_tree.nodes:
+            if node.type == "BSDF_PRINCIPLED":
+                metallic = node.inputs["Metallic"]
+                for link in list(metallic.links):
+                    generated.node_tree.links.remove(link)
+                metallic.default_value = 0.0
+
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"

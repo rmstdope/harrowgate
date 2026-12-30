@@ -103,7 +103,7 @@ each had been run on when the trial closed.
 | ---- | ------------ | ---- | ------ |
 | 1. Concept image | One picture per character, creature or prop | FLUX.2 [klein] 4B (Apache 2.0), by `mflux-generate-flux2` | All three |
 | 2. Cut-out | Makes the plain white background transparent | `tools/assets/cut_out.py`, no model | All three |
-| 3. Mesh | Picture to textured mesh, about 200,000 triangles | TRELLIS.2-4B (MIT) through its Mac port, by `tools/assets/trellis_generate.py`; it reads the picture through DINOv3 (DINOv3 License [D83]). Its colour is then matched to the picture by `tools/assets/match_colour.py` | All three |
+| 3. Mesh | Picture to textured mesh, about 200,000 triangles | TRELLIS.2-4B (MIT) through its Mac port, by `tools/assets/trellis_generate.py`; it reads the picture through DINOv3 (DINOv3 License [D83]). Its colours are then taken from the picture by `tools/assets/colour_from_picture.py` [D96] | All three |
 | 4. Solid | Turns the mesh, which is layers of open surfaces, into one closed surface | `tools/assets/solidify.py` | All three |
 | 5. Clean-up | Reduces the solid to a triangle count, bakes the colour onto a new texture, turns it forward, stands it on the ground, scales it to a height | `tools/blender/normalise.py` | All three |
 | 6. Rig | Humanoids only: finds the joints, builds the skeleton, skins with automatic weights, renders stress poses | `tools/blender/rig_humanoid.py` | The humanoid |
@@ -126,14 +126,19 @@ Rules for each step:
   already have a transparent background when it reaches the mesh step.
 - **Mesh.** The port lives beside the repository (`../trellis-mac`, or where `$TRELLIS_MAC`
   says) and needed four fixes to build, listed in the trial document.
-- **Colour [D91, D95].** The mesh step paints some subjects many times too dark, and the model gets
-  hues wrong; part of the darkness is the Mac port's. Straight after the
-  mesh step, `tools/assets/match_colour.py` moves the brightness of the mesh's surface onto the
-  brightness of the picture it was made from. A point keeps its hue unless that would take a
-  colour past full. It runs for every asset and is recorded in the lock entry. It does not
-  correct hue. The measurements and limits are in `prototypes/asset-pipeline-proving.md`.
+- **Colour [D96, D95].** The mesh step paints some subjects many times too dark, and the model
+  gets hues wrong; part of the darkness is the Mac port's. Straight after the mesh step,
+  `tools/assets/colour_from_picture.py` lines the mesh up with the picture it was made from and
+  carries the picture's colours over to the mesh's texture. A side the picture does not show
+  gets its colours from like-coloured places that it does show. The picture's details are not
+  painted on. It runs for every asset and is recorded in the lock entry. A mesh whose outline
+  shares less than 75% with its picture's is refused, and the run stops at the colour step:
+  there is no second way to colour it, which is the simple design. It replaces the brightness
+  matching of D91. The measurements and limits are in `prototypes/asset-pipeline-proving.md`.
 - **Solid and clean-up.** The generated mesh cannot be reduced or skinned as it is. Only the
   base colour is carried over; the material is plain and matt, and no normal map is baked. The
+  generated material's metallic value is taken out before the bake, because it dims the colour
+  the bake reads. The
   budget is a 512-pixel texture for every asset and 6,000 triangles for a humanoid or a creature
   [D94]; a prop's count is not decided. The batch command does not follow it yet: it still makes
   1,024 pixels, 12,000 triangles for a humanoid or a creature and 3,000 for a prop, and the rig has only been
