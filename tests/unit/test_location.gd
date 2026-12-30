@@ -26,9 +26,10 @@ var hero: Hero
 func before_each() -> void:
 	room = add_child_autofree(LOCATION.instantiate())
 	hero = room.hero
-	# The enemy would come at the hero, and has tests of its own.
-	room.enemies[0].prey = null
-	room.enemies[0].collision_layer = 0
+	# The enemies would come at the hero, and have tests of their own.
+	for enemy: WalkingEnemy in room.enemies:
+		enemy.prey = null
+		enemy.collision_layer = 0
 	await wait_physics_frames(2)
 
 

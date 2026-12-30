@@ -5,6 +5,7 @@ extends Node3D
 
 const HERO: CombatantDefinition = preload("res://data/combatants/placeholder_hero.tres")
 const HUMANOID: CombatantDefinition = preload("res://data/combatants/placeholder_humanoid.tres")
+const MONSTER: CombatantDefinition = preload("res://data/combatants/placeholder_monster.tres")
 
 ## Half the floor's side, in metres.
 const HALF_FLOOR: float = 18.0
@@ -30,8 +31,9 @@ const BLOCKS: Dictionary[Vector2, Vector2] = {
 	Vector2(-13.0, -9.0): Vector2(1.0, 1.0),
 	Vector2(3.0, 12.0): Vector2(2.4, 1.2),
 }
-## Where each enemy stands, as x and z.
-const ENEMIES: Array[Vector2] = [Vector2(9.0, -4.0)]
+## Where the humanoid enemy and the monster stand, as x and z.
+const HUMANOID_AT: Vector2 = Vector2(9.0, -4.0)
+const MONSTER_AT: Vector2 = Vector2(-7.0, 8.0)
 ## Seconds after the last one is beaten before new ones stand in their places, and how far the
 ## hero must then be from each place, in metres.
 const RETURN_AFTER: float = 1.5
@@ -63,7 +65,7 @@ void fragment() {
 
 var hero: Hero
 var camera: FollowCamera
-var enemies: Array[HumanoidEnemy] = []
+var enemies: Array[WalkingEnemy] = []
 var health: HeroHealth
 
 ## Seconds since the last enemy was beaten.
@@ -103,7 +105,7 @@ func _physics_process(delta: float) -> void:
 	_all_beaten_for += delta
 	if _all_beaten_for < RETURN_AFTER or not enemies.all(_is_clear_of_hero):
 		return
-	for enemy: HumanoidEnemy in enemies:
+	for enemy: WalkingEnemy in enemies:
 		enemy.stand_again()
 	hero.restore()
 
@@ -111,13 +113,13 @@ func _physics_process(delta: float) -> void:
 func _start_over() -> void:
 	_hero_beaten_for = 0.0
 	_all_beaten_for = 0.0
-	for enemy: HumanoidEnemy in enemies:
+	for enemy: WalkingEnemy in enemies:
 		enemy.stand_again()
 	hero.start_over(Vector3.ZERO)
 	camera.follow(hero)
 
 
-func _is_clear_of_hero(enemy: HumanoidEnemy) -> bool:
+func _is_clear_of_hero(enemy: WalkingEnemy) -> bool:
 	return hero.position.distance_to(enemy.home) >= RETURN_CLEARANCE
 
 
@@ -152,17 +154,22 @@ func _build_blocks() -> void:
 
 
 func _build_enemies() -> void:
-	for at: Vector2 in ENEMIES:
-		var enemy: HumanoidEnemy = HumanoidEnemy.new(HUMANOID)
-		enemy.name = "Enemy%d" % (enemies.size() + 1)
-		enemy.prey = hero
-		enemy.dice = Dice.new(randi())
-		enemy.blocks = BLOCKS
-		# Facing down the screen.
-		enemy.settle(Vector3(at.x, 0.0, at.y), camera.rotation.y + PI)
-		add_child(enemy)
-		enemies.append(enemy)
-		hero.targets.append(enemy)
+	_add_enemy(HumanoidEnemy.new(HUMANOID), HUMANOID_AT)
+	var monster: Monster = Monster.new(MONSTER)
+	monster.mark.floor_half = HALF_FLOOR
+	_add_enemy(monster, MONSTER_AT)
+
+
+func _add_enemy(enemy: WalkingEnemy, at: Vector2) -> void:
+	enemy.name = "Enemy%d" % (enemies.size() + 1)
+	enemy.prey = hero
+	enemy.dice = Dice.new(randi())
+	enemy.blocks = BLOCKS
+	# Facing down the screen.
+	enemy.settle(Vector3(at.x, 0.0, at.y), camera.rotation.y + PI)
+	add_child(enemy)
+	enemies.append(enemy)
+	hero.targets.append(enemy)
 
 
 func _add_wall(title: String, at: Vector2, ground: Vector2, height: float) -> void:

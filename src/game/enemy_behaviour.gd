@@ -1,8 +1,9 @@
 class_name EnemyBehaviour
 extends RefCounted
-## What a humanoid enemy is doing: waiting, coming, warning of a blow, standing after it, or going
-## back. It knows only how far off the hero is, so that it can be tried without a scene. The
-## numbers not named in the design are the combat prototype's [D81].
+## What an enemy is doing: waiting, coming, warning of a blow, standing after it, or going back.
+## It knows only how far off the hero is, so that it can be tried without a scene. The constants
+## are a humanoid's, those not named in the design the combat prototype's [D81]; another kind
+## gives its own.
 
 enum State { WAITING, COMING, RETURNING, WINDUP, RECOVERY, FUMBLE, REELING }
 
@@ -26,7 +27,26 @@ var elapsed: float = 0.0
 ## Seconds since the last strike, or INF.
 var since_strike: float = INF
 
+## Metres off at which this one stops to strike, and its seconds of warning, of standing after the
+## blow and of reeling.
+var stop_at: float
+var windup: float
+var recovery: float
+var reeling: float
+
 var _left: float = 0.0
+
+
+func _init(
+	stops_at: float = STOP_AT,
+	warns_for: float = WINDUP,
+	recovers_for: float = RECOVERY,
+	reels_for: float = REEL
+) -> void:
+	stop_at = stops_at
+	windup = warns_for
+	recovery = recovers_for
+	reeling = reels_for
 
 
 ## Lets [param delta] seconds pass with the hero [param far] metres off. True when the blow lands.
@@ -39,7 +59,7 @@ func advance(delta: float, far: float, prey_beaten: bool) -> bool:
 			if _left > 0.0:
 				return false
 			since_strike = 0.0
-			_enter(State.RECOVERY, RECOVERY)
+			_enter(State.RECOVERY, recovery)
 			return true
 		State.RECOVERY, State.FUMBLE, State.REELING:
 			_left -= delta
@@ -54,8 +74,8 @@ func advance(delta: float, far: float, prey_beaten: bool) -> bool:
 		State.COMING:
 			if far > LEASH:
 				_enter(State.RETURNING)
-			elif far <= STOP_AT:
-				_enter(State.WINDUP, WINDUP)
+			elif far <= stop_at:
+				_enter(State.WINDUP, windup)
 	return false
 
 
@@ -73,12 +93,17 @@ func fumble() -> void:
 ## The blow being warned of is stopped.
 func reel() -> void:
 	since_strike = INF
-	_enter(State.REELING, REEL)
+	_enter(State.REELING, reeling)
 
 
 ## Whether the blow lands within [param delta] seconds.
 func blow_is_due(delta: float) -> bool:
 	return state == State.WINDUP and _left <= delta
+
+
+## How far the warning has come, from 0 to 1, or 0 outside one.
+func windup_share() -> float:
+	return clampf(1.0 - _left / windup, 0.0, 1.0) if state == State.WINDUP else 0.0
 
 
 ## Seconds left of [member state], where it ends by itself.

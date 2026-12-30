@@ -18,6 +18,8 @@ Roll a d20 equal to or under the skill value to succeed. 1 is a critical success
   [D62].
 - A humanoid enemy draws back before it strikes. A critical on it then stops the blow and leaves
   it reeling; any other hit does not [D84].
+- A monster's telegraphed attack is stopped in the same way, by a critical only, and hurts no
+  other enemy that stands in it [D87].
 - A fumbled attack holds the attacker in a long recovery. Nothing is dropped or broken [D63].
 
 ## Defence
