@@ -17,7 +17,7 @@ Roll a d20 equal to or under the skill value to succeed. 1 is a critical success
 - A critical attack rolls its damage dice twice and adds them, and cannot be parried or dodged
   [D62].
 - A humanoid enemy draws back before it strikes. A critical on it then stops the blow and leaves
-  it reeling; any other hit does not [D83].
+  it reeling; any other hit does not [D84].
 - A fumbled attack holds the attacker in a long recovery. Nothing is dropped or broken [D63].
 
 ## Defence
