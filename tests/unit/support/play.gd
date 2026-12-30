@@ -33,29 +33,36 @@ static func mouse(to: Vector2) -> void:
 	_send(event)
 
 
+## A gamepad button that does nothing in the game.
 static func pad_button(pressed: bool) -> void:
-	var event: InputEventJoypadButton = InputEventJoypadButton.new()
-	event.button_index = JOY_BUTTON_A
-	event.pressed = pressed
-	_send(event)
+	_button(JOY_BUTTON_Y, pressed)
+
+
+## A dodges.
+static func pad_a(pressed: bool) -> void:
+	_button(JOY_BUTTON_A, pressed)
+
+
+## The left shoulder button parries.
+static func pad_shoulder(pressed: bool) -> void:
+	_button(JOY_BUTTON_LEFT_SHOULDER, pressed)
+
+
+static func space(pressed: bool, echo: bool = false) -> void:
+	key(KEY_SPACE, pressed, echo)
+
+
+## The right mouse button, which parries.
+static func right_click(pressed: bool) -> void:
+	_mouse_button(MOUSE_BUTTON_RIGHT, pressed)
 
 
 static func click(pressed: bool) -> void:
-	var event: InputEventMouseButton = InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = pressed
-	# Where the cursor already is, so that a click does not move it.
-	var window: Window = (Engine.get_main_loop() as SceneTree).root
-	event.position = window.get_final_transform() * window.get_mouse_position()
-	event.global_position = event.position
-	_send(event)
+	_mouse_button(MOUSE_BUTTON_LEFT, pressed)
 
 
 static func pad_x(pressed: bool) -> void:
-	var event: InputEventJoypadButton = InputEventJoypadButton.new()
-	event.button_index = JOY_BUTTON_X
-	event.pressed = pressed
-	_send(event)
+	_button(JOY_BUTTON_X, pressed)
 
 
 static func right_trigger(value: float) -> void:
@@ -64,14 +71,35 @@ static func right_trigger(value: float) -> void:
 
 ## Lets go of every key and button and centres the sticks.
 static func let_go() -> void:
-	for code: Key in [KEY_W, KEY_A, KEY_S, KEY_D]:
+	for code: Key in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_SPACE]:
 		key(code, false)
 	stick(Vector2.ZERO)
 	right_stick(Vector2.ZERO)
 	pad_button(false)
 	click(false)
+	right_click(false)
 	pad_x(false)
+	pad_a(false)
+	pad_shoulder(false)
 	right_trigger(0.0)
+
+
+static func _button(button: JoyButton, pressed: bool) -> void:
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = pressed
+	_send(event)
+
+
+static func _mouse_button(button: MouseButton, pressed: bool) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = pressed
+	# Where the cursor already is, so that a click does not move it.
+	var window: Window = (Engine.get_main_loop() as SceneTree).root
+	event.position = window.get_final_transform() * window.get_mouse_position()
+	event.global_position = event.position
+	_send(event)
 
 
 static func _tilt(axis: JoyAxis, value: float, device: int) -> void:

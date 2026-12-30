@@ -25,7 +25,9 @@ Roll a d20 equal to or under the skill value to succeed. 1 is a critical success
 ## Defence
 
 The parry is held: it is up for as long as its button is held, every hit that arrives meanwhile
-is rolled against, and the character cannot attack until the button is released [D82]. The dodge
+from the front half, 90 degrees to either side of the way the character faces, is rolled against,
+and the character cannot attack until the button is released [D82, D88]. A hit from behind lands
+as if there were no parry. The dodge
 is a button with a timing window, followed by a short recovery [D18]. For either, a failed roll
 means the hit lands.
 

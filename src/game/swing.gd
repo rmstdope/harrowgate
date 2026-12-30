@@ -41,6 +41,13 @@ func fumble() -> void:
 	_enter(State.FUMBLE, FUMBLE_HOLD)
 
 
+## A parry or a dodge ends the recovery where it is. A wind-up and a fumble it cannot.
+func cut_recovery() -> void:
+	if state == State.RECOVERY:
+		state = State.READY
+		since_strike = INF
+
+
 func is_busy() -> bool:
 	return state != State.READY
 

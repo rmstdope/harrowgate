@@ -72,3 +72,17 @@ func _strikes_in(seconds: float, held: bool = false) -> int:
 		if swing.advance(0.005, held):
 			strikes += 1
 	return strikes
+
+
+func test_the_recovery_can_be_cut_short_and_nothing_else_can() -> void:
+	var swing: Swing = Swing.new()
+	swing.advance(0.0, true)
+	swing.cut_recovery()
+	assert_eq(swing.state, Swing.State.WINDUP)
+	swing.advance(Swing.WINDUP, false)
+	swing.cut_recovery()
+	assert_eq(swing.state, Swing.State.READY)
+	assert_eq(swing.since_strike, INF)
+	swing.fumble()
+	swing.cut_recovery()
+	assert_eq(swing.state, Swing.State.FUMBLE)

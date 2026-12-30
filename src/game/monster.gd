@@ -1,7 +1,8 @@
 class_name Monster
 extends WalkingEnemy
 ## A monster [D17]: a big purple figure that walks up, marks a circle round itself, rears up while
-## the circle fills and slams down as the blow lands. Whoever it covers then is hit, with no roll.
+## the circle fills and slams down as the blow lands. Whoever it covers then is hit, with no attack
+## roll, though the hero may parry or dodge it [D17].
 
 ## Metres a second.
 const SPEED: float = 2.4
@@ -66,7 +67,10 @@ func _strike() -> void:
 	var hit: Hit = Hit.telegraphed(
 		prey.combatant, definition.damage_count, definition.damage_sides, dice
 	)
-	var words: OutcomeWords = OutcomeWords.of_blow(hit)
+	# Asked before the words: a parry that wears the weapon out is down once it has answered.
+	var parrying: bool = prey.is_parrying()
+	var defence: Defence = prey.defend(hit, global_position)
+	var words: OutcomeWords = OutcomeWords.of_blow(hit, defence, parrying)
 	words.position = prey.position + Vector3.UP * Hero.WORDS_HEIGHT
 	get_parent().add_child(words)
 	prey.struck(hit, global_position)
