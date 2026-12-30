@@ -1,6 +1,6 @@
 extends "res://tests/unit/support/defence_test.gd"
-## The monster's marked blow at a hero who parries or dodges it [D17]: there is no attack roll, and
-## the defence is rolled all the same, the parry from the side the monster stands.
+## The monster's marked blow at a hero who holds a parry or dodges [D17, D92]: there is no attack
+## roll, the dodge is rolled all the same, and no parry is.
 
 const MONSTER: CombatantDefinition = preload("res://data/combatants/placeholder_monster.tres")
 
@@ -52,6 +52,15 @@ func test_the_words_are_the_same_with_the_back_to_the_monster() -> void:
 	await _parry_up_against(behind)
 	await _until_the_blow()
 	assert_eq(dice.left(), 1)
+	assert_eq(_words(), ["Cannot be parried 5"] as Array[String])
+
+
+func test_a_blow_that_beats_a_parrying_hero_says_why_and_drops_the_parry() -> void:
+	hero.combatant.hit_points = 5
+	await _parry_up_against(front)
+	await _until_the_blow()
+	assert_true(hero.is_beaten())
+	assert_false(hero.is_parrying())
 	assert_eq(_words(), ["Cannot be parried 5"] as Array[String])
 
 

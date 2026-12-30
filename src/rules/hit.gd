@@ -24,8 +24,8 @@ func _init(hit_target: Combatant, rolled_damage: int, defendable: bool) -> void:
 
 
 ## The hit of a monster's or boss's telegraphed attack, which lands without an attack roll and so
-## is never a critical or a fumble. It can be dodged but not parried [D92]. Whether the target
-## walked out of it is the caller's to judge.
+## is never a critical or a fumble. It can be dodged but not parried [D92], which is decided for
+## monsters; a boss's is open. Whether the target walked out of it is the caller's to judge.
 static func telegraphed(hit_target: Combatant, dice_count: int, dice_sides: int, dice: Dice) -> Hit:
 	var hit: Hit = Hit.new(hit_target, dice.roll_sum(dice_count, dice_sides), true)
 	hit.can_be_parried = false
