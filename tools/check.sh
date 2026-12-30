@@ -34,6 +34,12 @@ status=0
 "$GODOT" --headless -s addons/gut/gut_cmdln.gd -gconfig=.gutconfig.json -gexit >"$log" 2>&1 ||
 	status=$?
 cat "$log"
+# A test file that GUT cannot load is left out of the run, which then still passes.
+if ! unloaded="$(sh tools/unloaded_tests.sh "$log")"; then
+	echo "These scripts could not be loaded or did not run:" >&2
+	echo "$unloaded" >&2
+	exit 1
+fi
 if [ "$status" -ne 0 ]; then
 	exit "$status"
 fi
