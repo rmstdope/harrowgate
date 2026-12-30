@@ -57,15 +57,23 @@ class Planning(unittest.TestCase):
         self.assertEqual(command[command.index("--seed") + 1], "31")
         self.assertEqual(command[command.index("--output") + 1], "/repo/assets/trial/chest/work/mesh")
 
-    def test_the_meshs_colour_is_matched_to_the_picture_before_it_is_used(self) -> None:
+    def test_the_mesh_is_given_the_pictures_colours_before_it_is_used(self) -> None:
         plan = {step.name: step for step in make_mesh.steps(job(), ROOT, TRELLIS)}
         work = "/repo/assets/trial/chest/work/"
         colour = plan["colour"].commands[0]
-        self.assertEqual(colour[-3:], [work + "mesh.glb", work + "cutout.png", work + "coloured.glb"])
+        self.assertEqual(
+            colour[-4:],
+            ["/repo/tools/assets/colour_from_picture.py"]
+            + [work + "mesh.glb", work + "cutout.png", work + "coloured.glb"],
+        )
+        # The colouring needs scipy as well as what reads the mesh and the picture.
+        for library in ("numpy", "scipy", "pillow", "pygltflib==1.16.5"):
+            self.assertIn(library, colour)
         self.assertIn(work + "coloured.glb", plan["clean"].commands[0])
         self.assertNotIn(work + "mesh.glb", plan["clean"].commands[0])
         self.assertIn(work + "coloured.glb", plan["sheets"].commands[0])
-        self.assertIn("colour", make_mesh.entry(job(), [], "2026-12-31")["inputs"]["mesh"])
+        recorded = make_mesh.entry(job(), [], "2026-12-31")["inputs"]["mesh"]
+        self.assertEqual(recorded["colour"], "carried over from the picture")
 
     def test_a_kind_has_its_own_triangle_count_unless_one_is_given(self) -> None:
         self.assertEqual(job().triangle_count(), 3000)

@@ -1,4 +1,4 @@
-"""Makes one mesh asset from words: picture, mesh, clean-up, review sheets and lock entry.
+"""Makes one mesh asset from words: picture, mesh, colour, clean-up, review sheets and lock entry.
 
 A humanoid is also rigged and given the shared bone map. Nothing is asked on the way. The files
 are made in the folder's work/ folder and take the place of the asset's earlier files only when
@@ -41,8 +41,8 @@ MODELS = [
     },
 ]
 PICTURE = {"width": 1024, "height": 1024, "steps": 4}
-# The mesh model paints some subjects far too dark, so its colour is always matched to the picture.
-MESH = {"pipeline": "512", "texture": 1024, "colour": "brightness matched to the picture"}
+# The mesh model paints in the wrong colours, so the picture's colours are always carried over.
+MESH = {"pipeline": "512", "texture": 1024, "colour": "carried over from the picture"}
 PYTHON_WITH = ["uv", "run", "-q", "--with", "numpy", "--with", "scipy", "--with", "pillow"]
 SOLID_WITH = PYTHON_WITH + ["--with", "trimesh", "--with", "scikit-image"]
 COLOUR_WITH = PYTHON_WITH + ["--with", "pygltflib==1.16.5"]
@@ -190,7 +190,7 @@ def steps(
             "colour",
             [
                 COLOUR_WITH
-                + ["python", str(tools / "assets/match_colour.py")]
+                + ["python", str(tools / "assets/colour_from_picture.py")]
                 + [at(raw), at("cutout.png"), at(coloured)]
             ],
             made(coloured),

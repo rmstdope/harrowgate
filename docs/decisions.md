@@ -798,3 +798,23 @@ hue" holds less well than D91 says.
 Why: D91 blamed the model alone, on what was known that morning. The comparison is under step 6
 of `prototypes/asset-pipeline-proving.md`. The port's fault was not looked for further; the
 answer sought for both faults is to colour the mesh from its picture.
+
+## Round 23: the mesh's colours from its picture (2026-12-30)
+
+### D96. A generated mesh takes its colours from its picture
+
+This replaces D91's step. Straight after the mesh step, the mesh is lined up with the concept
+picture it was made from, and the picture's colours are carried over to its texture: each
+colour the mesh model painted is replaced by the colour the picture shows in its place. A side
+the picture never shows gets its colours from like-coloured places that were shown. The
+picture's details are not painted onto the mesh. It runs for every asset, and the lock entry
+records it. A mesh that does not line up with its picture is refused; D91's matching is not
+kept as a second way.
+
+Why: D91's step moves brightness only, and the mesh model gets hues wrong [D95]. The picture is
+what was approved, so its colours are the right ones. On the second guard the surface's median
+colour went from a dark brown to within 13 of 255 of the picture's olive and khaki. Painting
+the picture straight onto the sides it shows was tried too and declined: it added nothing that
+could be seen, and it smears when the line-up is a little off. One way to colour is simpler than
+two, and a mesh that does not line up is better looked at than coloured by guess. The
+measurements and the limits are under step 6 of `prototypes/asset-pipeline-proving.md`.

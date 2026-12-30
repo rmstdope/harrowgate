@@ -156,6 +156,86 @@ taking the colour from the picture for the sides the picture shows. That has not
 The rented machine cost 1.64 dollars for 47 minutes. Nothing made on it is kept in the
 repository.
 
+### The colours are taken from the picture
+
+That has been built since, and it replaces the brightness matching [D96]. The colour step is
+now `tools/assets/colour_from_picture.py`:
+
+1. Points are scattered over every face of the mesh.
+2. The mesh is lined up with the picture. It is looked at from far away, turned all the way
+   round in steps of 15 degrees and tipped up to 30 degrees up and down, then in steps of 3
+   degrees around the best. Its outline is laid on the outline of the picture's subject by
+   their middles and their areas, and the score is the share of the two outlines that both
+   cover. The extremes of the outlines are not used: a stray bit, or a slab under the feet,
+   throws them off. Of the best few turns, and the turns that show the other side in the same
+   outline, the one is taken where the picture is light where the texture is light.
+3. The points the picture shows are found: nearest to the eye, facing it, and well inside the
+   subject.
+4. A table is made from them, from the texture's old colour to the picture's colour, with 24
+   levels each of red, green and blue. Every point of the texture that a face uses gets the
+   table's colour for its old colour, a little lighter or darker as it was among others of its
+   old colour.
+
+A mesh whose outline shares less than 75% with its picture's is refused, and the batch command
+stops at the colour step. The brightness matching is not kept as a second way. The four
+assets below share 88% to 97%.
+
+Measured on the surface of the mesh as the colour step leaves it, as the median red, green
+and blue of 255. The turn is about the upright, then the tip:
+
+| | Overlap | Turn | Before | Brightness matched [D91] | From the picture | The picture |
+| --- | --- | --- | --- | --- | --- | --- |
+| Guard | 0.95 | 0, 4 | 7, 6, 3 | 88, 76, 38 | 91, 80, 69 | 87, 78, 66 |
+| Barrel | 0.97 | 36, 7 | 149, 104, 75 | 129, 91, 65 | 123, 95, 75 | 122, 94, 76 |
+| Styled guard | 0.88 | 9, -4 | 55, 26, 8 | 192, 112, 33 | 125, 118, 80 | 128, 129, 93 |
+| Styled barrel | 0.94 | 96, 3 | 129, 81, 57 | 177, 111, 76 | 140, 114, 95 | 144, 119, 100 |
+
+The spread of brightness, at 5%, 25%, 50%, 75% and 95% of the surface:
+
+| | From the picture | The picture |
+| --- | --- | --- |
+| Guard | 32, 63, 82, 115, 187 | 1, 55, 79, 91, 179 |
+| Barrel | 72, 92, 100, 104, 111 | 39, 69, 98, 122, 142 |
+| Styled guard | 78, 106, 116, 150, 244 | 64, 100, 127, 172, 255 |
+| Styled barrel | 106, 112, 118, 124, 203 | 73, 104, 122, 137, 165 |
+
+The four were remade from the colour step on. On the sheets of the generated mesh the hues are
+the picture's: the styled guard has an olive jacket, khaki trousers and brown boots, where the
+brightness matching gave a brown jacket, mustard trousers and orange-red boots.
+
+What it does not do:
+
+- **It does not paint the picture's details.** Only colours are carried over. A button or a
+  plank line is there only as far as the mesh model painted it. Painting the picture straight
+  onto the sides it shows was tried as well: it added nothing that could be seen on these
+  four, and it smears when the line-up is a little off, so it was declined.
+- **It narrows the spread of brightness.** The darkest and lightest parts of the picture are
+  not reached, as the second table shows. On the first barrel's sheet the dark lines between
+  the planks and the grain of the wood are fainter than the brightness matching left them, and
+  fainter than pictured. The picture's black outlines no longer set the darkest part of the
+  surface, which the brightness matching let them do.
+- **It depends on the line-up.** The mesh is not the picture's shape exactly, and the picture
+  has perspective where the line-up has none. Where the two outlines differ, a point takes the
+  colour of what lies beside it in the picture. Taking only the colours near each cell's
+  middle brightness keeps most of that out.
+- **A side the picture never shows is coloured by likeness.** The picture shows about an
+  eighth to a quarter of the texture that the faces use. The rest gets the colour that
+  like-coloured places got where they were shown. So two things the mesh model painted alike
+  but the picture shows differently cannot be told apart, and a colour found only on the back
+  takes the colour of the nearest one that was shown.
+- **A turned symmetrical object lines up ambiguously.** A barrel has the same outline from
+  every side. The styled barrel was found at 96 degrees, and an earlier run of the same method
+  found it at 303. For a barrel the colours come out alike either way. An object with a
+  different picture on each side of such a shape would not be safe.
+- **It reads a mesh of one part with one texture**, which is what the mesh step makes.
+
+One thing seen on the sheets is not the colour step's. The styled guard's jacket is olive on
+the sheet of the generated mesh and much darker on the sheet of the cleaned mesh. The median
+of the cleaned mesh's texture is 108, 72, 55 where the coloured mesh has 125, 118, 80; for
+the other three the two agree within 5. The sheets before this change show the same loss, so
+it happens in the clean-up, and it was hidden while the jacket was dark brown anyway. Its cause
+has not been looked for.
+
 ## Step 2: style
 
 The navigator keeps this wording for now and may come back to it [D93].
