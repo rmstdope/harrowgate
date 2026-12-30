@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs every check that CI runs: formatting, linting and the unit tests.
+# Runs every check that CI runs: formatting, linting, the asset lock and the unit tests.
 # Usage: sh tools/check.sh
 # Set GODOT to the Godot binary if it is not on the PATH as "godot".
 set -eu
@@ -17,6 +17,11 @@ uvx --from "$GDTOOLKIT" gdformat --check src tests prototypes
 
 echo "== Lint"
 uvx --from "$GDTOOLKIT" gdlint src tests prototypes
+
+# Every file under assets/ must have a provenance record [D24].
+echo "== Asset lock"
+python3 -m unittest discover -s tools/assets
+python3 tools/assets/lock.py check
 
 # The import builds the class cache the tests need. Its output is long, so it is shown only when
 # the import fails.

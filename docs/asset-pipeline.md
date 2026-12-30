@@ -72,12 +72,47 @@ illustrations, Steam store art.
 4. Review from rendered stress-pose contact sheets. A failed mesh is usually regenerated, not
    repaired.
 5. Import to Godot. Humanoids share one CC0 animation library through Godot's retargeting.
-6. A lock entry in the same shape as Content Studio's is written for each asset.
+6. A lock entry is written for each asset; see *The asset lock* below.
 
 Excluded: Tencent Hunyuan3D and HY-Motion (licence does not apply in the EU), and every FLUX
 variant other than klein 4B (non-commercial).
 
 Fallback if the rigging pass rate is poor: an ML rigging model on a rented NVIDIA GPU.
+
+## The asset lock [D24, D58]
+
+`assets/lock.json` is the provenance record of everything under `assets/`. It is an object keyed
+by asset id, one entry on a line in id order, as Content Studio writes its locks. One entry
+covers every file an asset went through, from concept image to rigged mesh and review sheets.
+
+| Field     | What it is                                                                        |
+| --------- | --------------------------------------------------------------------------------- |
+| `origin`  | `generated` by models, `sourced` from someone else, or `written` by hand          |
+| `models`  | Generated: each model used, with the `step` it was used for and its `licence`      |
+| `seed`    | Generated: the seed given to every step that takes one                            |
+| `take`    | Generated: its number among the tries for this asset                              |
+| `inputs`  | Generated: what it was made from, in the clear: `text` (the prompt) and each step's settings |
+| `source`, `author`, `licence` | Sourced: where it came from, who made it, and under what licence |
+| `note`    | Written: what it is                                                               |
+| `edits`   | Generated and sourced: what a person changed by hand, or `none`                   |
+| `at`      | The date it was made or fetched                                                   |
+| `saved`   | Its files: `file`, the path from the repository's root, and `sha`, the SHA-256 of its bytes |
+
+`python3 tools/assets/lock.py check` is the provenance check, and `sh tools/check.sh` runs it. It
+fails when:
+
+- a file under `assets/` is in no entry (Godot's `.import` and `.uid` files need none), or in two;
+- a locked file is missing, or its bytes are not the ones locked;
+- an entry lacks a field its origin needs;
+- a model's or a source's licence is not MIT, Apache-2.0 or CC0-1.0. The list is in the script,
+  and adding to it is a decision.
+
+After a file is changed on purpose, `python3 tools/assets/lock.py seal` records the new bytes;
+the rest of an entry is written by whoever made the asset. A Git LFS pointer answers for its
+file, so the check works in CI, which does not download the large files.
+
+Not covered: `audio/` and other content Content Studio writes, which its own locks record. The
+entry does not yet record the versions of the tools used (Blender, the TRELLIS port).
 
 ## Style [D14]
 
@@ -86,4 +121,4 @@ Stylised, low-detail 3D with hand-painted-looking textures, viewed from a distan
 ## Open
 
 Style guide and concept-sheet prompts, the template skeleton, the choice of animation library,
-import settings for Godot, the lock format for 3D assets, the provenance check.
+import settings for Godot.

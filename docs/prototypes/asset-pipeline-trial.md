@@ -229,5 +229,22 @@ Findings:
 
 ## Step 6: Lock entry
 
-Not started. The records an asset needs are known from this trial (model, licence, prompt, seed
-and the commands above); the format of the lock and the check that reads it are not designed.
+`assets/lock.json` records what each of the trial's files was made from, and
+`python3 tools/assets/lock.py check` fails when a file under `assets/` has no record. The format
+and the check are described under *The asset lock* in `../asset-pipeline.md`. `sh tools/check.sh`
+runs the check, so CI does too.
+
+The trial has five entries: the humanoid, the monster and the chest (generated, each with its
+prompt, seed, models and settings), the animation library (sourced, CC0) and the two bone maps
+(written by hand).
+
+Findings:
+
+- One entry per asset, covering all its files, reads better than one per file: the prompt and
+  seed are said once, and the 35 files of the trial fit in five lines.
+- CI does not download the large files, so the check reads the checksum out of the Git LFS
+  pointer instead. Both forms were tested.
+- Godot writes each mesh's textures out beside it as separate files. They are locked like the
+  rest, so a Godot version that writes them differently would show up as changed bytes.
+- The entries were written by a one-off script. A script that writes the entry as part of
+  making the asset is the missing piece, and belongs with the batch generation script.

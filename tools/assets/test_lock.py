@@ -1,0 +1,136 @@
+"""Tests of the asset lock check. Run with: python3 -m unittest discover -s tools/assets"""
+
+import hashlib
+import json
+import pathlib
+import tempfile
+import unittest
+
+import lock
+
+GENERATED = {
+    "origin": "generated",
+    "models": [{"step": "concept", "name": "FLUX.2 [klein] 4B", "licence": "Apache-2.0"}],
+    "seed": 11,
+    "take": 1,
+    "inputs": {"text": "A plain warrior."},
+    "edits": "none",
+    "at": "2026-12-30",
+}
+SOURCED = {
+    "origin": "sourced",
+    "source": "https://example.invalid/pack",
+    "author": "Someone",
+    "licence": "CC0-1.0",
+    "edits": "none",
+    "at": "2026-12-30",
+}
+
+
+class LockCheck(unittest.TestCase):
+    def setUp(self) -> None:
+        self.folder = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.folder.name)
+        (self.root / "assets").mkdir()
+
+    def tearDown(self) -> None:
+        self.folder.cleanup()
+
+    def put(self, name: str, content: bytes = b"bytes") -> dict:
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+        return {"file": name, "sha": hashlib.sha256(content).hexdigest()}
+
+    def problems(self, entries: dict) -> list[str]:
+        (self.root / lock.LOCK).write_text(json.dumps(entries))
+        files = sorted(
+            str(path.relative_to(self.root))
+            for path in (self.root / "assets").rglob("*")
+            if path.is_file()
+        )
+        return lock.check(self.root, files)
+
+    def entry(self, base: dict, *saved: dict, **changes: object) -> dict:
+        return {**base, **changes, "saved": list(saved)}
+
+    def test_a_recorded_asset_passes(self) -> None:
+        saved = self.put("assets/warrior.glb")
+        self.assertEqual(self.problems({"warrior": self.entry(GENERATED, saved)}), [])
+
+    def test_an_asset_without_an_entry_is_reported(self) -> None:
+        self.put("assets/stray.png")
+        self.assertIn("assets/stray.png: no lock entry", self.problems({}))
+
+    def test_import_settings_and_the_lock_need_no_entry(self) -> None:
+        self.put("assets/warrior.glb.import")
+        self.put("assets/script.gd.uid")
+        self.assertEqual(self.problems({}), [])
+
+    def test_changed_bytes_are_reported(self) -> None:
+        saved = self.put("assets/warrior.glb")
+        (self.root / "assets/warrior.glb").write_bytes(b"other")
+        found = self.problems({"warrior": self.entry(GENERATED, saved)})
+        self.assertEqual(found, ["assets/warrior.glb: its bytes are not the ones locked (warrior)"])
+
+    def test_a_missing_file_is_reported(self) -> None:
+        saved = {"file": "assets/gone.glb", "sha": "0" * 64}
+        found = self.problems({"gone": self.entry(GENERATED, saved)})
+        self.assertEqual(found, ["assets/gone.glb: locked (gone) but not there"])
+
+    def test_a_git_lfs_pointer_stands_for_its_file(self) -> None:
+        saved = {"file": "assets/big.glb", "sha": "ab" * 32}
+        pointer = "version https://git-lfs.github.com/spec/v1\noid sha256:%s\nsize 9\n" % ("ab" * 32)
+        self.put("assets/big.glb", pointer.encode())
+        self.assertEqual(self.problems({"big": self.entry(GENERATED, saved)}), [])
+
+    def test_a_model_with_another_licence_is_refused(self) -> None:
+        saved = self.put("assets/warrior.glb")
+        models = [{"step": "mesh", "name": "Some model", "licence": "CC-BY-NC-4.0"}]
+        found = self.problems({"warrior": self.entry(GENERATED, saved, models=models)})
+        self.assertEqual(found, ["warrior: licence CC-BY-NC-4.0 of Some model is not allowed"])
+
+    def test_a_generated_asset_needs_its_prompt_and_seed(self) -> None:
+        saved = self.put("assets/warrior.glb")
+        entry = self.entry(GENERATED, saved, inputs={})
+        del entry["seed"]
+        found = self.problems({"warrior": entry})
+        self.assertEqual(found, ["warrior: has no seed", "warrior: has no inputs.text"])
+
+    def test_a_sourced_asset_needs_source_author_and_an_allowed_licence(self) -> None:
+        saved = self.put("assets/pack.glb")
+        entry = self.entry(SOURCED, saved, licence="Proprietary")
+        del entry["author"]
+        found = self.problems({"pack": entry})
+        self.assertEqual(
+            found, ["pack: has no author", "pack: licence Proprietary of the source is not allowed"]
+        )
+
+    def test_human_edits_must_be_stated(self) -> None:
+        saved = self.put("assets/warrior.glb")
+        entry = self.entry(GENERATED, saved)
+        del entry["edits"]
+        self.assertEqual(self.problems({"warrior": entry}), ["warrior: has no edits"])
+
+    def test_a_file_in_two_entries_is_reported(self) -> None:
+        saved = self.put("assets/warrior.glb")
+        entries = {"a": self.entry(GENERATED, saved), "b": self.entry(GENERATED, saved)}
+        self.assertEqual(self.problems(entries), ["assets/warrior.glb: locked twice (a and b)"])
+
+    def test_an_unknown_origin_is_reported(self) -> None:
+        saved = self.put("assets/warrior.glb")
+        found = self.problems({"warrior": self.entry(GENERATED, saved, origin="found")})
+        self.assertEqual(found, ["warrior: origin found is not one of generated, sourced, written"])
+
+    def test_sealing_records_the_bytes_as_they_are(self) -> None:
+        saved = self.put("assets/warrior.glb")
+        (self.root / lock.LOCK).write_text(json.dumps({"warrior": self.entry(GENERATED, saved)}))
+        (self.root / "assets/warrior.glb").write_bytes(b"new")
+        lock.seal(self.root)
+        self.assertEqual(lock.check(self.root, ["assets/warrior.glb"]), [])
+        text = (self.root / lock.LOCK).read_text()
+        self.assertEqual(len(text.splitlines()), 3, "one entry on a line of its own")
+
+
+if __name__ == "__main__":
+    unittest.main()
