@@ -1,7 +1,8 @@
 class_name Monster
 extends WalkingEnemy
 ## A monster [D17]: a big purple figure that walks up, marks a circle round itself, rears up while
-## the circle fills and slams down as the blow lands. Whoever it covers then is hit, with no roll.
+## the circle fills and slams down as the blow lands. Whoever it covers then is hit, with no attack
+## roll, though the hero may parry or dodge it [D17].
 
 ## Metres a second.
 const SPEED: float = 2.4
