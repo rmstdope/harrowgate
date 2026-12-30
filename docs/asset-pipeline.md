@@ -102,7 +102,7 @@ each had been run on when the trial closed.
 | Step | What it does | With | Run on |
 | ---- | ------------ | ---- | ------ |
 | 1. Concept image | One picture per character, creature or prop | FLUX.2 [klein] 4B (Apache 2.0), by `mflux-generate-flux2` | All three |
-| 2. Cut-out | Makes the plain white background transparent | `tools/assets/cut_out.py`, no model | All three |
+| 2. Cut-out | Makes the plain white background transparent, and a pale ground shadow with it | `tools/assets/cut_out.py`, no model | All three |
 | 3. Mesh | Picture to textured mesh, about 200,000 triangles | TRELLIS.2-4B (MIT) through its Mac port, by `tools/assets/trellis_generate.py`; it reads the picture through DINOv3 (DINOv3 License [D83]). Its colours are then taken from the picture by `tools/assets/colour_from_picture.py` [D96] | All three |
 | 4. Solid | Turns the mesh, which is layers of open surfaces, into one closed surface | `tools/assets/solidify.py` | All three |
 | 5. Clean-up | Reduces the solid to a triangle count, bakes the colour onto a new texture, turns it forward, stands it on the ground, scales it to a height | `tools/blender/normalise.py` | All three |
@@ -121,8 +121,9 @@ Rules for each step:
   from the body, legs apart, empty hands, and no cape or long loose cloth; weapons and shields
   are separate assets. It comes from Content Studio once the game has a studio project; the
   trial called the model directly.
-- **Cut-out.** The port's default background remover (RMBG-2.0) is licensed for non-commercial
-  use only. `trellis_generate.py` replaces it with one that refuses to run, so a picture must
+- **Cut-out.** Pale, colourless grey low down that runs on from the white background is taken
+  as a ground shadow and cut away; a pale grey subject can lose its feet to this. The
+  port's default background remover (RMBG-2.0) is licensed for non-commercial use only. `trellis_generate.py` replaces it with one that refuses to run, so a picture must
   already have a transparent background when it reaches the mesh step.
 - **Mesh.** The port lives beside the repository (`../trellis-mac`, or where `$TRELLIS_MAC`
   says) and needed four fixes to build, listed in the trial document.
@@ -140,9 +141,8 @@ Rules for each step:
   generated material's metallic value is taken out before the bake, because it dims the colour
   the bake reads. The
   budget is a 512-pixel texture for every asset and 6,000 triangles for a humanoid or a creature
-  [D94]; a prop's count is not decided. The batch command does not follow it yet: it still makes
-  1,024 pixels, 12,000 triangles for a humanoid or a creature and 3,000 for a prop, and the rig has only been
-  run at 12,000.
+  [D94], and the batch command follows it; a prop's count is not decided and stays at 3,000.
+  One humanoid has been rigged at 6,000.
 - **Rig.** One skeleton for every humanoid: 22 bones named as Godot's humanoid profile names
   them, no fingers and no face. Joints are found from the mesh's shape; where clothes hide the
   shape (shoulders under sleeves) they are placed by proportion. The weights are Blender's

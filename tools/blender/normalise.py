@@ -8,6 +8,7 @@ It needs the generated mesh and the solid that tools/assets/solidify.py made of 
 
 Usage: blender --background --python normalise.py -- <generated.glb> <solid.ply> <out.glb>
            --height <metres> --triangles <count> [--turn <degrees about the up axis>]
+           [--texture <pixels a side>]
 """
 
 import argparse
@@ -20,7 +21,6 @@ from mathutils import Matrix, Vector
 
 # A loose part smaller than this share of the mesh's faces is thrown away.
 FRAGMENT_SHARE = 0.01
-TEXTURE_SIZE = 1024
 
 
 def arguments() -> argparse.Namespace:
@@ -31,6 +31,7 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--height", type=float, required=True)
     parser.add_argument("--triangles", type=int, required=True)
     parser.add_argument("--turn", type=float, default=0.0)
+    parser.add_argument("--texture", type=int, default=512)
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 
 
@@ -160,7 +161,7 @@ def reduce(body: bpy.types.Object, triangles: int) -> None:
     bpy.ops.object.shade_smooth()
 
 
-def bake_colour(source: bpy.types.Object, body: bpy.types.Object, height: float) -> None:
+def bake_colour(source: bpy.types.Object, body: bpy.types.Object, height: float, side: int) -> None:
     """Gives the new surface its own texture layout and copies the generated colour onto it."""
     bpy.ops.object.select_all(action="DESELECT")
     body.select_set(True)
@@ -170,7 +171,7 @@ def bake_colour(source: bpy.types.Object, body: bpy.types.Object, height: float)
     bpy.ops.uv.smart_project(island_margin=0.003)
     bpy.ops.object.mode_set(mode="OBJECT")
 
-    image = bpy.data.images.new("colour", TEXTURE_SIZE, TEXTURE_SIZE, alpha=False)
+    image = bpy.data.images.new("colour", side, side, alpha=False)
     material = bpy.data.materials.new("Body")
     nodes = material.node_tree.nodes
     shader = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
@@ -221,7 +222,7 @@ def main() -> None:
     body = import_solid(options.solid)
     place(source, body, options.height, options.turn)
     reduce(body, options.triangles)
-    bake_colour(source, body, options.height)
+    bake_colour(source, body, options.height, options.texture)
     bpy.data.objects.remove(source)
     body.data.calc_loop_triangles()
     open_edges = count_open_edges(body)

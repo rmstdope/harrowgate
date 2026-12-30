@@ -277,13 +277,49 @@ Findings:
 - The simplified shapes survive the mesh step and the clean-up, and the figure rigs.
 - The picture came out with the arms straight out, not halfway down as asked. The rig coped.
 - **A pale ground shadow passes the cut-out**, though the words ask for none, and the mesh model
-  builds a white slab under the feet from it. The cut-out has to remove it.
+  builds a white slab under the feet from it. The cut-out has to remove it. It does now: see
+  below.
 - The look is quite clay-like. The navigator keeps it for now; whether it is the look in D14 is
   still open [D93].
 - The guard's colours are the fault in the reference comparison above: its surface median is
   55, 26, 8 before the colour step and 192, 112, 33 after, against 128, 129, 93 in the picture.
   On 27% of the surface a colour would pass full and was paled, against about 5% on the first
   guard, so the rule in D91 that a point keeps its hue fails for a quarter of this surface.
+
+### The cut-out takes the ground shadow, and the budget is followed
+
+`tools/assets/cut_out.py` now counts as background the pale, colourless grey that runs on from
+the white round the subject, in the lowest fifth of the subject's height and below. On the
+styled guard's picture that is about 3% more of the picture and on the styled barrel's 1%.
+The rule was fitted to those two pictures.
+
+- A first version looked for the grey everywhere. It would have cut away the whole of a pale,
+  colourless subject that touches the background, such as bone, steel, grey stone or a white
+  shirt behind a grey collar. So it is kept to low down, where a ground shadow lies.
+- What it still gets wrong: a pale grey subject loses what it has low down next to the
+  background, such as its feet. A shadow with a tint, or one darker than pale, stays. A sliver
+  of shadow is left by the styled guard's heels, and shows as pale bits under the boots.
+- A picture with almost no near-white background is refused. Before, it passed uncut.
+
+The batch command now makes a 512-pixel texture and, for a humanoid or a creature, 6,000
+triangles [D94]. The texture size is part of what a rerun compares, so an asset cleaned at
+another size is cleaned again. The two styled assets were remade from the cut-out with seeds
+52 and 41 as before; the mesh step gave new meshes, because its picture changed.
+
+- **The styled guard has no slab**, and it rigs at 6,000 triangles: every pose on the sheet
+  reads as before. The colour step lined it up at 0.88; its surface median is 149, 136, 99
+  against the picture's 124, 126, 87, so it is somewhat lighter than the picture.
+- **The styled barrel has no slab.** Its cleaned mesh at 3,000 triangles has dents on its
+  staves that the first one did not.
+- **The colour step is not steady on narrow bands.** The barrel was made twice on the way,
+  from cut-outs that differ by a thousand points of fringe. Both meshes lined up at 0.97 or
+  better. On one the hoops came out grey, as pictured; on the other they took the brown of the
+  wood. A line-up a little off in height mixes a narrow band with what lies beside it. The one
+  kept has grey hoops. Props have more such bands than humanoids do.
+- The texture's pieces now lie about one and a half texels apart, where they lay three; whether
+  the smaller copies Godot draws from a distance show seams for it was not looked at.
+- The first guard and the first barrel were not remade: they have 12,000 and 3,000 triangles,
+  and were cleaned at 1,024 pixels, which their lock entries do not record.
 
 ## Step 7: a quadruped
 
