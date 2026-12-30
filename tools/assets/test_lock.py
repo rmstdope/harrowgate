@@ -122,6 +122,44 @@ class LockCheck(unittest.TestCase):
         found = self.problems({"warrior": self.entry(GENERATED, saved, origin="found")})
         self.assertEqual(found, ["warrior: origin found is not one of generated, sourced, written"])
 
+    def test_a_generated_asset_names_at_least_one_whole_model(self) -> None:
+        saved = self.put("assets/warrior.glb")
+        found = self.problems({"warrior": self.entry(GENERATED, saved, models=[])})
+        self.assertEqual(found, ["warrior: names no model"])
+        models = [{"licence": "MIT"}]
+        found = self.problems({"warrior": self.entry(GENERATED, saved, models=models)})
+        self.assertEqual(found, ["warrior: a model has no step", "warrior: a model has no name"])
+
+    def test_a_trial_asset_may_use_another_licence_only_in_the_trial_folder(self) -> None:
+        models = [{"step": "mesh", "name": "Some model", "licence": "Custom"}]
+        inside = self.put("assets/trial/warrior.glb")
+        entry = self.entry(GENERATED, inside, models=models, trial=True)
+        self.assertEqual(self.problems({"warrior": entry}), [])
+        self.assertEqual(lock.trials(self.root), ["warrior"])
+        outside = self.put("assets/warrior.glb")
+        entry = self.entry(GENERATED, inside, outside, models=models, trial=True)
+        found = self.problems({"warrior": entry})
+        self.assertEqual(found, ["assets/warrior.glb: a trial asset (warrior) outside assets/trial/"])
+
+    def test_a_file_with_a_name_outside_ascii_is_seen(self) -> None:
+        import subprocess
+
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        self.put("assets/bl\u00e5.png")
+        self.assertEqual(lock.repository_files(self.root), ["assets/bl\u00e5.png"])
+
+    def test_sealing_names_a_missing_file(self) -> None:
+        saved = {"file": "assets/gone.glb", "sha": "0" * 64}
+        (self.root / lock.LOCK).write_text(json.dumps({"gone": self.entry(GENERATED, saved)}))
+        with self.assertRaises(SystemExit) as stopped:
+            lock.seal(self.root)
+        self.assertEqual(str(stopped.exception), "assets/gone.glb: locked (gone) but not there")
+
+    def test_an_unknown_command_is_refused(self) -> None:
+        with self.assertRaises(SystemExit) as stopped:
+            lock.run(self.root, "sael")
+        self.assertIn("sael", str(stopped.exception))
+
     def test_sealing_records_the_bytes_as_they_are(self) -> None:
         saved = self.put("assets/warrior.glb")
         (self.root / lock.LOCK).write_text(json.dumps({"warrior": self.entry(GENERATED, saved)}))

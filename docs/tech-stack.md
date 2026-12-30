@@ -45,7 +45,7 @@ validated by automated tests [D37].
 | `prototypes/combat_arena/` | The grey-box combat prototype [D51]; see `prototypes/combat-arena.md` |
 | `.github/workflows/ci.yml` | Runs `tools/check.sh` on pull requests and pushes to `main` |
 
-Planned paths, not yet created: `assets/` (generated art), `audio/` (Content Studio's output), `tools/blender/`.
+Planned path, not yet created: `audio/` (Content Studio's output).
 
 - `tools/check.sh` also formats, lints and tests `prototypes/`, so a prototype breaks the build
   when the rules core changes under it.

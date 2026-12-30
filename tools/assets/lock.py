@@ -15,6 +15,8 @@ import sys
 
 LOCK = "assets/lock.json"
 FOLDER = "assets/"
+# Only here may an entry be marked as a trial.
+TRIAL_FOLDER = "assets/trial/"
 # Licences a model or a source may have. Changing this list is a decision, not a fix.
 ALLOWED_LICENCES = ("MIT", "Apache-2.0", "CC0-1.0")
 ORIGINS = ("generated", "sourced", "written")
@@ -50,8 +52,12 @@ def entry_problems(name: str, entry: dict) -> list[str]:
     if origin == "generated":
         if "text" not in entry.get("inputs", {"text": ""}):
             found.append("%s: has no inputs.text" % name)
+        if entry.get("models") == []:
+            found.append("%s: names no model" % name)
         for model in entry.get("models", []):
-            if model.get("licence") not in ALLOWED_LICENCES:
+            found += ["%s: a model has no %s" % (name, f) for f in ("step", "name") if f not in model]
+            # A trial asset is never shipped, so it may record a licence that is not allowed.
+            if model.get("licence") not in ALLOWED_LICENCES and not entry.get("trial"):
                 found.append(
                     "%s: licence %s of %s is not allowed"
                     % (name, model.get("licence"), model.get("name"))
@@ -75,6 +81,8 @@ def check(root: pathlib.Path, files: list[str]) -> list[str]:
                 found.append("%s: locked twice (%s and %s)" % (file, owner[file], name))
                 continue
             owner[file] = name
+            if entry.get("trial") and not file.startswith(TRIAL_FOLDER):
+                found.append("%s: a trial asset (%s) outside %s" % (file, name, TRIAL_FOLDER))
             path = root / file
             if not path.is_file():
                 found.append("%s: locked (%s) but not there" % (file, name))
@@ -96,10 +104,18 @@ def write(root: pathlib.Path, entries: dict) -> None:
     (root / LOCK).write_text("{\n" + ",\n".join(lines) + "\n}\n")
 
 
+def trials(root: pathlib.Path) -> list[str]:
+    """The entries marked as trials: made to answer a question, never to be shipped."""
+    entries = read(root)
+    return sorted(name for name in entries if entries[name].get("trial"))
+
+
 def seal(root: pathlib.Path) -> None:
     entries = read(root)
-    for entry in entries.values():
+    for name, entry in entries.items():
         for saved in entry.get("saved", []):
+            if not (root / saved["file"]).is_file():
+                sys.exit("%s: locked (%s) but not there" % (saved["file"], name))
             saved["sha"] = sha_of(root / saved["file"])
         entry["saved"] = sorted(entry.get("saved", []), key=lambda saved: saved["file"])
     write(root, entries)
@@ -108,21 +124,22 @@ def seal(root: pathlib.Path) -> None:
 def repository_files(root: pathlib.Path) -> list[str]:
     """Tracked files and new ones, without what .gitignore leaves out."""
     listed = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", FOLDER],
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", FOLDER],
         cwd=root,
         check=True,
         capture_output=True,
         text=True,
     )
-    return sorted(line for line in listed.stdout.splitlines() if (root / line).is_file())
+    # -z gives each path as it is; without it git quotes and escapes a name outside ASCII.
+    return sorted(path for path in listed.stdout.split("\0") if path and (root / path).is_file())
 
 
-def main() -> None:
-    root = pathlib.Path(__file__).resolve().parents[2]
-    command = sys.argv[1] if len(sys.argv) > 1 else "check"
+def run(root: pathlib.Path, command: str) -> None:
     if command == "seal":
         seal(root)
         return
+    if command != "check":
+        sys.exit("Unknown command %s. Use check or seal." % command)
     found = check(root, repository_files(root))
     for problem in found:
         print(problem)
@@ -130,6 +147,13 @@ def main() -> None:
         print("%d problems in the asset lock. See docs/asset-pipeline.md." % len(found))
         sys.exit(1)
     print("The asset lock covers every file under %s" % FOLDER)
+    for name in trials(root):
+        print("Not to be shipped, a trial: %s" % name)
+
+
+def main() -> None:
+    root = pathlib.Path(__file__).resolve().parents[2]
+    run(root, sys.argv[1] if len(sys.argv) > 1 else "check")
 
 
 if __name__ == "__main__":

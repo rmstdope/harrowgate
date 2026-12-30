@@ -92,7 +92,12 @@ Setting the port up took four fixes that its instructions do not mention:
 
 Two models are gated:
 
-- DINOv3 (Meta) is needed. Access is reviewed by hand and was given within a few hours.
+- DINOv3 (Meta) is needed: TRELLIS.2 reads the concept image through it. Access is reviewed by
+  hand and was given within a few hours. **Its licence is Meta's own, not MIT, Apache 2.0 or
+  CC0**, and has not been read in full (`../research/ai-asset-licences.md`). Under the rule in
+  `../asset-pipeline.md` that makes every mesh of this trial unfit to ship as things stand. The
+  lock records the model, and marks the trial's entries as trials. Whether to read the licence
+  and record an exception, or to find another image encoder, is an open decision.
 - RMBG-2.0, the port's default background remover, is licensed for non-commercial use only. It
   is not used and was never downloaded: `tools/assets/trellis_generate.py` runs the port's
   generator with the remover replaced by one that refuses to run.
@@ -233,6 +238,9 @@ Findings:
 `python3 tools/assets/lock.py check` fails when a file under `assets/` has no record. The format
 and the check are described under *The asset lock* in `../asset-pipeline.md`. `sh tools/check.sh`
 runs the check, so CI does too.
+
+Every entry of the trial is marked `"trial": true`: none of it is to be shipped, and the three
+generated ones record DINOv3, whose licence is not an allowed one (see step 2).
 
 The trial has five entries: the humanoid, the monster and the chest (generated, each with its
 prompt, seed, models and settings), the animation library (sourced, CC0) and the two bone maps

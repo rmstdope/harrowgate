@@ -2,8 +2,10 @@
 
 Reasons are in `decisions.md` (numbers in brackets). Licence evidence is in
 `research/ai-asset-licences.md`; the rigging design is in `research/blender-agent-rigging.md`.
-The 3D steps have not been run on the development machine yet and are candidates until the trial
-in D51 confirms them.
+The 3D steps were each run once in the D51 trial, recorded in
+`prototypes/asset-pipeline-trial.md`. The steps below are still as planned before it: where the
+trial did something else (it needed no pose estimation and no proxy for the weights), this file
+is updated when the trial is concluded.
 
 ## Rules
 
@@ -104,8 +106,14 @@ fails when:
 - a file under `assets/` is in no entry (Godot's `.import` and `.uid` files need none), or in two;
 - a locked file is missing, or its bytes are not the ones locked;
 - an entry lacks a field its origin needs;
+- a generated entry names no model, or a model without its `step` and `name`;
 - a model's or a source's licence is not MIT, Apache-2.0 or CC0-1.0. The list is in the script,
   and adding to it is a decision.
+
+An entry with `"trial": true` was made to answer a question and is never shipped. It may record a
+licence that is not allowed, and all its files must be under `assets/trial/`; the check lists
+every such entry each time it runs. A `written` entry has no licence to check: it is for files
+the project's own people wrote, such as a bone map.
 
 After a file is changed on purpose, `python3 tools/assets/lock.py seal` records the new bytes;
 the rest of an entry is written by whoever made the asset. A Git LFS pointer answers for its

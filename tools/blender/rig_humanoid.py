@@ -29,7 +29,7 @@ SAMPLE_SPACING = 0.004
 LIMB_GAP = 0.006
 SIDES = [("Left", 1.0), ("Right", -1.0)]
 
-# The stress poses: bone, world axis and degrees. Sides are mirrored where an axis asks for it.
+# The stress poses: bone, world axis and degrees.
 POSES = [
     ("rest", []),
     ("arms up", [("LeftUpperArm", "Y", -80.0), ("RightUpperArm", "Y", 80.0)]),

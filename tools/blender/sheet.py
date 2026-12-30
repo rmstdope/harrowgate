@@ -1,6 +1,7 @@
 """Shared by the review scripts: renders the scene from given sides into one contact sheet."""
 
 import math
+import os
 
 import bpy
 from mathutils import Vector
@@ -51,6 +52,8 @@ def save_sheet(tiles: list, columns: int, target: str) -> None:
         for line in range(TILE):
             start = ((row * TILE + line) * width + column * TILE) * 4
             pixels[start : start + TILE * 4] = source[line * TILE * 4 : (line + 1) * TILE * 4]
+        # The tile was only a step on the way; left behind it would be an asset without a record.
+        os.remove(bpy.path.abspath(tile.filepath))
     sheet.pixels = pixels
     sheet.filepath_raw = target
     sheet.file_format = "PNG"

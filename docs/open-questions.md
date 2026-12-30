@@ -21,6 +21,8 @@ these:
 - Which CC0 animation library, and whether Godot 4.7's retargeting behaves as documented for 4.8.
 - Generation time and memory on the development machine.
 - The lock format for 3D assets and the provenance check.
+- Found by the trial: TRELLIS.2 needs DINOv3, whose licence is Meta's own and is not an allowed
+  one. Read it in full and record an exception, or replace the encoder, before any mesh ships.
 
 ## Drafting work, for Henrik to edit
 
