@@ -106,7 +106,7 @@ each had been run on when the trial closed.
 | 3. Mesh | Picture to textured mesh, about 200,000 triangles | TRELLIS.2-4B (MIT) through its Mac port, by `tools/assets/trellis_generate.py`; it reads the picture through DINOv3 (DINOv3 License [D83]). Its colours are then taken from the picture by `tools/assets/colour_from_picture.py` [D96] | All three |
 | 4. Solid | Turns the mesh, which is layers of open surfaces, into one closed surface | `tools/assets/solidify.py` | All three |
 | 5. Clean-up | Reduces the solid to a triangle count, bakes the colour onto a new texture, turns it forward, stands it on the ground, scales it to a height | `tools/blender/normalise.py` | All three |
-| 6. Rig | Humanoids only: finds the joints, builds the skeleton, skins with automatic weights, renders stress poses | `tools/blender/rig_humanoid.py` | The humanoid |
+| 6. Rig | Humanoids only: finds the joints, builds the skeleton, skins with automatic weights, renders stress poses. Under a robe or a skirt each half is taken for a leg | `tools/blender/rig_humanoid.py` | The humanoid |
 | 7. Review | A person or an agent looks at the contact sheets | `tools/blender/render_views.py` and the pose sheet from step 6 | All three; poses for the humanoid |
 | 8. Import | Godot imports the GLB; a humanoid gets the shared bone map | The `.import` file, written by the batch command | All three imported; bone map and animation on the humanoid |
 | 9. Lock | The asset's entry is written with its checksums; the check runs in `tools/check.sh` | The batch command and `tools/assets/lock.py` | All three |

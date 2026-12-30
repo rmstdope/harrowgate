@@ -20,8 +20,11 @@ these:
 The trial is closed and its pipeline is what the slice starts from [D85]. Its answers are at the
 end of `prototypes/asset-pipeline-trial.md`. It did not answer these:
 
-- The humanoid rigging pass rate: two humanoids were rigged, both without help. A robed, a bulky and a slight
-  character are the test, and with them whether the rented-GPU fallback is needed [D53].
+- Whether the navigator accepts how the twelve test humanoids look [D90]. All twelve are rigged
+  with no manual step, the robed ones after a change to the script, so the rented-GPU fallback
+  [D53] was not needed for them (`prototypes/asset-pipeline-proving.md`, steps 3 and 4).
+- How a robe should move in animations with a longer stride than the walk: its cloth tears in
+  the stress poses.
 - Whether the look the working wording gives is the look in D14 [D93]. The navigator keeps the
   wording for now.
 - Why the monster's generated texture has large dark patches.

@@ -647,6 +647,53 @@ character [D94]. The rest is still for the navigator to decide.
 Not done: nothing was looked at on a Steam Deck or on a real floor texture, the halved meshes
 were not made by the pipeline itself, and the cause of the specks is a guess.
 
-## Steps 3 to 5
+## Steps 3 and 4: twelve humanoids, rigged and in the scene
 
-Not started: the twelve humanoids, their animation in Godot and five props.
+Four kinds of body, each with seeds 61, 62 and 63, by the batch command with the wording of
+step 2, a 512-pixel texture and 6,000 triangles [D94]. They are `trial/humanoid-<body>-<seed>`
+in the lock and lie in `assets/trial/humanoids/`. The subjects are stand-ins written for this
+test, not characters of the game: a warrior in a leather jerkin, a mage in a robe to the
+ankles, a broad brute with a big belly, and a thin young scout. One run takes about two and a
+half minutes on the Mac, two of them in the mesh step.
+
+| Body   | 61 | 62 | 63 | What was seen on the pose sheets |
+| ------ | -- | -- | -- | -------------------------------- |
+| Plain  | Rigged | Rigged | Rigged | Every pose reads |
+| Robed  | Stopped at the rig, then rigged | The same | The same | Arms read. The robe tears in the step and the crouch; seed 63's worst |
+| Bulky  | Rigged | Rigged | Rigged | Every pose reads. On 61 and 63 the arms hang curved in the picture, not straight |
+| Slight | Rigged | Rigged | Rigged | 62 and 63 read. On 61 the raised arms bend at the elbow and the upper arms stay level |
+
+- **Nine of twelve were rigged with no manual step, as the script was.** That is the count D90
+  asks for, though not yet the navigator's word on how they look.
+- **All three robed figures stopped at the rig.** The script follows two legs up to where they
+  join, and under a robe there are none: it failed with an error, not with a bad rig. The
+  script was then changed, and with the change the three are rigged with no manual step. If
+  two legs do not show at 15% of the height, each half of the robe is taken for a leg and the
+  crotch is put at 47% of the height. The other nine come out the same, byte for byte. The
+  first try at the change had altered two of the bulky ones, whose thighs touch; looking at
+  the shins is what tells them from a robe.
+- **A robe cannot bend like two legs.** The stress poses, a 60-degree step and a deep crouch,
+  pull the cloth apart between the legs. The walk asks much less of it.
+
+### In the scene
+
+`assets/trial/review/twelve_walk.png` and `twelve_idle.png`: the middle of a 1920 x 1080
+picture from `game_distance.tscn` with `--layout=twelve`, enlarged twice, a body in each column
+and a seed in each row, with the shared library's `Walk` and `Idle`.
+
+- All twelve play both animations through the shared skeleton, with nothing set by hand.
+- Each kind of body can be told from the others at the game's distance.
+- The robed figures walk without the tears of the stress poses; at this distance the robe
+  reads as a robe. No animation with a longer stride than the walk was looked at.
+- The slight figure of seed 61 holds one arm up and back in both animations: the fault its
+  pose sheet shows.
+- Only one moment of each animation was looked at, in a still picture. They were not watched
+  moving.
+
+So D90's count for humanoids is met on the numbers: nine rigged without the change and twelve
+with it. Eight show no fault on their pose sheets; the three robes tear in the stress poses
+and one slight figure has a bad arm. Whether they look right is the navigator's to say.
+
+## Step 5
+
+Not started: five props.
