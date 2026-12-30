@@ -17,7 +17,7 @@ PALE = 180
 COLOURLESS = 14
 # A shadow is looked for only in this lowest share of the subject's height, and below it.
 LOW = 0.2
-# A picture with less background than this share was not drawn on plain white.
+# A picture with less white joined to its edge than this share was not drawn on plain white.
 LEAST_BACKGROUND = 0.05
 
 
@@ -32,6 +32,12 @@ def joined_to_the_edge(plain, white):
     return np.isin(labels, np.unique(labels[edge & white & plain]))
 
 
+def white_background_of(image):
+    """Which points of a picture are the near-white that touches its edge, before any shadow."""
+    white = image.min(axis=2).astype(int) >= NEAR_WHITE
+    return joined_to_the_edge(white, white)
+
+
 def background_of(image):
     """Which points of a picture, given as rows of red, green and blue, are its background."""
     import numpy as np
@@ -40,7 +46,7 @@ def background_of(image):
     darkest = image.min(axis=2).astype(int)
     lightest = image.max(axis=2).astype(int)
     white = darkest >= NEAR_WHITE
-    background = joined_to_the_edge(white, white)
+    background = white_background_of(image)
     rows = np.nonzero((~background).any(axis=1))[0]
     if len(rows):
         # The shadow: pale grey low down that runs on from the background.
@@ -57,9 +63,10 @@ def cut_out(source: str, target: str) -> None:
     from PIL import Image
 
     image = np.array(Image.open(source).convert("RGB"))
-    background = background_of(image)
-    if background.mean() < LEAST_BACKGROUND:
+    # Measured before the shadow rule, which would count a grey backdrop as shadow.
+    if white_background_of(image).mean() < LEAST_BACKGROUND:
         sys.exit("The picture has no plain white background to cut away.")
+    background = background_of(image)
     print("CUTOUT background %.0f%% of the picture" % (background.mean() * 100))
     alpha = np.where(background, 0, 255).astype(np.uint8)
     Image.fromarray(np.dstack([image, alpha]), "RGBA").save(target)

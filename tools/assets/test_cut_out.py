@@ -65,6 +65,22 @@ class CutOut(unittest.TestCase):
                 cut_out.cut_out(str(source), str(pathlib.Path(name) / "out.png"))
             self.assertFalse((pathlib.Path(name) / "out.png").exists())
 
+    def test_a_grey_backdrop_with_a_little_white_at_the_edge_is_refused(self) -> None:
+        import pathlib
+        import tempfile
+
+        from PIL import Image
+
+        image = np.full((40, 40, 3), 228, dtype=np.uint8)
+        image[10:30, 15:25] = OLIVE
+        image[38:, :2] = WHITE
+        with tempfile.TemporaryDirectory() as name:
+            source = pathlib.Path(name) / "in.png"
+            Image.fromarray(image, "RGB").save(source)
+            with self.assertRaises(SystemExit):
+                cut_out.cut_out(str(source), str(pathlib.Path(name) / "out.png"))
+            self.assertFalse((pathlib.Path(name) / "out.png").exists())
+
     def test_pale_grey_inside_the_subject_is_kept(self) -> None:
         image = picture()
         image[14:20, 18:22] = PALE_SHIRT
