@@ -749,3 +749,13 @@ nothing can be judged on a black figure. The picture is what was looked at and a
 the picture is what the mesh is held to. What was tried and what the step cannot do are in
 `prototypes/asset-pipeline-proving.md`. Whether the picture's ink outlines should count is a
 question of the look and waits for the style step [D90].
+
+## Round 21: the marked blow (2026-12-30)
+
+### D92. A monster's telegraphed attack cannot be parried
+
+A monster's telegraphed attack can be dodged or walked away from. A held parry does nothing against
+it: no parry is rolled and nothing wears. This replaces "or parries" in D17 for monsters. Whether a
+boss's telegraphed attack can be parried is decided when there is a boss.
+
+Why: the mark on the ground is a threat the player has to move away from.

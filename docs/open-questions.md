@@ -9,6 +9,7 @@ The prototype is closed and its numbers are the slice's starting values [D81]. I
 these:
 
 - Whether the held parry [D82, D88] is too strong.
+- Whether a boss's telegraphed attack can be parried; a monster's cannot [D92].
 - Whether damage taken while dying does anything [D20, D65].
 - Which condition a re-roll from exerting gives [D30].
 - Whether the condition penalty [D66] feels right.

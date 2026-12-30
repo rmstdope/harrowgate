@@ -34,28 +34,38 @@ func _parry_up_against(way: Vector3) -> void:
 	_monster(way)
 
 
-func test_a_parried_blow_wears_the_weapon_and_hurts_nothing() -> void:
+func test_a_held_parry_does_not_stop_the_marked_blow_and_says_why() -> void:
 	dice.load_faces(STOPS)
 	await _parry_up_against(front)
 	await _until_the_blow()
-	assert_eq(hero.combatant.hit_points, 14)
-	assert_eq(hero.combatant.weapon.durability, 11)
-	assert_eq(_words(), ["Parried"] as Array[String])
-
-
-func test_a_failed_parry_is_told_with_the_damage() -> void:
-	dice.load_faces(FAILS)
-	await _parry_up_against(front)
-	await _until_the_blow()
+	assert_eq(dice.left(), 1, "no parry is rolled")
 	assert_eq(hero.combatant.hit_points, 9)
-	assert_eq(_words(), ["Parry failed 5"] as Array[String])
+	assert_eq(hero.combatant.weapon.durability, 12)
+	assert_true(hero.is_parrying(), "the parry stays up")
+	assert_eq(_words(), ["Cannot be parried 5"] as Array[String])
+	assert_eq(_sparks(), 0)
 
 
-func test_a_blow_from_behind_the_parry_is_the_plain_number() -> void:
+func test_the_words_are_the_same_with_the_back_to_the_monster() -> void:
 	dice.load_faces(STOPS)
 	await _parry_up_against(behind)
 	await _until_the_blow()
 	assert_eq(dice.left(), 1)
+	assert_eq(_words(), ["Cannot be parried 5"] as Array[String])
+
+
+func test_a_blow_armour_takes_whole_says_no_damage_to_a_parrying_hero() -> void:
+	dice.load_faces(STOPS)
+	await _parry_up_against(front)
+	foe_dice.load_faces([1])
+	await _until_the_blow()
+	assert_eq(hero.combatant.hit_points, 14)
+	assert_eq(_words(), ["No damage"] as Array[String])
+
+
+func test_a_blow_with_no_parry_up_is_the_plain_number() -> void:
+	_monster(front)
+	await _until_the_blow()
 	assert_eq(_words(), ["5"] as Array[String])
 
 
@@ -71,3 +81,7 @@ func test_a_hop_that_stays_in_the_circle_is_rolled_against() -> void:
 	await _until_the_blow()
 	assert_eq(hero.combatant.hit_points, 14)
 	assert_eq(_words(), ["Dodged"] as Array[String])
+
+
+func _sparks() -> int:
+	return get_children().filter(func(node: Node) -> bool: return node is Spark).size()

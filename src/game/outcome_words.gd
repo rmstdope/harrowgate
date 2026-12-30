@@ -31,14 +31,14 @@ var _at_hero: bool = false
 
 ## [param at_hero] for a blow at the hero, whose damage is told in red. [param unrolled] is the hit
 ## of a blow with no attack roll, and then there is no [param attack]. [param defence] is the parry
-## or dodge rolled against either, if one was, and [param parried] says which. Neither an
-## [param attack] nor [param unrolled] is the worn-out weapon.
+## or dodge rolled against either, if one was. [param parrying] says the parry was up, and so which
+## it was. Neither an [param attack] nor [param unrolled] is the worn-out weapon.
 func _init(
 	attack: Attack,
 	at_hero: bool = false,
 	unrolled: Hit = null,
 	defence: Defence = null,
-	parried: bool = false
+	parrying: bool = false
 ) -> void:
 	_at_hero = at_hero
 	var hit: Hit = unrolled
@@ -52,7 +52,9 @@ func _init(
 		modulate = ORANGE
 		font_size = MIDDLE
 	if defence != null:
-		_say_defence(hit, defence, parried)
+		_say_defence(hit, defence, parrying)
+	elif parrying and hit != null and not hit.can_be_parried and hit.damage_past_armour() > 0:
+		text = "Cannot be parried %s" % text
 	outline_modulate = Color.BLACK
 	outline_size = font_size * 16 / MIDDLE
 	pixel_size = 0.01
@@ -63,8 +65,8 @@ func _init(
 
 
 ## The words of a monster's blow at the hero, which is never a miss, a critical or a fumble.
-static func of_blow(hit: Hit, defence: Defence = null, parried: bool = false) -> OutcomeWords:
-	return OutcomeWords.new(null, true, hit, defence, parried)
+static func of_blow(hit: Hit, defence: Defence = null, parrying: bool = false) -> OutcomeWords:
+	return OutcomeWords.new(null, true, hit, defence, parrying)
 
 
 ## The words for a weapon with nothing left to parry with.

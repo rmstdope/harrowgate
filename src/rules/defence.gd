@@ -18,13 +18,15 @@ func _init(skill_roll: SkillRoll) -> void:
 
 ## Rolls the target's weapon skill. A parry that stops the hit costs one point of durability, paid
 ## by the shield, or by the weapon when there is no shield with any left; one that fails costs
-## nothing [D82]. Returns null, with no roll and no cost, when the hit is not open to a defence or
-## there is nothing left to parry with. [param exert_condition] is the target's, as for
+## nothing [D82]. Returns null, with no roll and no cost, when the hit is not open to a defence,
+## cannot be parried [D92], or there is nothing left to parry with. [param exert_condition] is the target's, as for
 ## [method SkillRoll.roll].
 static func parry(hit: Hit, dice: Dice, exert_condition: int = SkillRoll.NOT_EXERTING) -> Defence:
 	var defender: Combatant = hit.target
 	var shield_pays: bool = defender.shield != null and defender.shield.durability > 0
-	if not hit.is_open_to_defence() or not (shield_pays or defender.weapon.durability > 0):
+	if not (hit.is_open_to_defence() and hit.can_be_parried):
+		return null
+	if not (shield_pays or defender.weapon.durability > 0):
 		return null
 	var defence: Defence = _roll(hit, defender.weapon.skill, dice, exert_condition)
 	if not defence.stopped_the_hit():
