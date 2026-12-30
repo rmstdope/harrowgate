@@ -13,6 +13,9 @@ extends Node3D
 ## - `--floor=dark` gives the room a dark floor, the hardest ground for these dark figures.
 ## - `--layout=detail` or `--layout=generated` stands a cleaned mesh, or the mesh as it was
 ##   generated (about 200,000 triangles), in a row of three, to see what a normal map could add.
+## - `--layout=remade` stands the assets whose colours come from the picture [D96]: the first
+##   guard and barrel on the left, and on the right the clay-styled ones, made to the budget of
+##   D94. `--meshes=half` halves only the left pair.
 ## - `--crowd=<n>` adds n more humanoids, all animating.
 ## - `--lod=0` turns off Godot's automatic use of a mesh's lighter copies; 1 is Godot's default.
 ## - `--measure` prints the draw calls and the frame time, with the frame rate uncapped.
@@ -23,6 +26,8 @@ const GUARD: String = "res://assets/trial/guard/rigged.glb"
 const CHEST: String = "res://assets/trial/clean/prop_chest.glb"
 const BARREL: String = "res://assets/trial/barrel/clean.glb"
 const BEAST: String = "res://assets/trial/clean/monster_beast.glb"
+const STYLE_GUARD: String = "res://assets/trial/style_guard/rigged.glb"
+const STYLE_BARREL: String = "res://assets/trial/style_barrel/clean.glb"
 ## Scratch copies with half the triangles, made with Blender's decimate modifier. The folder is
 ## ignored by git; `docs/prototypes/asset-pipeline-proving.md` says how they were made.
 const HALVES: Dictionary[String, String] = {
@@ -92,6 +97,8 @@ func _ready() -> void:
 	_build_camera()
 	if _layout == "room":
 		_furnish()
+	elif _layout == "remade":
+		_furnish_remade()
 	else:
 		_stand_detail_row(_layout == "generated")
 	_add_crowd()
@@ -159,6 +166,19 @@ func _furnish() -> void:
 	_add_asset(BARREL, Vector3(0.1, 0.0, -edge - 0.1), 40.0)
 	_add_asset(BARREL, Vector3(-edge, 0.0, -edge), 0.0)
 	_add_asset(BARREL, _spot(-3.6, 2.4), 0.0)
+
+
+## The first guard and barrel on the left and the clay-styled pair on the right, each guard once
+## standing and once walking.
+func _furnish_remade() -> void:
+	_add_humanoid(GUARD, _spot(-2.4, 0.0), _facing(), "Idle")
+	_add_humanoid(GUARD, _spot(-4.6, -2.6), _facing(80.0), "Walk")
+	_add_asset(BARREL, _spot(-1.0, 0.4), 0.0)
+	_add_asset(BARREL, _spot(-3.4, 3.2), 120.0)
+	_add_humanoid(STYLE_GUARD, _spot(2.4, 0.0), _facing(), "Idle")
+	_add_humanoid(STYLE_GUARD, _spot(4.6, -2.6), _facing(-80.0), "Walk")
+	_add_asset(STYLE_BARREL, _spot(1.0, 0.4), 0.0)
+	_add_asset(STYLE_BARREL, _spot(3.4, 3.2), 120.0)
 
 
 func _add_asset(scene: String, at: Vector3, turn: float) -> Node3D:
@@ -381,7 +401,7 @@ func _report_cost() -> void:
 	var triangles: int = RenderingServer.get_rendering_info(
 		RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME
 	)
-	print("Humanoids: %d" % (_crowd + (4 if _layout == "room" else 0)))
+	print("Humanoids: %d" % (_crowd + (4 if _layout in ["room", "remade"] else 0)))
 	print("Draw calls: %d, triangles drawn: %d" % [calls, triangles])
 	print("Frame time: %.2f ms (%.0f frames a second)" % [frame, 1000.0 / frame])
 	if _shot == "":
