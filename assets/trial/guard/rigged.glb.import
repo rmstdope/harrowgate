@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://qfqrvckarit0"
-path="res://.godot/imported/ual1_standard.glb-e4195cf2c40a99be9f69ab425cb7fdce.scn"
+uid="uid://dvnhoe3ywmmen"
+path="res://.godot/imported/rigged.glb-29a45f8e8b53a98ad781a34f89b8f2ad.scn"
 
 [deps]
 
-source_file="res://assets/trial/animation/ual1_standard.glb"
-dest_files=["res://.godot/imported/ual1_standard.glb-e4195cf2c40a99be9f69ab425cb7fdce.scn"]
+source_file="res://assets/trial/guard/rigged.glb"
+dest_files=["res://.godot/imported/rigged.glb-29a45f8e8b53a98ad781a34f89b8f2ad.scn"]
 
 [params]
 
@@ -41,8 +41,9 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "nodes": {
-"PATH:Armature/Skeleton3D": {
-"retarget/bone_map": Resource("res://assets/trial/animation/ual_bone_map.tres")
+"PATH:Skeleton/Skeleton3D": {
+"retarget/bone_map": Resource("res://assets/animation/generated_humanoid_bone_map.tres"),
+"retarget/rest_fixer/fix_silhouette/enable": true
 }
 }
 }

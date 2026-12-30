@@ -1,13 +1,22 @@
 extends Node3D
 ## Asset trial, step 5: plays the shared animation library on the generated, rigged humanoid.
 ##
-## The top row is the library's own mannequin and the bottom row is the generated warrior, each
-## frozen at the same moment of the same animation. Run it with
+## The back row is the library's own mannequin; in front of it stand the generated humanoids, one
+## row each, every column playing one animation. The generated props stand to the right. Run it with
 ## `godot --path . prototypes/asset_trial/animation_sheet.tscn -- --shot=<png>` to save a picture
 ## and quit, or without `--shot` to watch the animations loop.
 
-const WARRIOR: String = "res://assets/trial/rigged/humanoid_warrior.glb"
-const LIBRARY: String = "res://assets/trial/animation/ual1_standard.glb"
+const LIBRARY: String = "res://assets/animation/ual1_standard.glb"
+## One row each, from the back: the mannequin, then every generated humanoid.
+const FIGURES: Array[String] = [
+	LIBRARY,
+	"res://assets/trial/rigged/humanoid_warrior.glb",
+	"res://assets/trial/guard/rigged.glb",
+]
+const PROPS: Array[String] = [
+	"res://assets/trial/clean/prop_chest.glb",
+	"res://assets/trial/barrel/clean.glb",
+]
 const ANIMATIONS: Array[String] = [
 	"Idle",
 	"Walk",
@@ -19,6 +28,7 @@ const ANIMATIONS: Array[String] = [
 	"Death01",
 ]
 const SPACING: float = 1.6
+const ROW_SPACING: float = 2.6
 ## Where in each animation the picture is taken, as a share of its length.
 const MOMENT: float = 0.45
 
@@ -33,8 +43,13 @@ func _ready() -> void:
 	var library: AnimationLibrary = _library()
 	for index: int in ANIMATIONS.size():
 		var x: float = (index - (ANIMATIONS.size() - 1) / 2.0) * SPACING
-		_stand(LIBRARY, Vector3(x, 0.0, -1.4), library, ANIMATIONS[index])
-		_stand(WARRIOR, Vector3(x, 0.0, 1.4), library, ANIMATIONS[index])
+		for row: int in FIGURES.size():
+			var z: float = (row - (FIGURES.size() - 1) / 2.0) * ROW_SPACING
+			_stand(FIGURES[row], Vector3(x, 0.0, z), library, ANIMATIONS[index])
+	for index: int in PROPS.size():
+		var prop: Node3D = (load(PROPS[index]) as PackedScene).instantiate()
+		prop.position = Vector3((ANIMATIONS.size() + 1) / 2.0 * SPACING, 0.0, index * 1.6 - 0.8)
+		add_child(prop)
 	_light_and_camera()
 	if _shot != "":
 		_save_picture()
@@ -80,10 +95,10 @@ func _light_and_camera() -> void:
 	add_child(surroundings)
 	var camera: Camera3D = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 7.5
-	camera.position = Vector3(0.0, 9.0, 12.0)
+	camera.size = 9.5
+	camera.position = Vector3(0.8, 9.0, 12.0)
 	add_child(camera)
-	camera.look_at(Vector3(0.0, 0.8, 0.0))
+	camera.look_at(Vector3(0.8, 0.8, 0.0))
 
 
 func _save_picture() -> void:

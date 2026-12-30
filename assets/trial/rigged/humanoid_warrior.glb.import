@@ -42,7 +42,7 @@ materials/extract_path=""
 _subresources={
 "nodes": {
 "PATH:Skeleton/Skeleton3D": {
-"retarget/bone_map": Resource("res://assets/trial/animation/generated_humanoid_bone_map.tres"),
+"retarget/bone_map": Resource("res://assets/animation/generated_humanoid_bone_map.tres"),
 "retarget/rest_fixer/fix_silhouette/enable": true
 }
 }
