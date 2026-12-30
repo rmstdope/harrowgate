@@ -3,7 +3,7 @@
 Reasons are in `decisions.md` (numbers in brackets). Licence evidence is in
 `research/ai-asset-licences.md`; the rigging design is in `research/blender-agent-rigging.md`.
 The 3D steps are the ones the D51 trial arrived at [D85], and are being proven before they move
-into Content Studio [D90]. Two humanoids have been through all of
+into Content Studio [D90]. Three humanoids have been through all of
 them; props and one monster have gone as far as clean-up and import. Only a humanoid can be
 rigged and animated. The measurements and findings are in
 `prototypes/asset-pipeline-trial.md`.
@@ -125,7 +125,8 @@ Rules for each step:
   already have a transparent background when it reaches the mesh step.
 - **Mesh.** The port lives beside the repository (`../trellis-mac`, or where `$TRELLIS_MAC`
   says) and needed four fixes to build, listed in the trial document.
-- **Colour [D91].** The mesh model paints some subjects many times too dark. Straight after the
+- **Colour [D91].** The mesh step paints some subjects many times too dark, and the model gets
+  hues wrong; part of the darkness is the Mac port's. Straight after the
   mesh step, `tools/assets/match_colour.py` moves the brightness of the mesh's surface onto the
   brightness of the picture it was made from. A point keeps its hue unless that would take a
   colour past full. It runs for every asset and is recorded in the lock entry. It does not

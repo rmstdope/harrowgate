@@ -22,7 +22,8 @@ end of `prototypes/asset-pipeline-trial.md`. It did not answer these:
 - The humanoid rigging pass rate: two humanoids were rigged, both without help. A robed, a bulky and a slight
   character are the test, and with them whether the rented-GPU fallback is needed [D53].
 - How to get the look in D14 from the image model. All three concept images came out as inked
-  cartoons with outlines, whatever the prompt said.
+  cartoons with outlines, whatever the prompt said. Describing the picture as a 3D render has
+  since removed them; the look is not yet approved (`prototypes/asset-pipeline-proving.md`).
 - Why the monster's generated texture has large dark patches.
 - Rigging anything that is not a humanoid [D54].
 - Whether a baked normal map is missed in the game, and the triangle budgets.
