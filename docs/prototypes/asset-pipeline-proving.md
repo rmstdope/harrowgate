@@ -135,8 +135,8 @@ compared with the plain picture both by eye, magnified four times, and by the di
 the two pictures' pixels. The differences were taken by hand over the whole picture, most of
 which is floor, so only the largest difference says much; no script for it is kept.
 
-The six pictures are locked under `trial/humanoid-warrior` for convenience. They show all five
-trial assets, and that entry's prompt and seed do not describe them.
+The six pictures have their own lock entry, `trial/game-distance`, written by hand: they show
+all five trial assets, so no one asset's prompt and seed describes them.
 
 ### How large things are
 
