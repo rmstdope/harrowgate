@@ -53,6 +53,22 @@ func test_a_fumble_is_orange() -> void:
 	assert_false(OutcomeWords.over_the_striker(SkillCheck.Outcome.FAILURE))
 
 
+func test_what_a_blow_did_to_the_hero_is_told_in_light_red() -> void:
+	var red: Color = Color("ff6a55")
+	_assert_words(_at_hero([5, 5]), "4", red, 72)
+	_assert_words(_at_hero([1, 4, 4]), "Critical 7", red, 110)
+	_assert_words(_at_hero([15]), "Miss", GREY, 52)
+	_assert_words(_at_hero([5, 1]), "No damage", GREY, 52)
+	_assert_words(_at_hero([20]), "Fumble", Color("ffa040"), 72)
+
+
+## The enemy's d20 and damage dice, against a fresh hero: armour 1.
+func _at_hero(faces: Array[int]) -> OutcomeWords:
+	dice.load_faces(faces)
+	var attack: Attack = Attack.roll(HUMANOID.build(), HERO.build(), dice)
+	return autofree(OutcomeWords.new(attack, true))
+
+
 func test_the_words_rise_fade_in_the_second_half_and_are_gone() -> void:
 	var words: OutcomeWords = OutcomeWords.new(_attack_missing())
 	words.position = Vector3(1.0, 2.75, 2.0)

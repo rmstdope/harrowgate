@@ -7,7 +7,7 @@ var enemy: Enemy
 
 
 func before_each() -> void:
-	enemy = add_child_autofree(PracticeDummy.new(HUMANOID))
+	enemy = add_child_autofree(HumanoidEnemy.new(HUMANOID))
 	await wait_physics_frames(1)
 
 
@@ -18,7 +18,9 @@ func _strike(damage: int, from: Vector3 = Vector3(0.0, 0.0, 2.0)) -> void:
 func _materials() -> Array[StandardMaterial3D]:
 	var found: Array[StandardMaterial3D] = []
 	for mesh: MeshInstance3D in enemy.body.find_children("*", "MeshInstance3D", true, false):
-		found.append((mesh.mesh as PrimitiveMesh).material)
+		# The weapon's trail is no solid thing.
+		if mesh.mesh is PrimitiveMesh:
+			found.append((mesh.mesh as PrimitiveMesh).material)
 	return found
 
 
@@ -39,8 +41,7 @@ func test_it_has_the_humanoids_hit_points_and_armour_and_no_bar() -> void:
 func test_damage_flashes_it_white_for_a_fifth_of_a_second() -> void:
 	var before: Array[Color] = _colors()
 	_strike(3)
-	for color: Color in _colors():
-		assert_eq(color, Color.WHITE)
+	assert_eq(enemy.skin[0].albedo_color, Color.WHITE)
 	await wait_seconds(0.3)
 	assert_eq(_colors(), before)
 

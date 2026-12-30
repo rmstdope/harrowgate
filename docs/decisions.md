@@ -621,3 +621,15 @@ Why: it permits commercial use and claims nothing over what is made with the mod
 game never distributes the model. What it adds over the allowed licences (Meta may change or
 end it, an indemnity, no transfer) bears on the model and not on meshes already made, and the
 encoder can be replaced if the terms turn worse.
+
+## Round 14: the first enemy that strikes back (2026-12-30)
+
+### D84. A critical stops a humanoid enemy's warned blow
+
+A humanoid enemy draws back before it strikes [D17]. An ordinary hit on it then does not stop the
+blow. A critical does: the blow never comes, and the enemy reels, is pushed back and does nothing
+for a moment (0.9 seconds to start with). A blow that lands in the very moment of the critical
+still counts. At any other time a critical only does what it did before [D62].
+
+Why: if any hit stopped a blow, holding attack would be the best defence; a blow that nothing can
+stop was recommended and not chosen. Monsters' telegraphed attacks are not covered by this.

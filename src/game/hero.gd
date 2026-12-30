@@ -13,11 +13,16 @@ const NOSE_COLOR: Color = Color(0.9, 0.9, 0.95)
 const FUMBLE_COLOR: Color = Color(0.9, 0.6, 0.2)
 ## Share of the speed kept while winding up or recovering, the combat prototype's [D81].
 const ATTACK_SPEED_SHARE: float = 0.35
+## Seconds of the white flash of a blow that hurt.
+const FLASH: float = 0.2
 ## How high over the ground an attack's words appear.
 const WORDS_HEIGHT: float = 2.75
 ## How near the hero's middle the cursor's point on the floor gives no direction.
 const NO_DIRECTION: float = 0.1
 
+var definition: CombatantDefinition
+## What falls: the meshes and the weapon hang under it, its origin at the foot.
+var body: Node3D
 ## The hero as the rules core knows it.
 var combatant: Combatant
 ## The camera's turn around the up axis, in radians: walking is relative to the screen. Set
@@ -44,10 +49,16 @@ var _aim: AimInput = AimInput.new()
 ## The last place the cursor was inside the picture.
 var _cursor: Vector2 = Vector2.INF
 var _focused: bool = true
+var _flash_left: float = 0.0
+## Seconds since the blow that beat the hero, or -1 while it stands.
+var _fallen_for: float = -1.0
+## The level axis it tips over, in its own space.
+var _axis: Vector3 = Vector3.RIGHT
 
 
 ## [param dice] rolls the hero's attacks.
-func _init(definition: CombatantDefinition, dice: Dice) -> void:
+func _init(built_from: CombatantDefinition, dice: Dice) -> void:
+	definition = built_from
 	combatant = definition.build()
 	_dice = dice
 
@@ -58,15 +69,16 @@ func _ready() -> void:
 	AttackInput.install()
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	axis_lock_linear_y = true
+	body = Node3D.new()
+	add_child(body)
 	_build_body()
 	weapon = HeroWeapon.new()
-	add_child(weapon)
+	body.add_child(weapon)
 	mark = LockMark.new()
 	mark.top_level = true
 	mark.visible = false
 	add_child(mark)
-	# Down the screen, towards the player.
-	_face(Vector3.BACK.rotated(Vector3.UP, screen_yaw))
+	_face_down_the_screen()
 
 
 func _exit_tree() -> void:
@@ -81,7 +93,7 @@ func hides_cursor() -> bool:
 func _input(event: InputEvent) -> void:
 	WalkInput.hear(event)
 	_aim.hear(event)
-	if AttackInput.is_press(event):
+	if AttackInput.is_press(event) and not is_beaten():
 		_pressed = true
 	var mode: Input.MouseMode = (
 		Input.MOUSE_MODE_HIDDEN if hides_cursor() else Input.MOUSE_MODE_VISIBLE
@@ -101,7 +113,54 @@ func _notification(what: int) -> void:
 		_focused = true
 
 
+## Out of the fight from the moment it falls, when all input is ignored.
+func is_beaten() -> bool:
+	return combatant.hit_points == 0
+
+
+## Takes [param hit], which was rolled against [member combatant], from a striker at [param from].
+func struck(hit: Hit, from: Vector3) -> void:
+	if is_beaten() or hit.apply() <= 0:
+		return
+	_flash_left = FLASH
+	if is_beaten():
+		_fallen_for = 0.0
+		_axis = Topple.axis(self, from)
+		velocity = Vector3.ZERO
+		locked = null
+		_show_mark()
+		_drop_swing()
+	_paint()
+
+
+## Whole again, as it was built.
+func restore() -> void:
+	combatant = definition.build()
+
+
+## Whole, standing at [param at] as at the start of a fight.
+func start_over(at: Vector3) -> void:
+	restore()
+	position = at
+	velocity = Vector3.ZERO
+	body.basis = Basis.IDENTITY
+	_fallen_for = -1.0
+	_flash_left = 0.0
+	locked = null
+	_show_mark()
+	_face_down_the_screen()
+	_drop_swing()
+	_paint()
+
+
 func _physics_process(delta: float) -> void:
+	_flash_left = maxf(_flash_left - delta, 0.0)
+	if is_beaten():
+		if _fallen_for >= 0.0:
+			_fallen_for += delta
+			body.basis = Topple.tilt(_axis, _fallen_for)
+		_paint()
+		return
 	# Without the window the hero stands still, also with a stick held.
 	var asked: Vector2 = WalkInput.direction() if _focused else Vector2.ZERO
 	var direction: Vector3 = Vector3(asked.x, 0.0, asked.y).rotated(Vector3.UP, screen_yaw)
@@ -153,9 +212,24 @@ func _attack(delta: float) -> void:
 	if _swing.advance(delta, held):
 		_strike()
 	weapon.show_swing(_swing)
-	_body_material.albedo_color = (
-		FUMBLE_COLOR if _swing.state == Swing.State.FUMBLE else BODY_COLOR
-	)
+	_paint()
+
+
+## Ends a strike where it is: it comes to nothing.
+func _drop_swing() -> void:
+	_swing = Swing.new()
+	_pressed = false
+	weapon.show_swing(_swing)
+
+
+func _paint() -> void:
+	var base: Color = FUMBLE_COLOR if _swing.state == Swing.State.FUMBLE else BODY_COLOR
+	_body_material.albedo_color = base.lerp(Color.WHITE, _flash_left / FLASH)
+
+
+func _face_down_the_screen() -> void:
+	# Towards the player.
+	_face(Vector3.BACK.rotated(Vector3.UP, screen_yaw))
 
 
 ## One rolled attack against one enemy in reach, if there is one.
@@ -174,7 +248,7 @@ func _strike() -> void:
 	if attack.outcome == SkillCheck.Outcome.FUMBLE:
 		_swing.fumble()
 	elif attack.hit != null:
-		enemy.struck(attack.hit, global_position)
+		enemy.struck(attack.hit, global_position, attack.outcome == SkillCheck.Outcome.CRITICAL)
 		if enemy == locked and enemy.is_beaten():
 			locked = null
 			_show_mark()
@@ -279,5 +353,5 @@ func _add_mesh(mesh: PrimitiveMesh, color_of: Color, at: Vector3) -> StandardMat
 	var instance: MeshInstance3D = MeshInstance3D.new()
 	instance.mesh = mesh
 	instance.position = at
-	add_child(instance)
+	body.add_child(instance)
 	return material

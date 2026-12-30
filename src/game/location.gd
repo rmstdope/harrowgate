@@ -4,7 +4,7 @@ extends Node3D
 ## the hero [D14]. The scene is built in code.
 
 const HERO: CombatantDefinition = preload("res://data/combatants/placeholder_hero.tres")
-const DUMMY: CombatantDefinition = preload("res://data/combatants/placeholder_humanoid.tres")
+const HUMANOID: CombatantDefinition = preload("res://data/combatants/placeholder_humanoid.tres")
 
 ## Half the floor's side, in metres.
 const HALF_FLOOR: float = 18.0
@@ -30,12 +30,15 @@ const BLOCKS: Dictionary[Vector2, Vector2] = {
 	Vector2(-13.0, -9.0): Vector2(1.0, 1.0),
 	Vector2(3.0, 12.0): Vector2(2.4, 1.2),
 }
-## Where each practice dummy stands, as x and z.
-const DUMMIES: Array[Vector2] = [Vector2(4.0, -4.2), Vector2(-6.0, -0.5), Vector2(-3.6, -3.4)]
-## Seconds after the last one is beaten before all stand again, and how far the hero must then be
-## from each place, in metres.
+## Where each enemy stands, as x and z.
+const ENEMIES: Array[Vector2] = [Vector2(9.0, -4.0)]
+## Seconds after the last one is beaten before new ones stand in their places, and how far the
+## hero must then be from each place, in metres.
 const RETURN_AFTER: float = 1.5
-const RETURN_CLEARANCE: float = 1.0
+const RETURN_CLEARANCE: float = 3.0
+## Seconds after the blow that beats the hero before the fight starts over, which stands in until
+## dying is designed.
+const START_OVER_AFTER: float = 2.0
 const WALL_COLOR: Color = Color(0.3, 0.31, 0.33)
 const BLOCK_COLOR: Color = Color(0.43, 0.4, 0.36)
 const BACKGROUND_COLOR: Color = Color(0.12, 0.13, 0.15)
@@ -60,9 +63,13 @@ void fragment() {
 
 var hero: Hero
 var camera: FollowCamera
+var enemies: Array[HumanoidEnemy] = []
+var health: HeroHealth
 
 ## Seconds since the last enemy was beaten.
 var _all_beaten_for: float = 0.0
+## Seconds since the hero was beaten.
+var _hero_beaten_for: float = 0.0
 
 
 func _ready() -> void:
@@ -77,25 +84,41 @@ func _ready() -> void:
 	hero.screen_yaw = camera.rotation.y
 	add_child(hero)
 	camera.follow(hero)
-	_build_dummies()
+	_build_enemies()
 
 	_build_text()
 
 
-## The room's enemies stand again, all together, once all are beaten.
+## The room's enemies stand again, all together, once all are beaten, and the hero is made whole
+## with them. A beaten hero starts the whole fight over.
 func _physics_process(delta: float) -> void:
-	if not hero.targets.all(func(enemy: Enemy) -> bool: return enemy.is_beaten()):
+	if hero.is_beaten():
+		_hero_beaten_for += delta
+		if _hero_beaten_for >= START_OVER_AFTER:
+			_start_over()
+		return
+	if not enemies.all(func(enemy: Enemy) -> bool: return enemy.is_beaten()):
 		_all_beaten_for = 0.0
 		return
 	_all_beaten_for += delta
-	if _all_beaten_for < RETURN_AFTER or not hero.targets.all(_is_clear_of_hero):
+	if _all_beaten_for < RETURN_AFTER or not enemies.all(_is_clear_of_hero):
 		return
-	for enemy: Enemy in hero.targets:
+	for enemy: HumanoidEnemy in enemies:
 		enemy.stand_again()
+	hero.restore()
 
 
-func _is_clear_of_hero(enemy: Enemy) -> bool:
-	return hero.position.distance_to(enemy.position) >= RETURN_CLEARANCE
+func _start_over() -> void:
+	_hero_beaten_for = 0.0
+	_all_beaten_for = 0.0
+	for enemy: HumanoidEnemy in enemies:
+		enemy.stand_again()
+	hero.start_over(Vector3.ZERO)
+	camera.follow(hero)
+
+
+func _is_clear_of_hero(enemy: HumanoidEnemy) -> bool:
+	return hero.position.distance_to(enemy.home) >= RETURN_CLEARANCE
 
 
 func _build_floor() -> void:
@@ -128,15 +151,18 @@ func _build_blocks() -> void:
 		_add_standing("Block%d" % number, at, BLOCKS[at], BLOCK_HEIGHT, BLOCK_COLOR)
 
 
-func _build_dummies() -> void:
-	for at: Vector2 in DUMMIES:
-		var dummy: PracticeDummy = PracticeDummy.new(DUMMY)
-		dummy.name = "Dummy%d" % (hero.targets.size() + 1)
-		dummy.position = Vector3(at.x, 0.0, at.y)
+func _build_enemies() -> void:
+	for at: Vector2 in ENEMIES:
+		var enemy: HumanoidEnemy = HumanoidEnemy.new(HUMANOID)
+		enemy.name = "Enemy%d" % (enemies.size() + 1)
+		enemy.prey = hero
+		enemy.dice = Dice.new(randi())
+		enemy.blocks = BLOCKS
 		# Facing down the screen.
-		dummy.rotation.y = camera.rotation.y + PI
-		add_child(dummy)
-		hero.targets.append(dummy)
+		enemy.settle(Vector3(at.x, 0.0, at.y), camera.rotation.y + PI)
+		add_child(enemy)
+		enemies.append(enemy)
+		hero.targets.append(enemy)
 
 
 func _add_wall(title: String, at: Vector2, ground: Vector2, height: float) -> void:
@@ -206,3 +232,7 @@ func _build_text() -> void:
 	line.add_theme_color_override("font_outline_color", Color.BLACK)
 	line.add_theme_constant_override("outline_size", 6)
 	layer.add_child(line)
+	health = HeroHealth.new()
+	health.hero = hero
+	health.refresh(hero.combatant, 0.0)
+	layer.add_child(health)
