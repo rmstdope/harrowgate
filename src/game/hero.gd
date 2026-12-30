@@ -203,6 +203,7 @@ func _turn(walking: Vector3) -> void:
 func _show_mark() -> void:
 	mark.visible = locked != null
 	if locked != null:
+		mark.fit(locked.ring_radius)
 		mark.global_position = locked.global_position
 
 

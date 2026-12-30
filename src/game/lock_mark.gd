@@ -11,10 +11,25 @@ const DARK: Color = Color(0.0, 0.0, 0.0, 0.45)
 ## A torus is as tall as it is wide: pressed down to lie flat.
 const FLATNESS: float = 0.1
 
+## Metres from the middle to the ring, as it is now.
+var radius: float = RADIUS
+
 
 func _init() -> void:
 	_add_ring(WIDTH + EDGE * 2.0, DARK, 0.02)
 	_add_ring(WIDTH, YELLOW, 0.03)
+
+
+## Gives the ring [param metres] from its middle, to fit whom it goes round.
+func fit(metres: float) -> void:
+	if metres == radius:
+		return
+	for ring: MeshInstance3D in get_children():
+		var mesh: TorusMesh = ring.mesh
+		var half: float = (mesh.outer_radius - mesh.inner_radius) / 2.0
+		mesh.inner_radius = metres - half
+		mesh.outer_radius = metres + half
+	radius = metres
 
 
 func _add_ring(width: float, color: Color, height: float) -> void:

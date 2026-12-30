@@ -27,10 +27,14 @@ var _from: float = 0.0
 var _at_hero: bool = false
 
 
-## [param at_hero] for a blow at the hero, whose damage is told in red.
-func _init(attack: Attack, at_hero: bool = false) -> void:
+## [param at_hero] for a blow at the hero, whose damage is told in red. [param unrolled] is the hit
+## of a blow with no attack roll, and then there is no [param attack].
+func _init(attack: Attack, at_hero: bool = false, unrolled: Hit = null) -> void:
 	_at_hero = at_hero
-	_say(attack)
+	if attack == null:
+		_say(SkillCheck.Outcome.SUCCESS, unrolled)
+	else:
+		_say(attack.outcome, attack.hit)
 	outline_modulate = Color.BLACK
 	outline_size = font_size * 16 / MIDDLE
 	pixel_size = 0.01
@@ -38,6 +42,11 @@ func _init(attack: Attack, at_hero: bool = false) -> void:
 	no_depth_test = true
 	_up.append(self)
 	_order()
+
+
+## The words of a monster's blow at the hero, which is never a miss, a critical or a fumble.
+static func of_blow(hit: Hit) -> OutcomeWords:
+	return OutcomeWords.new(null, true, hit)
 
 
 ## A fumble is told over the one who attacked, all else over the one attacked.
@@ -74,20 +83,20 @@ func _process(delta: float) -> void:
 	outline_modulate.a = alpha
 
 
-func _say(attack: Attack) -> void:
+func _say(outcome: SkillCheck.Outcome, hit: Hit) -> void:
 	text = "Miss"
 	modulate = GREY
 	font_size = SMALL
-	if attack.outcome == SkillCheck.Outcome.FUMBLE:
+	if outcome == SkillCheck.Outcome.FUMBLE:
 		text = "Fumble"
 		modulate = ORANGE
 		font_size = MIDDLE
-	if attack.hit == null:
+	if hit == null:
 		return
-	var damage: int = attack.hit.damage_past_armour()
+	var damage: int = hit.damage_past_armour()
 	if damage == 0:
 		text = "No damage"
-	elif attack.outcome == SkillCheck.Outcome.CRITICAL:
+	elif outcome == SkillCheck.Outcome.CRITICAL:
 		text = "Critical %d" % damage
 		modulate = RED if _at_hero else YELLOW
 		font_size = LARGE

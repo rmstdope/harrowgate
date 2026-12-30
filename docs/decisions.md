@@ -667,3 +667,18 @@ script names the licence in its first lines.
 
 Why: it is the licence Blender itself is distributed under, so scripts written against its
 Python interface are compatible with it whatever a later Blender version does.
+
+## Round 16: the first monster (2026-12-30)
+
+### D87. A critical stops a monster's warned blow too
+
+A monster's telegraphed attack [D17] is stopped as a humanoid enemy's drawn-back blow is [D84]:
+only a critical does it. The mark goes, and the monster reels, is pushed back and does nothing for
+a moment (1.3 seconds to start with). Any other hit does its damage and the attack goes on. A blow
+that lands in the very moment of the critical still counts. D84 had left monsters out.
+
+The blow also hurts only the hero: another enemy standing in the marked area is not touched.
+
+Why: a blow that nothing stops would make a critical feel weaker against a monster, and one that
+any hit stops would make standing still and striking the best defence. A blow that also hurt
+other enemies would let a clever player leave the fight to the monster.

@@ -106,3 +106,10 @@ func test_the_newer_stays_in_front_however_many_words_have_been() -> void:
 func _attack_missing() -> Attack:
 	dice.load_faces([19])
 	return Attack.roll(HERO.build(), HUMANOID.build(), dice)
+
+
+func test_a_blow_with_no_roll_is_its_damage_in_red_or_none() -> void:
+	var hurt: OutcomeWords = autofree(OutcomeWords.of_blow(Hit.new(HERO.build(), 6, true)))
+	_assert_words(hurt, "5", OutcomeWords.RED, 72)
+	var held: OutcomeWords = autofree(OutcomeWords.of_blow(Hit.new(HERO.build(), 1, true)))
+	_assert_words(held, "No damage", GREY, 52)
