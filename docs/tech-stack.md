@@ -40,9 +40,13 @@ validated by automated tests [D37].
 | `tests/unit/`              | GUT unit tests; files are named `test_*.gd`                |
 | `addons/gut/`              | GUT 9.7.1, vendored (MIT)                                  |
 | `src/game/`                | Scenes and their scripts                                   |
-| `tools/check.sh`           | Runs formatting, linting and unit tests                    |
+| `tools/check.sh`           | Runs formatting, linting, the asset lock check and unit tests |
 | `tools/play.sh`            | Imports the project, then starts the game                  |
+| `tools/assets/`            | The asset pipeline's Python scripts and the asset lock check; see `asset-pipeline.md` |
+| `tools/blender/`           | The asset pipeline's headless Blender scripts              |
+| `assets/lock.json`         | What every file under `assets/` was made from [D24]        |
 | `prototypes/combat_arena/` | The grey-box combat prototype [D51]; see `prototypes/combat-arena.md` |
+| `prototypes/asset_trial/`  | The asset trial's animation scene [D51]; see `prototypes/asset-pipeline-trial.md` |
 | `.github/workflows/ci.yml` | Runs `tools/check.sh` on pull requests and pushes to `main` |
 
 Planned path, not yet created: `audio/` (Content Studio's output).

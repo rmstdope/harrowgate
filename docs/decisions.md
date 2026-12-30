@@ -621,3 +621,25 @@ Why: it permits commercial use and claims nothing over what is made with the mod
 game never distributes the model. What it adds over the allowed licences (Meta may change or
 end it, an indemnity, no transfer) bears on the model and not on meshes already made, and the
 encoder can be replaced if the terms turn worse.
+
+### D84. The asset pipeline trial is closed, and its pipeline is the slice's starting one
+
+The asset pipeline trial is closed. Every step from prompt to an animated, locked asset in Godot
+ran on the development machine, and the steps as they were run are what the slice starts from;
+they are written in `asset-pipeline.md`. This changes the details of D53:
+
+- A generated mesh is first made into one closed surface, then reduced and given a baked colour
+  texture. The weights are computed on that mesh itself, with no separate proxy.
+- Joints are found from the mesh's shape. Pose estimation is not used.
+- The shared animation library is the Quaternius Universal Animation Library (CC0), starting
+  with its free tier.
+- The pipeline stays in Harrowgate's `tools/` [D58]. It is not yet proven enough to move into
+  Content Studio.
+
+The five-mesh rigging test that D51 asked for was not run: one humanoid was rigged, and no
+other body type. The rigging pass rate is therefore not known, and the rented-GPU fallback in
+D53 stays. The test is made on the slice's first real characters instead.
+
+Why: the trial's question was whether the chain works at all on this machine with allowed
+licences, and it does. How often it works, and how it looks in the game's own style, can only
+be learnt on characters that are meant to be kept, and trial art would be made twice.
