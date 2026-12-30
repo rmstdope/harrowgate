@@ -1,7 +1,7 @@
 # Asset pipeline trial
 
 The second of the two experiments in D51: one humanoid, one monster and one prop, from prompt to
-an animated asset in Godot with its provenance record. It is closed [D84]: its answers are at the
+an animated asset in Godot with its provenance record. It is closed [D85]: its answers are at the
 end of this file, the pipeline it arrived at is in `../asset-pipeline.md`, and what it left open
 is in `../open-questions.md`. Its assets in `assets/trial/` are never shipped.
 
@@ -279,7 +279,7 @@ Time for one humanoid, each step run once:
 | Rigging and the pose sheet    | about 10 s        |
 | Import to Godot               | seconds           |
 
-What the trial changed in the plan [D84]:
+What the trial changed in the plan [D85]:
 
 - A generated mesh must be made solid before anything else can be done with it. That step was
   not in the plan, and once it is done the plan's proxy mesh and weight transfer are not needed.

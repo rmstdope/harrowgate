@@ -14,9 +14,9 @@ these:
 - Whether the condition penalty [D66] feels right.
 - Every timing, once there is real art and animation [D81].
 
-## Left open by the asset pipeline trial [D51, D84]
+## Left open by the asset pipeline trial [D51, D85]
 
-The trial is closed and its pipeline is what the slice starts from [D84]. Its answers are at the
+The trial is closed and its pipeline is what the slice starts from [D85]. Its answers are at the
 end of `prototypes/asset-pipeline-trial.md`. It did not answer these:
 
 - The humanoid rigging pass rate: one humanoid was rigged. A robed, a bulky and a slight

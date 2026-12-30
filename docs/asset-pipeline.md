@@ -2,7 +2,7 @@
 
 Reasons are in `decisions.md` (numbers in brackets). Licence evidence is in
 `research/ai-asset-licences.md`; the rigging design is in `research/blender-agent-rigging.md`.
-The 3D steps are the ones the D51 trial arrived at [D84]. Only one asset, a humanoid, has been
+The 3D steps are the ones the D51 trial arrived at [D85]. Only one asset, a humanoid, has been
 through all of them. A monster and a prop went as far as clean-up: neither was rigged or
 animated, and only a humanoid can be. The measurements and findings are in
 `prototypes/asset-pipeline-trial.md`.
@@ -59,7 +59,7 @@ characters. Generic townsfolk and combat chatter are text and non-verbal sounds.
 Concept sheets for the mesh step, item and ability icons, portraits, the world map, event
 illustrations, Steam store art.
 
-## 3D pipeline [D53, D58, D84]
+## 3D pipeline [D53, D58, D85]
 
 Each step is a script run by hand or by an agent. There is no batch script yet. The table's last
 column says what each step has been run on.
@@ -107,7 +107,7 @@ Rules for each step:
 The scripts in `tools/blender/` are under the GPL, with their own licence file [D55]. The file
 has not been added yet.
 
-### Animation [D15, D84]
+### Animation [D15, D85]
 
 Humanoids share the Quaternius Universal Animation Library (CC0; made without AI, by its
 author's statement), starting with its free tier of 43 animations. Godot drops `_Loop` from an animation's name and marks it as

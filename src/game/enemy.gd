@@ -1,17 +1,14 @@
 class_name Enemy
-extends StaticBody3D
+extends CharacterBody3D
 ## One the party fights, as it stands in a location: what it is comes from its definition under
 ## data/ [D73], and this shows what the rules core has done to it. A subclass gives it its meshes,
-## under [member body], each with its own material.
+## under [member body], each with its own material. Those that flash white are its skin.
 
-## Seconds: the white flash of a hit that hurt, the fall, and after the blow when the fading
+## Seconds: the white flash of a hit that hurt, and after the blow that beats it when the fading
 ## begins and when it is gone.
 const FLASH: float = 0.2
-const FALL: float = 0.35
 const FADE_FROM: float = 0.4
 const GONE: float = 0.8
-## How far over it falls, in radians.
-const FALLEN: float = 1.45
 const BAR_HEIGHT: float = 2.2
 
 var definition: CombatantDefinition
@@ -20,6 +17,8 @@ var combatant: Combatant
 ## What falls: the meshes hang under it, its origin at the foot.
 var body: Node3D
 var health_bar: HealthBar
+## The materials of its own colour, set by the subclass.
+var skin: Array[StandardMaterial3D] = []
 
 var _flash_left: float = 0.0
 ## Seconds since the blow that beat it, or -1 while it stands.
@@ -42,8 +41,8 @@ func _init(built_from: CombatantDefinition) -> void:
 
 
 func _ready() -> void:
-	for node: Node in body.find_children("*", "MeshInstance3D", true, false):
-		var mesh: PrimitiveMesh = (node as MeshInstance3D).mesh
+	axis_lock_linear_y = true
+	for mesh: PrimitiveMesh in _solids().map(_mesh_of):
 		var material: StandardMaterial3D = mesh.material
 		_colors[material] = material.albedo_color
 
@@ -54,7 +53,7 @@ func is_beaten() -> bool:
 
 
 ## Takes [param hit], which was rolled against [member combatant], from a striker at [param from].
-func struck(hit: Hit, from: Vector3) -> void:
+func struck(hit: Hit, from: Vector3, _critical: bool = false) -> void:
 	if hit.apply() <= 0:
 		return
 	_flash_left = FLASH
@@ -83,9 +82,7 @@ func _physics_process(delta: float) -> void:
 	var alpha: float = 1.0
 	if _fallen_for >= 0.0:
 		_fallen_for += delta
-		# Slow to start, as a thing falls.
-		var share: float = minf(_fallen_for / FALL, 1.0)
-		body.basis = Basis(_axis, FALLEN * share * share)
+		body.basis = Topple.tilt(_axis, _fallen_for)
 		if _fallen_for >= FADE_FROM:
 			_set_fading(true)
 			alpha = clampf(1.0 - (_fallen_for - FADE_FROM) / (GONE - FADE_FROM), 0.0, 1.0)
@@ -97,16 +94,20 @@ func _physics_process(delta: float) -> void:
 func _fall(from: Vector3) -> void:
 	_fallen_for = 0.0
 	collision_layer = 0
-	var away: Vector3 = global_position - from
-	away.y = 0.0
-	if away.is_zero_approx():
-		away = Vector3.FORWARD
-	_axis = (global_basis.inverse() * Vector3.UP.cross(away)).normalized()
+	_axis = Topple.axis(self, from)
+
+
+## The colour [param material] has when nothing flashes or fades it, [param built] being its
+## colour as built.
+func _color_of(_material: StandardMaterial3D, built: Color) -> Color:
+	return built
 
 
 func _paint(white: float, alpha: float) -> void:
 	for material: StandardMaterial3D in _colors:
-		var color: Color = _colors[material].lerp(Color.WHITE, white)
+		var color: Color = _color_of(material, _colors[material])
+		if material in skin:
+			color = color.lerp(Color.WHITE, white)
 		color.a = alpha
 		material.albedo_color = color
 
@@ -116,9 +117,20 @@ func _set_fading(fading: bool) -> void:
 		material.transparency = (
 			BaseMaterial3D.TRANSPARENCY_ALPHA if fading else BaseMaterial3D.TRANSPARENCY_DISABLED
 		)
-	for node: Node in body.find_children("*", "MeshInstance3D", true, false):
-		(node as MeshInstance3D).cast_shadow = (
+	for node: MeshInstance3D in _solids():
+		node.cast_shadow = (
 			GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if fading
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		)
+
+
+## The meshes under [member body] that are solid things, and not a weapon's trail.
+func _solids() -> Array:
+	return body.find_children("*", "MeshInstance3D", true, false).filter(
+		func(node: Node) -> bool: return (node as MeshInstance3D).mesh is PrimitiveMesh
+	)
+
+
+static func _mesh_of(node: MeshInstance3D) -> PrimitiveMesh:
+	return node.mesh as PrimitiveMesh
