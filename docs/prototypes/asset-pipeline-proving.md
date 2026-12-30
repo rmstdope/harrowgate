@@ -132,11 +132,15 @@ After `--` it takes `--shot=<png>`, `--texture=<n>`, `--meshes=half`, `--look=co
 `--floor=dark`, `--layout=detail|generated`, `--crowd=<n>`, `--lod=0` and `--measure`; the
 script's first lines say what each does. One thing was changed at a time, and every variant was
 compared with the plain picture both by eye, magnified four times, and by the difference between
-the two pictures' pixels.
+the two pictures' pixels. The differences were taken by hand over the whole picture, most of
+which is floor, so only the largest difference says much; no script for it is kept.
+
+The six pictures are locked under `trial/humanoid-warrior` for convenience. They show all five
+trial assets, and that entry's prompt and seed do not describe them.
 
 ### How large things are
 
-| Window                   | A 1.8 m humanoid, middle | Near wall to far wall | One metre across | One pixel |
+| Window                   | A 1.8 m humanoid, middle | 7 m nearer to 7 m farther | One metre across | One pixel |
 | ------------------------ | ------------------------ | --------------------- | ---------------- | --------- |
 | 1920 x 1080              | 76 pixels tall           | 72 to 78              | 64 pixels        | 1.6 cm    |
 | 1280 x 800 (Steam Deck)  | 56 pixels tall           | 53 to 58              | 47 pixels        | 2.1 cm    |
@@ -178,8 +182,10 @@ in the repository. The humanoids got the rigged meshes' import settings, so they
   copies and, fewer, on the warrior's arm as Godot draws it today. The likely cause is the
   unpainted texture between the texture's pieces coming into view when triangles next to a seam
   are merged; this was not confirmed. `normalise.py` reduces before it bakes, so a mesh made at
-  6,000 by the pipeline should not have them, but Godot's lighter copies will, unless the bake
+  6,000 by the pipeline should not have them, but Godot's lighter copies may, unless the bake
   paints a wider margin round each piece or the lighter copies are turned off in the import.
+  Whether Godot reduces a 6,000-triangle mesh further from this camera is not settled: the
+  halved copies were drawn at about 6,000 each, so it did not reduce those.
 
 ### Reading against the ground
 
@@ -220,7 +226,8 @@ machine (Apple M5 Pro, Forward+, 1920 x 1080). It is not a Steam Deck figure.
 
 A humanoid costs three draw calls (shadow, depth and colour) and 18,000 triangles over those
 three. The frame time did not follow the load: runs of the same scene differed by more than the
-scenes did, so on this machine 30 humanoids cost nothing that can be measured. Whether that
+scenes did, by about 2 ms. So this measurement cannot show a cost smaller than about 2 ms, and
+it times the whole loop, not the drawing alone; 30 humanoids cost less than that here. Whether that
 holds on a Steam Deck is not known; it has to be measured there.
 
 ### Recommendations
@@ -231,7 +238,8 @@ For the navigator to decide; none of this is yet a decision or a budget.
   picture; 512 leaves room for a figure shown larger somewhere, at a quarter of the memory of
   1024. If nothing is ever shown closer than this, 256 will do for all.
 - **Triangles: 6,000 for a humanoid, 1,500 for a prop,** made by the clean-up, not by reducing
-  afterwards. This is what Godot draws from this camera anyway. The rigging has only been run at
+  afterwards. For a humanoid this is what Godot draws from this camera anyway; for a prop, which
+  Godot draws nearly whole, it rests on the halved silhouettes alone. The rigging has only been run at
   12,000, so the count should be changed before the twelve humanoids of step 3 are made, not
   after. Either way the specks need the bake's margin widened, or Godot's lighter copies turned
   off.

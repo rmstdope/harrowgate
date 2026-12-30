@@ -163,6 +163,10 @@ func _furnish() -> void:
 
 func _add_asset(scene: String, at: Vector3, turn: float) -> Node3D:
 	var path: String = HALVES[scene] if _meshes == "half" and HALVES.has(scene) else scene
+	if not ResourceLoader.exists(path):
+		push_error("%s is missing: halved copies are not kept in git (proving step 8)." % path)
+		get_tree().quit(1)
+		return Node3D.new()
 	var asset: Node3D = (load(path) as PackedScene).instantiate()
 	asset.position = at
 	asset.rotation_degrees.y = turn
