@@ -16,6 +16,8 @@ extends Node3D
 ## - `--layout=remade` stands the assets whose colours come from the picture [D96]: the first
 ##   guard and barrel on the left, and on the right the clay-styled ones, made to the budget of
 ##   D94. `--meshes=half` halves only the left pair.
+## - `--layout=twelve` stands the twelve humanoids of proving step 3, a kind of body in each
+##   column and a seed in each row, all playing `--animation=<name>` (`Walk` if not given).
 ## - `--crowd=<n>` adds n more humanoids, all animating.
 ## - `--lod=0` turns off Godot's automatic use of a mesh's lighter copies; 1 is Godot's default.
 ## - `--measure` prints the draw calls and the frame time, with the frame rate uncapped.
@@ -28,6 +30,9 @@ const BARREL: String = "res://assets/trial/barrel/clean.glb"
 const BEAST: String = "res://assets/trial/clean/monster_beast.glb"
 const STYLE_GUARD: String = "res://assets/trial/style_guard/rigged.glb"
 const STYLE_BARREL: String = "res://assets/trial/style_barrel/clean.glb"
+const TWELVE: String = "res://assets/trial/humanoids/%s_%d/rigged.glb"
+const TWELVE_BODIES: Array[String] = ["plain", "robed", "bulky", "slight"]
+const TWELVE_SEEDS: Array[int] = [61, 62, 63]
 ## Scratch copies with half the triangles, made with Blender's decimate modifier. The folder is
 ## ignored by git; `docs/prototypes/asset-pipeline-proving.md` says how they were made.
 const HALVES: Dictionary[String, String] = {
@@ -76,6 +81,7 @@ var _texture_size: int = 0
 var _meshes: String = ""
 var _look: String = "plain"
 var _layout: String = "room"
+var _animation: String = "Walk"
 var _floor: String = ""
 var _crowd: int = 0
 var _measure: bool = false
@@ -99,6 +105,8 @@ func _ready() -> void:
 		_furnish()
 	elif _layout == "remade":
 		_furnish_remade()
+	elif _layout == "twelve":
+		_furnish_twelve()
 	else:
 		_stand_detail_row(_layout == "generated")
 	_add_crowd()
@@ -118,6 +126,7 @@ func _read_arguments() -> void:
 	_meshes = _argument("meshes", "")
 	_look = _argument("look", "plain")
 	_layout = _argument("layout", "room")
+	_animation = _argument("animation", "Walk")
 	_floor = _argument("floor", "")
 	_crowd = int(_argument("crowd", "0"))
 	_measure = OS.get_cmdline_user_args().has("--measure")
@@ -179,6 +188,15 @@ func _furnish_remade() -> void:
 	_add_humanoid(STYLE_GUARD, _spot(4.6, -2.6), _facing(-80.0), "Walk")
 	_add_asset(STYLE_BARREL, _spot(1.0, 0.4), 0.0)
 	_add_asset(STYLE_BARREL, _spot(3.4, 3.2), 120.0)
+
+
+## The twelve humanoids of proving step 3: a kind of body in each column, a seed in each row.
+func _furnish_twelve() -> void:
+	for column: int in TWELVE_BODIES.size():
+		for row: int in TWELVE_SEEDS.size():
+			var scene: String = TWELVE % [TWELVE_BODIES[column], TWELVE_SEEDS[row]]
+			var at: Vector3 = _spot((column - 1.5) * 2.2, (1 - row) * 2.6)
+			_add_humanoid(scene, at, _facing(-30.0), _animation)
 
 
 func _add_asset(scene: String, at: Vector3, turn: float) -> Node3D:
@@ -401,11 +419,17 @@ func _report_cost() -> void:
 	var triangles: int = RenderingServer.get_rendering_info(
 		RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME
 	)
-	print("Humanoids: %d" % (_crowd + (4 if _layout in ["room", "remade"] else 0)))
+	print("Humanoids: %d" % (_crowd + _humanoids_of_the_layout()))
 	print("Draw calls: %d, triangles drawn: %d" % [calls, triangles])
 	print("Frame time: %.2f ms (%.0f frames a second)" % [frame, 1000.0 / frame])
 	if _shot == "":
 		get_tree().quit()
+
+
+func _humanoids_of_the_layout() -> int:
+	if _layout == "twelve":
+		return TWELVE_BODIES.size() * TWELVE_SEEDS.size()
+	return 4 if _layout in ["room", "remade"] else 0
 
 
 func _save_picture() -> void:

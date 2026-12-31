@@ -647,6 +647,60 @@ character [D94]. The rest is still for the navigator to decide.
 Not done: nothing was looked at on a Steam Deck or on a real floor texture, the halved meshes
 were not made by the pipeline itself, and the cause of the specks is a guess.
 
-## Steps 3 to 5
+## Steps 3 and 4: twelve humanoids, rigged and in the scene
 
-Not started: the twelve humanoids, their animation in Godot and five props.
+Four kinds of body, each with seeds 61, 62 and 63, by the batch command with the wording of
+step 2, a 512-pixel texture and 6,000 triangles [D94]. They are `trial/humanoid-<body>-<seed>`
+in the lock and lie in `assets/trial/humanoids/`. The subjects are stand-ins written for this
+test, not characters of the game: a warrior in a leather jerkin, a mage in a robe to the
+ankles, a broad brute with a big belly, and a thin young scout. One run takes about two and a
+half minutes on the Mac, two of them in the mesh step.
+
+| Body   | 61 | 62 | 63 | What was seen on the pose sheets |
+| ------ | -- | -- | -- | -------------------------------- |
+| Plain  | Rigged | Rigged | Rigged | Every pose reads |
+| Robed  | Stopped at the rig, then rigged | The same | The same | The robe tears in the step and the crouch on all three. Arms read on 62; with arms up 61 has small holes in its sleeves and 63 tears at the shoulders and across the back |
+| Bulky  | Rigged | Rigged | Rigged | 62 reads. On 61 and 63 the arms hang curved in the picture, not straight; with arms down they run into the flanks, and held forward the forearms sink into the belly |
+| Slight | Rigged | Rigged | Rigged | 62 and 63 read. On 61 the raised arms bend at the elbow and the upper arms stay level |
+
+- **Nine of twelve ran through the rig with no manual step, as the script was**, and of those
+  nine, six show no fault on their sheets: the three plain ones, bulky 62 and slight 62 and 63.
+  D90 asks for nine that are rigged and animated; whether the three with faults count is the
+  navigator's to say.
+- **All three robed figures stopped at the rig.** The script follows two legs up to where they
+  join, and under a robe there are none: it failed with an error, not with a bad rig. The
+  script was then changed, and the three were rigged by the batch command again, from its rig
+  step (`--from rig`), with no manual step. If most slices between 10% and 20% of the height
+  show one limb and not two legs, each half of the robe is taken for a leg and the crotch is
+  put at 47% of the height. A skirt to the knees is not handled. The other nine come out the same, byte for byte. The
+  first try at the change had altered two of the bulky ones, whose thighs touch; looking at
+  the shins is what tells them from a robe.
+- **A robe cannot bend like two legs.** The stress poses, a 60-degree step and a deep crouch,
+  pull the cloth apart between the legs. The walk asks much less of it.
+
+### In the scene
+
+`assets/trial/review/twelve_walk.png` and `twelve_idle.png`: the middle of a 1920 x 1080
+picture from `game_distance.tscn` with `--layout=twelve`, enlarged twice, a body in each column
+and a seed in each row, with the shared library's `Walk` and `Idle`.
+
+- All twelve play both animations through the shared skeleton, with nothing set by hand.
+- Each kind of body can be told from the others at the game's distance.
+- The robed figures walk without the tears of the stress poses; at this distance the robe
+  reads as a robe. No animation with a longer stride than the walk was looked at.
+- The library's `Idle` stands with the legs apart and the arms away from the body, so several
+  figures hold an arm out in that picture. The slight figure of seed 61 holds one arm up and
+  back in both: the fault its pose sheet shows. Whether the others' arms are right cannot be
+  told from a still.
+- Only one moment of each animation was looked at, in a still picture. They were not watched
+  moving.
+- The robed figures all came out with the hood up, though the wording asks for it down.
+
+So on the numbers: nine ran through without the change and twelve with it, and six show no
+fault on their pose sheets. The three robes tear in the stress poses, two bulky figures have
+arms that run into the body, and one slight figure has a bad arm. All twelve walk and stand in
+the scene. Whether they look right is the navigator's to say.
+
+## Step 5
+
+Not started: five props.

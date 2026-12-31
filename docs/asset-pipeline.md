@@ -106,7 +106,7 @@ each had been run on when the trial closed.
 | 3. Mesh | Picture to textured mesh, about 200,000 triangles | TRELLIS.2-4B (MIT) through its Mac port, by `tools/assets/trellis_generate.py`; it reads the picture through DINOv3 (DINOv3 License [D83]). Its colours are then taken from the picture by `tools/assets/colour_from_picture.py` [D96] | All three |
 | 4. Solid | Turns the mesh, which is layers of open surfaces, into one closed surface | `tools/assets/solidify.py` | All three |
 | 5. Clean-up | Reduces the solid to a triangle count, bakes the colour onto a new texture, turns it forward, stands it on the ground, scales it to a height | `tools/blender/normalise.py` | All three |
-| 6. Rig | Humanoids only: finds the joints, builds the skeleton, skins with automatic weights, renders stress poses | `tools/blender/rig_humanoid.py` | The humanoid |
+| 6. Rig | Humanoids only: finds the joints, builds the skeleton, skins with automatic weights, renders stress poses. Under a robe to the ankles each half is taken for a leg | `tools/blender/rig_humanoid.py` | The humanoid |
 | 7. Review | A person or an agent looks at the contact sheets | `tools/blender/render_views.py` and the pose sheet from step 6 | All three; poses for the humanoid |
 | 8. Import | Godot imports the GLB; a humanoid gets the shared bone map | The `.import` file, written by the batch command | All three imported; bone map and animation on the humanoid |
 | 9. Lock | The asset's entry is written with its checksums; the check runs in `tools/check.sh` | The batch command and `tools/assets/lock.py` | All three |
@@ -185,7 +185,8 @@ Excluded: Tencent Hunyuan3D and HY-Motion (licence does not apply in the EU), ev
 other than klein 4B (non-commercial), and RMBG-2.0 (non-commercial).
 
 Fallback if the rigging pass rate turns out poor: an ML rigging model on a rented NVIDIA GPU
-[D53]. The pass rate is not known yet.
+[D53]. Twelve test humanoids were all rigged without it; six of them show no fault on
+their pose sheets (`prototypes/asset-pipeline-proving.md`, steps 3 and 4).
 
 ## The asset lock [D24, D58]
 
@@ -243,6 +244,7 @@ The batch command does not add them; whoever writes the prompt does.
 
 ## Open
 
-The list is under "Left open by the asset pipeline trial" in `open-questions.md`. In short: the
-rigging pass rate, the approval of the look, other body types and a prop's triangle count.
+The list is under "Left open by the asset pipeline trial" in `open-questions.md`. In short: whether
+the twelve test humanoids are accepted, the approval of the look, other body types and a prop's
+triangle count.
 They are being worked through in `prototypes/asset-pipeline-proving.md` [D90].
