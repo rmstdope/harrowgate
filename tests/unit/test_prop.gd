@@ -46,7 +46,7 @@ func test_a_manifest_without_the_id_leaves_the_grey_cube() -> void:
 
 
 func test_a_chosen_model_stands_in_the_cube_s_place() -> void:
-	# Twice the listed height, off centre and sunk, with the mesh under a turned and moved node.
+	# Twice the listed height, off centre and sunk, with the mesh under a moved node.
 	_save_model("a-barrel.scn", Vector3(1.0, 1.8, 0.6), Vector3(3.0, -2.0, 1.0))
 	_choose("a-barrel.scn")
 
@@ -59,6 +59,24 @@ func test_a_chosen_model_stands_in_the_cube_s_place() -> void:
 	assert_almost_eq(prop.size, bounds.size, Vector3.ONE * SLACK)
 	assert_almost_eq(prop.footprint, Vector2(0.5, 0.3), Vector2.ONE * SLACK)
 	_assert_solid(prop, bounds.size)
+
+
+func test_a_turned_model_is_measured_as_it_stands() -> void:
+	# A ball is as tall however it is turned, though the box around its own box is not.
+	var root: Node3D = Node3D.new()
+	root.rotation_degrees = Vector3(0.0, 0.0, 30.0)
+	root.scale = Vector3.ONE * 3.0
+	var instance: MeshInstance3D = MeshInstance3D.new()
+	instance.mesh = SphereMesh.new()
+	instance.rotation_degrees = Vector3(0.0, 0.0, 15.0)
+	root.add_child(instance)
+	instance.owner = root
+	_save(root, "a-barrel.scn")
+	_choose("a-barrel.scn")
+
+	var prop: Prop = _prop()
+
+	assert_almost_eq(prop.size, Vector3.ONE * 0.9, Vector3.ONE * 0.02)
 
 
 func test_a_model_file_that_is_not_there_is_a_pink_cube() -> void:

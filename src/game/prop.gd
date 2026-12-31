@@ -97,6 +97,7 @@ func _stand_model(path: String, height: float) -> bool:
 
 
 ## What the meshes of [param root] take up, in the space it will be put into. Empty with no mesh.
+## Measured corner by corner: the box around a turned mesh's own box is larger than the mesh.
 static func _bounds(root: Node) -> AABB:
 	var found: Array[Node] = root.find_children("*", "MeshInstance3D", true, false)
 	if root is MeshInstance3D:
@@ -112,9 +113,12 @@ static func _bounds(root: Node) -> AABB:
 			if node is Node3D:
 				placed = (node as Node3D).transform * placed
 			node = node.get_parent()
-		var box: AABB = placed * instance.get_aabb()
-		bounds = box if first else bounds.merge(box)
-		first = false
+		for corner: Vector3 in instance.mesh.get_faces():
+			if first:
+				bounds = AABB(placed * corner, Vector3.ZERO)
+				first = false
+			else:
+				bounds = bounds.expand(placed * corner)
 	return bounds
 
 
