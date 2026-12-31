@@ -36,3 +36,11 @@ static func read(folder: String = FOLDER) -> MeshList:
 	if list.meshes.is_empty() and list.problems.is_empty():
 		list.problems.append("%s: no meshes" % folder)
 	return list
+
+
+## The listed height of the mesh [param id], or 0 when the list holds no such mesh.
+static func height_of(id: StringName, folder: String = FOLDER) -> float:
+	for mesh: MeshDefinition in read(folder).meshes:
+		if mesh.id == id:
+			return mesh.height
+	return 0.0

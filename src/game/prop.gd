@@ -24,7 +24,7 @@ func _init(
 	listed: StringName, studio_folder: String = STUDIO_FOLDER, list_folder: String = MeshList.FOLDER
 ) -> void:
 	id = listed
-	var height: float = _listed_height(list_folder)
+	var height: float = MeshList.height_of(id, list_folder)
 	if height <= 0.0:
 		_fail("%s is not on the mesh list" % id, UNKNOWN_HEIGHT)
 	else:
@@ -35,14 +35,6 @@ func _init(
 	collision.shape = shape
 	collision.position.y = size.y / 2.0
 	add_child(collision)
-
-
-## The listed height, or 0 when the list holds no such mesh.
-func _listed_height(list_folder: String) -> float:
-	for mesh: MeshDefinition in MeshList.read(list_folder).meshes:
-		if mesh.id == id:
-			return mesh.height
-	return 0.0
 
 
 func _show_chosen(studio_folder: String, height: float) -> void:
