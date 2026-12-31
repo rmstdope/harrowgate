@@ -1,7 +1,8 @@
 extends GutTest
-## Every definition under data/ loads and builds something playable. Godot drops a misspelt
-## property without a word, leaving its default, so building alone would not catch a broken entry:
-## the names written in each file are checked too. A misspelt skill name is not caught.
+## Every definition under data/ loads and builds something playable, or is a good mesh entry.
+## Godot drops a misspelt property without a word, leaving its default, so building alone would
+## not catch a broken entry: the names written in each file are checked too. A misspelt skill name
+## is not caught.
 
 
 func test_every_definition_under_data_builds() -> void:
@@ -24,6 +25,8 @@ func test_every_definition_under_data_builds() -> void:
 		elif definition is MishapTableDefinition:
 			var table: MishapTable = (definition as MishapTableDefinition).build()
 			_check_mishaps(table, path)
+		elif definition is MeshDefinition:
+			assert_eq((definition as MeshDefinition).problems(), PackedStringArray(), path)
 		else:
 			fail_test("%s is not a definition this test knows" % path)
 
@@ -39,6 +42,7 @@ func _definition_properties() -> PackedStringArray:
 		SkillDefinition.new(),
 		SpellDefinition.new(),
 		MishapTableDefinition.new(),
+		MeshDefinition.new(),
 	]:
 		for property: Dictionary in definition.get_property_list():
 			names.append(property["name"])
