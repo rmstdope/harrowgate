@@ -23,4 +23,4 @@ submodule's path, so the guard may resolve it twice.
 `produce-bead` and `review-subagent.md` to use literal paths, since the skills' own examples use
 `$(...)` and variables.
 
-**Seen before.** None found.
+**Seen before.** hg-60q.4, hg-9ba.2, hg-9ba.3, hg-gpq.1, hg-gpq.5, hg-iw5, hg-oe3.1, hg-oe3.2.
