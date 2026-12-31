@@ -17,16 +17,12 @@ these:
 
 ## Left open by the asset pipeline trial [D51, D85]
 
-The trial is closed and its pipeline is what the slice starts from [D85]. Its answers are at the
+The trial is closed and its pipeline is what the slice starts from [D85]. The pipeline has since
+been proven [D97]. Its answers are at the
 end of `prototypes/asset-pipeline-trial.md`. It did not answer these:
 
-- Whether the navigator accepts how the twelve test humanoids look [D90]. All twelve are rigged
-  with no manual step, the robed ones after a change to the script, so the rented-GPU fallback
-  [D53] was not needed for them (`prototypes/asset-pipeline-proving.md`, steps 3 and 4).
 - How a robe should move in animations with a longer stride than the walk: its cloth tears in
   the stress poses.
-- Whether the look the working wording gives is the look in D14 [D93]. The navigator keeps the
-  wording for now.
 - Why the monster's generated texture has large dark patches.
 - How to cut out a pale grey subject without losing its feet to the ground-shadow rule
   (`prototypes/asset-pipeline-proving.md`, step 2).
@@ -34,13 +30,9 @@ end of `prototypes/asset-pipeline-trial.md`. It did not answer these:
   were tried and none helped; until one is found, such an asset is judged on its sheet, and
   making its mesh again is the only remedy at hand, itself untried (`prototypes/asset-pipeline-proving.md`, step 2).
 - Rigging anything that is not a humanoid [D54].
-- What to do about the side of a prop that its picture does not show: both test chests have a
-  hollow where the far end should be (`prototypes/asset-pipeline-proving.md`, step 5).
-- Whether the five test props count as D90's four of five; the chest is in doubt
-  (`prototypes/asset-pipeline-proving.md`, step 5).
-- A prop's triangle count, and whether a baked normal map is missed in the game. Step 8 of
-  `prototypes/asset-pipeline-proving.md` recommends 1,500 and no normal map; the navigator has
-  not chosen [D94].
+- Whether the sheets the mesh model lays on the ground can be taken out: they leave a lip under
+  a table's feet and a skirt round a chest (`prototypes/asset-pipeline-proving.md`, step 5).
+- Whether a prop still reads at 1,500 triangles [D98]: the five test props were made at 3,000.
 - Whether the free tier of the animation library is enough. It has no parry and no shield
   animation, which the held parry needs [D82].
 - Which MIT background remover to use when a concept image does not come on plain white.

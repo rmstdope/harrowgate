@@ -854,3 +854,9 @@ size. `assets/trial/review/props.png` is the middle of a 1920 by 1080 picture, e
   beside the humanoid. Their heights were picked for the test.
 - This is one still picture in one light. Nothing was looked at close, moving or on a dark
   floor.
+
+## Result
+
+The navigator accepted the twelve humanoids, the five props and the look, and the pipeline
+counts as proven [D97]. A prop has 1,500 triangles and no normal map [D98], and a side the
+picture does not show is handled per asset [D99]. The move into Content Studio starts.

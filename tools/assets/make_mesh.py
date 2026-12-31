@@ -29,8 +29,8 @@ from typing import Callable
 
 import lock
 
-# The triangles of a finished mesh [D94]. A prop's count is the trial's and is not decided.
-KINDS = {"prop": 3000, "humanoid": 6000, "creature": 6000}
+# The triangles of a finished mesh [D94, D98].
+KINDS = {"prop": 1500, "humanoid": 6000, "creature": 6000}
 # The side of a finished mesh's colour texture, in pixels [D94].
 CLEAN_TEXTURE = 512
 BONE_MAP = "res://assets/animation/generated_humanoid_bone_map.tres"

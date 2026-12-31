@@ -822,3 +822,46 @@ the picture straight onto the sides it shows was tried too and declined: it adde
 could be seen, and it smears when the line-up is a little off. One way to colour is simpler than
 two, and a mesh that does not line up is better looked at than coloured by guess. The
 measurements and the limits are under step 6 of `prototypes/asset-pipeline-proving.md`.
+
+## Round 24: the pipeline is proven (2026-12-31)
+
+### D97. The 3D pipeline is proven, and its move into Content Studio starts
+
+The navigator accepts the results of the proving plan, and the pipeline counts as proven [D90].
+Its move into Content Studio [D58] starts. This replaces the hold in D85.
+
+- Humanoids: the twelve are accepted as they look in the scene, the ones with faults
+  included. Nine rigged with no manual step as the script was, and all twelve after it learnt
+  a robe to the ankles. The rented-GPU fallback [D53] was not needed.
+- Props: the five are accepted as meeting four of five.
+- The look: the wording of D93 is approved as the way to get the look in D14. It is no longer
+  "for now".
+- Everything was made by the batch command.
+
+Why: the conditions of D90 were the navigator's to judge, and they were judged on the pose
+sheets and on pictures from the game's camera. The faults that were accepted are written in
+steps 3 to 5 of `prototypes/asset-pipeline-proving.md`: robes that tear in the stress poses,
+arms that run into a bulky body, one bad arm, and props none of which is without a fault. Two
+tools were changed while proving, the rig for a robe and the solid step for a mesh with no
+underside. What is still open is in `open-questions.md` and moves with the pipeline.
+
+### D98. A prop has 1,500 triangles and no normal map
+
+A prop is made with 1,500 triangles, and no asset gets a baked normal map. This settles what
+D94 left open.
+
+Why: step 8 of `prototypes/asset-pipeline-proving.md` recommends both from what is seen at the
+game's camera. It was measured on the trial's chest and barrel. The five props of step 5 were
+made at 3,000 and have not been made again at 1,500.
+
+### D99. The side of a prop its picture does not show is handled per asset
+
+When the mesh model guesses wrongly at a side the picture does not show, the asset is turned
+so that the side faces away from the camera, or made again with another seed. The pipeline
+gets no step for it.
+
+Why: at the game's distance the hollow end of the test chests did not show as a fault, and the
+camera is fixed [D14]. A second picture of the far side would need a mesh model that takes
+several pictures, which this one was not run as. This was the recommendation of the session
+that ran the proving; neither remedy was tried there.
+
