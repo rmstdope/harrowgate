@@ -13,3 +13,5 @@ assets/**/*.txt -text
 audio/**/*.wav filter=lfs diff=lfs merge=lfs -text
 audio/**/*.ogg filter=lfs diff=lfs merge=lfs -text
 audio/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
+# The pictures chosen in Content Studio are kept in Git LFS too [D38].
+content-studio/**/*.png filter=lfs diff=lfs merge=lfs -text

@@ -19,10 +19,12 @@ const KINDS: PackedStringArray = ["prop", "humanoid", "creature"]
 ## default is refused, so one that a file leaves out or misspells does not pass.
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
-	var allowed: RegEx = RegEx.create_from_string("\\A[a-z0-9_]+\\z")
+	var allowed: RegEx = RegEx.create_from_string("\\A[a-z0-9]+(_[a-z0-9]+)*\\z")
 	if allowed.search(id) == null:
-		found.append("id must be lower-case letters, digits and underscores, not '%s'" % id)
-	if text.strip_edges().is_empty():
+		found.append(
+			"id must be lower-case words and digits joined by one underscore, not '%s'" % id
+		)
+	if text.strip_edges().rstrip(".!? ").is_empty():
 		found.append("text is empty")
 	if not KINDS.has(kind):
 		found.append("kind must be one of %s, not '%s'" % [", ".join(KINDS), kind])

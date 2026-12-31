@@ -31,7 +31,9 @@ func test_an_entry_that_sets_nothing_is_refused_for_each_field() -> void:
 
 
 func test_an_id_that_cannot_name_an_asset_is_refused() -> void:
-	for id: StringName in [&"", &"Crate", &"a crate", &"props/crate", &"crate\n"]:
+	for id: StringName in [
+		&"", &"Crate", &"a crate", &"props/crate", &"crate\n", &"a-crate", &"a__crate", &"_a", &"a_"
+	]:
 		var definition: MeshDefinition = _definition()
 		definition.id = id
 		_assert_refused(definition, "id")
@@ -40,6 +42,12 @@ func test_an_id_that_cannot_name_an_asset_is_refused() -> void:
 func test_words_that_are_only_spaces_are_refused() -> void:
 	var definition: MeshDefinition = _definition()
 	definition.text = "  \n"
+	_assert_refused(definition, "text")
+
+
+func test_words_that_are_only_punctuation_are_refused() -> void:
+	var definition: MeshDefinition = _definition()
+	definition.text = " . "
 	_assert_refused(definition, "text")
 
 

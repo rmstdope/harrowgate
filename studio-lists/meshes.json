@@ -1,0 +1,14 @@
+[
+  {
+    "id": "placeholder-barrel",
+    "text": "A closed wooden barrel with iron hoops. Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified forms, large simple shapes, lineless, soft ambient light, no cast shadow.",
+    "kind": "prop",
+    "height": 0.9
+  },
+  {
+    "id": "placeholder-crate",
+    "text": "A closed wooden crate. Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified forms, large simple shapes, lineless, soft ambient light, no cast shadow.",
+    "kind": "prop",
+    "height": 0.8
+  }
+]

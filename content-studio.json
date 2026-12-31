@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/rmstdope/content-studio/main/schema/content-studio.schema.json",
+  "version": 2,
+  "name": "Harrowgate",
+  "partLabel": "Adventure",
+  "parts": [{ "id": "placeholder_adventure", "title": "Placeholder adventure" }],
+  "languages": ["en", "sv"],
+  "refresh": {
+    "shared": "sh tools/studio/refresh.sh"
+  },
+  "narration": {
+    "from": { "part": "studio-lists/{part}/{language}/dialog.json" },
+    "clips": "audio/narration/{part}/{language}",
+    "manifest": "audio/narration/{part}/{language}/manifest.json"
+  },
+  "meshes": {
+    "from": { "shared": "studio-lists/meshes.json" },
+    "clips": "assets/studio/meshes",
+    "manifest": "assets/studio/meshes/manifest.json"
+  }
+}
