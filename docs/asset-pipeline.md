@@ -42,6 +42,12 @@ rigged and animated by the batch command. The measurements and findings are in
   refresh, and the list stays as it was.
 - The project file has a `narration` section and one placeholder part only because the studio's
   format requires them.
+- The opening room shows one listed prop, the barrel (`src/game/prop.gd`). It reads
+  `assets/studio/meshes/manifest.json` once, at the start: with no entry for the id a grey cube of
+  the listed height stands there; with one, that file's model, scaled to the listed height and
+  solid as the box around it. A model, manifest or list entry that cannot be used shows a pink
+  cube and writes a warning. Only the manifest says a mesh is chosen: a GLB with no entry is not
+  shown.
 - Chosen meshes are to go to `assets/studio/meshes/`. The asset lock check does not yet accept the
   studio's lock, so one put there now fails it.
 - The studio writes chosen clips and manifests into the game. A Godot module reads the manifests

@@ -27,11 +27,12 @@ func test_the_hero_starts_in_the_middle_of_the_picture() -> void:
 
 func test_the_view_follows_and_settles_with_the_hero_in_the_middle() -> void:
 	var turn: Basis = room.camera.basis
-	Play.key(KEY_W, true)
+	# Down the screen: up it, the listed barrel stops the hero.
+	Play.key(KEY_S, true)
 	await wait_physics_frames(30)
 	# 0.69 m where the view moves after the hero in the same tick, 0.79 m where it moves before.
 	assert_between(room.camera.aim().distance_to(hero.position), 0.6, 0.74)
-	Play.key(KEY_W, false)
+	Play.key(KEY_S, false)
 	await wait_physics_frames(90)
 	assert_almost_eq(room.camera.aim(), hero.position, Vector3.ONE * 0.005)
 	assert_eq(room.camera.basis, turn)

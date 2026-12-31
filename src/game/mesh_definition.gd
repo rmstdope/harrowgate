@@ -15,6 +15,11 @@ const KINDS: PackedStringArray = ["prop", "humanoid", "creature"]
 @export var height: float
 
 
+## The id as Content Studio spells it, which takes no `_`.
+static func studio_id(mesh_id: StringName) -> String:
+	return String(mesh_id).replace("_", "-")
+
+
 ## What is wrong with the entry, one line for each field. Empty when it is good. Every field's
 ## default is refused, so one that a file leaves out or misspells does not pass.
 func problems() -> PackedStringArray:

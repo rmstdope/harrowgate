@@ -1,7 +1,7 @@
 class_name Location
 extends Node3D
-## A location: one plain room with the hero in it, seen by a fixed isometric camera that follows
-## the hero [D14]. The scene is built in code.
+## A location: one plain room with the hero and a listed prop in it, seen by a fixed isometric
+## camera that follows the hero [D14]. The scene is built in code.
 
 const HERO: CombatantDefinition = preload("res://data/combatants/placeholder_hero.tres")
 const HUMANOID: CombatantDefinition = preload("res://data/combatants/placeholder_humanoid.tres")
@@ -31,6 +31,10 @@ const BLOCKS: Dictionary[Vector2, Vector2] = {
 	Vector2(-13.0, -9.0): Vector2(1.0, 1.0),
 	Vector2(3.0, 12.0): Vector2(2.4, 1.2),
 }
+## The listed prop in the room, and where it stands, as x and z: straight up the screen from the
+## hero's start.
+const PROP_ID: StringName = &"placeholder_barrel"
+const PROP_AT: Vector2 = Vector2(-2.5, -2.5)
 ## Where the humanoid enemy and the monster stand, as x and z.
 const HUMANOID_AT: Vector2 = Vector2(9.0, -4.0)
 const MONSTER_AT: Vector2 = Vector2(-7.0, 8.0)
@@ -73,6 +77,9 @@ var camera: FollowCamera
 var enemies: Array[WalkingEnemy] = []
 var health: HeroHealth
 
+## The ground the enemies walk round: the blocks and the prop.
+var _solid: Dictionary[Vector2, Vector2] = BLOCKS.duplicate()
+
 ## Seconds since the last enemy was beaten.
 var _all_beaten_for: float = 0.0
 ## Seconds since the hero was beaten.
@@ -83,6 +90,7 @@ func _ready() -> void:
 	_build_floor()
 	_build_walls()
 	_build_blocks()
+	_build_prop()
 	_build_light()
 	_build_camera()
 
@@ -158,6 +166,14 @@ func _build_blocks() -> void:
 		_add_standing("Block%d" % number, at, BLOCKS[at], BLOCK_HEIGHT, BLOCK_COLOR)
 
 
+func _build_prop() -> void:
+	var prop: Prop = Prop.new(PROP_ID)
+	prop.name = "Prop"
+	prop.position = Vector3(PROP_AT.x, 0.0, PROP_AT.y)
+	add_child(prop)
+	_solid[PROP_AT] = prop.footprint
+
+
 func _build_enemies() -> void:
 	_add_enemy(HumanoidEnemy.new(HUMANOID), HUMANOID_AT)
 	var monster: Monster = Monster.new(MONSTER)
@@ -169,7 +185,7 @@ func _add_enemy(enemy: WalkingEnemy, at: Vector2) -> void:
 	enemy.name = "Enemy%d" % (enemies.size() + 1)
 	enemy.prey = hero
 	enemy.dice = Dice.new(randi())
-	enemy.blocks = BLOCKS
+	enemy.blocks = _solid
 	# Facing down the screen.
 	enemy.settle(Vector3(at.x, 0.0, at.y), camera.rotation.y + PI)
 	add_child(enemy)
