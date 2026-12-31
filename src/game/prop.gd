@@ -46,28 +46,13 @@ func _listed_height(list_folder: String) -> float:
 
 
 func _show_chosen(studio_folder: String, height: float) -> void:
-	var path: String = studio_folder.path_join("manifest.json")
-	if not FileAccess.file_exists(path):
+	var chosen: Dictionary = StudioModel.choice(studio_folder, id)
+	if chosen.is_empty():
 		_stand_cube(height, GREY)
-		return
-	# Not JSON.parse_string, which reports bad text as an engine error.
-	var json: JSON = JSON.new()
-	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
-		_fail("%s cannot be read" % path, height)
-		return
-	var manifest: Dictionary = json.data
-	var studio_id: String = MeshDefinition.studio_id(id)
-	if not manifest.has(studio_id):
-		_stand_cube(height, GREY)
-		return
-	var entry: Variant = manifest[studio_id]
-	var file: Variant = (entry as Dictionary).get("file") if entry is Dictionary else null
-	if not (file is String and file != ""):
-		_fail("%s: the entry %s names no file" % [path, studio_id], height)
-		return
-	var model_path: String = studio_folder.path_join(file as String)
-	if not _stand_model(model_path, height):
-		_fail("%s cannot be opened as a model" % model_path, height)
+	elif chosen.has("error"):
+		_fail(chosen["error"], height)
+	elif not _stand_model(chosen["path"], height):
+		_fail("%s cannot be opened as a model" % chosen["path"], height)
 
 
 ## Stands the model of the scene at [param path], scaled to [param height], with its middle over
@@ -79,7 +64,7 @@ func _stand_model(path: String, height: float) -> bool:
 	if scene == null:
 		return false
 	var root: Node = scene.instantiate()
-	var bounds: AABB = _bounds(root)
+	var bounds: AABB = StudioModel.bounds(root)
 	if bounds.size.y <= 0.0:
 		root.free()
 		return false
@@ -94,32 +79,6 @@ func _stand_model(path: String, height: float) -> bool:
 	add_child(holder)
 	size = bounds.size * scaled
 	return true
-
-
-## What the meshes of [param root] take up, in the space it will be put into. Empty with no mesh.
-## Measured corner by corner: the box around a turned mesh's own box is larger than the mesh.
-static func _bounds(root: Node) -> AABB:
-	var found: Array[Node] = root.find_children("*", "MeshInstance3D", true, false)
-	if root is MeshInstance3D:
-		found.append(root)
-	var bounds: AABB = AABB()
-	var first: bool = true
-	for instance: MeshInstance3D in found:
-		if instance.mesh == null:
-			continue
-		var placed: Transform3D = Transform3D.IDENTITY
-		var node: Node = instance
-		while node != root.get_parent():
-			if node is Node3D:
-				placed = (node as Node3D).transform * placed
-			node = node.get_parent()
-		for corner: Vector3 in instance.mesh.get_faces():
-			if first:
-				bounds = AABB(placed * corner, Vector3.ZERO)
-				first = false
-			else:
-				bounds = bounds.expand(placed * corner)
-	return bounds
 
 
 ## A pink cube, so that a fault is not mistaken for a mesh not chosen yet.
