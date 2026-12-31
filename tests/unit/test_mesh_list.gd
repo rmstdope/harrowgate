@@ -125,4 +125,6 @@ func test_the_game_asks_for_a_person_as_tall_as_the_hero() -> void:
 	var person: MeshDefinition = people[0]
 	assert_eq(person.kind, "humanoid")
 	assert_eq(person.height, Hero.HEIGHT)
-	assert_eq(person.text, "A person in a plain brown leather jacket, grey trousers and dark boots.")
+	assert_eq(
+		person.text, "A person in a plain brown leather jacket, grey trousers and dark boots."
+	)

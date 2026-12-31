@@ -89,6 +89,5 @@ func _figure() -> PersonFigure:
 func _bone(figure: PersonFigure, bone: String) -> Vector3:
 	var skeleton: Skeleton3D = figure.find_child("GeneralSkeleton", true, false) as Skeleton3D
 	return (
-		skeleton.global_transform
-		* skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin
+		skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin
 	)

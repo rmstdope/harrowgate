@@ -17,6 +17,8 @@ const ROUND: Array[Vector2] = [
 
 ## The camera's turn around the up axis, in radians. Set before they enter the tree.
 var screen_yaw: float = 0.0
+## The listed mesh they show.
+var id: StringName
 ## The chosen person, or null while a shape stands in.
 var figure: PersonFigure
 
@@ -31,6 +33,7 @@ func _init(
 	studio_folder: String = Prop.STUDIO_FOLDER,
 	list_folder: String = MeshList.FOLDER
 ) -> void:
+	id = listed
 	position = _corner(0)
 	var height: float = MeshList.height_of(listed, list_folder)
 	if height <= 0.0:

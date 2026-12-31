@@ -1,7 +1,7 @@
 class_name Location
 extends Node3D
-## A location: one plain room with the hero and a listed prop in it, seen by a fixed isometric
-## camera that follows the hero [D14]. The scene is built in code.
+## A location: one plain room with the hero, a listed prop and a person who takes no part in the
+## fight in it, seen by a fixed isometric camera that follows the hero [D14]. The scene is built in code.
 
 const HERO: CombatantDefinition = preload("res://data/combatants/placeholder_hero.tres")
 const HUMANOID: CombatantDefinition = preload("res://data/combatants/placeholder_humanoid.tres")
@@ -35,6 +35,8 @@ const BLOCKS: Dictionary[Vector2, Vector2] = {
 ## hero's start.
 const PROP_ID: StringName = &"placeholder_barrel"
 const PROP_AT: Vector2 = Vector2(-2.5, -2.5)
+## The listed person who walks a round of their own, to the left of the barrel.
+const BYSTANDER_ID: StringName = &"placeholder_person"
 ## Where the humanoid enemy and the monster stand, as x and z.
 const HUMANOID_AT: Vector2 = Vector2(9.0, -4.0)
 const MONSTER_AT: Vector2 = Vector2(-7.0, 8.0)
@@ -76,9 +78,13 @@ var hero: Hero
 var camera: FollowCamera
 var enemies: Array[WalkingEnemy] = []
 var health: HeroHealth
+var bystander: Bystander
 
-## The ground the enemies walk round: the blocks and the prop.
+## The ground the enemies walk round: the blocks, the prop and the bystander.
 var _solid: Dictionary[Vector2, Vector2] = BLOCKS.duplicate()
+
+## Where the bystander is among [member _solid].
+var _bystander_at: Vector2 = Vector2.INF
 
 ## Seconds since the last enemy was beaten.
 var _all_beaten_for: float = 0.0
@@ -93,6 +99,7 @@ func _ready() -> void:
 	_build_prop()
 	_build_light()
 	_build_camera()
+	_build_bystander()
 
 	hero = Hero.new(HERO, Dice.new(randi()))
 	hero.name = "Hero"
@@ -107,6 +114,7 @@ func _ready() -> void:
 ## The room's enemies stand again, all together, once all are beaten, and the hero is made whole
 ## with them. A beaten hero starts the whole fight over.
 func _physics_process(delta: float) -> void:
+	_track_bystander()
 	if hero.is_beaten():
 		_hero_beaten_for += delta
 		if _hero_beaten_for >= START_OVER_AFTER:
@@ -172,6 +180,21 @@ func _build_prop() -> void:
 	prop.position = Vector3(PROP_AT.x, 0.0, PROP_AT.y)
 	add_child(prop)
 	_solid[PROP_AT] = prop.footprint
+
+
+func _build_bystander() -> void:
+	bystander = Bystander.new(BYSTANDER_ID)
+	bystander.name = "Bystander"
+	bystander.screen_yaw = camera.rotation.y
+	add_child(bystander)
+	_track_bystander()
+
+
+## They move, so where the enemies are to walk round is kept up with them.
+func _track_bystander() -> void:
+	_solid.erase(_bystander_at)
+	_bystander_at = Vector2(bystander.position.x, bystander.position.z)
+	_solid[_bystander_at] = Vector2.ONE * Hero.RADIUS * 2.0
 
 
 func _build_enemies() -> void:

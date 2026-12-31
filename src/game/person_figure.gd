@@ -100,9 +100,7 @@ func _hold(model: Node3D, bounds: AABB, height: float) -> void:
 
 ## The ground speed of the walk: how fast the lower foot goes back under the body.
 func _measure_stride() -> float:
-	var feet: PackedInt32Array = [
-		_skeleton.find_bone("LeftFoot"), _skeleton.find_bone("RightFoot")
-	]
+	var feet: PackedInt32Array = [_skeleton.find_bone("LeftFoot"), _skeleton.find_bone("RightFoot")]
 	var to_figure: Transform3D = global_transform.affine_inverse() * _skeleton.global_transform
 	player.play(WALK)
 	var length: float = player.current_animation_length
