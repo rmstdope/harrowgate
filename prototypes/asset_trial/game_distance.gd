@@ -18,6 +18,8 @@ extends Node3D
 ##   D94. `--meshes=half` halves only the left pair.
 ## - `--layout=twelve` stands the twelve humanoids of proving step 3, a kind of body in each
 ##   column and a seed in each row, all playing `--animation=<name>` (`Walk` if not given).
+## - `--layout=props` stands the six props of proving step 5 in two rows, the far row turned
+##   half way round to show the other side, with one humanoid beside them for size.
 ## - `--crowd=<n>` adds n more humanoids, all animating.
 ## - `--lod=0` turns off Godot's automatic use of a mesh's lighter copies; 1 is Godot's default.
 ## - `--measure` prints the draw calls and the frame time, with the frame rate uncapped.
@@ -33,6 +35,10 @@ const STYLE_BARREL: String = "res://assets/trial/style_barrel/clean.glb"
 const TWELVE: String = "res://assets/trial/humanoids/%s_%d/rigged.glb"
 const TWELVE_BODIES: Array[String] = ["plain", "robed", "bulky", "slight"]
 const TWELVE_SEEDS: Array[int] = [61, 62, 63]
+const PROP: String = "res://assets/trial/props/%s/clean.glb"
+const PROPS: Array[String] = [
+	"barrel_71", "door_71", "table_71", "chest_71", "chest_72", "torch_72"
+]
 ## Scratch copies with half the triangles, made with Blender's decimate modifier. The folder is
 ## ignored by git; `docs/prototypes/asset-pipeline-proving.md` says how they were made.
 const HALVES: Dictionary[String, String] = {
@@ -107,6 +113,8 @@ func _ready() -> void:
 		_furnish_remade()
 	elif _layout == "twelve":
 		_furnish_twelve()
+	elif _layout == "props":
+		_furnish_props()
 	else:
 		_stand_detail_row(_layout == "generated")
 	_add_crowd()
@@ -197,6 +205,15 @@ func _furnish_twelve() -> void:
 			var scene: String = TWELVE % [TWELVE_BODIES[column], TWELVE_SEEDS[row]]
 			var at: Vector3 = _spot((column - 1.5) * 2.2, (1 - row) * 2.6)
 			_add_humanoid(scene, at, _facing(-30.0), _animation)
+
+
+## The props of proving step 5: the near row faces the camera, the far row shows the other side.
+func _furnish_props() -> void:
+	for column: int in PROPS.size():
+		var right: float = (column - 2.5) * 2.0
+		_add_asset(PROP % PROPS[column], _spot(right, -1.4), _facing(-30.0))
+		_add_asset(PROP % PROPS[column], _spot(right, 2.2), _facing(150.0))
+	_add_humanoid(TWELVE % ["plain", 61], _spot(-6.2, 0.4), _facing(), "Idle")
 
 
 func _add_asset(scene: String, at: Vector3, turn: float) -> Node3D:
@@ -427,6 +444,8 @@ func _report_cost() -> void:
 
 
 func _humanoids_of_the_layout() -> int:
+	if _layout == "props":
+		return 1
 	if _layout == "twelve":
 		return TWELVE_BODIES.size() * TWELVE_SEEDS.size()
 	return 4 if _layout in ["room", "remade"] else 0
