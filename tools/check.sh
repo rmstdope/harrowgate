@@ -25,7 +25,7 @@ python3 -m unittest discover -s tools/verify
 # Every file under assets/ must have a provenance record [D24].
 echo "== Asset lock"
 # Run with the libraries the asset tools use, so that the tests of those tools are not skipped.
-uv run -q --with numpy --with scipy --with pillow --with pygltflib==1.16.5 --with trimesh --with scikit-image python -m unittest discover -s tools/assets
+uv run -q --with numpy --with scipy --with pillow --with pygltflib==1.16.5 --with trimesh==5.2.6 --with scikit-image==0.26.0 python -m unittest discover -s tools/assets
 python3 tools/assets/lock.py check
 
 # Two branches must not give two decisions the same number.
