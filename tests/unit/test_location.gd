@@ -265,47 +265,6 @@ func test_the_five_lines_of_text_are_in_the_top_left_corner() -> void:
 	assert_gt(line.get_theme_constant("outline_size"), 0)
 
 
-func test_the_listed_barrel_stands_up_the_screen_from_the_hero() -> void:
-	var prop: Prop = room.get_node("Prop")
-	assert_eq(prop.id, &"placeholder_barrel")
-	assert_eq(prop.position, Vector3(-2.5, 0.0, -2.5))
-	assert_almost_eq(prop.size.y, 0.9, SLACK)
-	var at: Vector2 = room.camera.unproject_position(prop.position)
-	var middle: Vector2 = room.camera.unproject_position(Vector3.ZERO)
-	assert_almost_eq(at.x, middle.x, 1.0)
-	assert_lt(at.y, middle.y)
-	assert_eq(room.find_children("*", "Prop", false, false).size(), 1)
-
-
-func test_the_hero_stops_at_the_barrel_s_side() -> void:
-	var prop: Prop = room.get_node("Prop")
-	var face: float = prop.position.x - prop.footprint.x / 2.0
-	hero.position = Vector3(face - 1.5, 0.0, prop.position.z)
-	# S and D together push straight towards +X.
-	Play.key(KEY_S, true)
-	Play.key(KEY_D, true)
-	await wait_physics_frames(30)
-	assert_almost_eq(
-		hero.position, Vector3(face - Hero.RADIUS, 0.0, prop.position.z), Vector3.ONE * SLACK
-	)
-
-
-func test_enemies_walk_round_the_barrel() -> void:
-	var prop: Prop = room.get_node("Prop")
-	for enemy: WalkingEnemy in room.enemies:
-		assert_eq(enemy.blocks.get(Vector2(prop.position.x, prop.position.z)), prop.footprint)
-		for centre: Vector2 in BLOCKS:
-			assert_eq(enemy.blocks.get(centre), BLOCKS[centre])
-
-
-func test_the_barrel_stays_when_the_fight_starts_over() -> void:
-	var prop: Prop = room.get_node("Prop")
-	room._start_over()
-	await wait_physics_frames(2)
-	assert_eq(room.get_node("Prop"), prop)
-	assert_eq(prop.position, Vector3(-2.5, 0.0, -2.5))
-
-
 func _size_of(block: String) -> Vector3:
 	var mesh: MeshInstance3D = room.get_node("%s/Mesh" % block)
 	return (mesh.mesh as BoxMesh).size

@@ -1,7 +1,7 @@
 class_name Location
 extends Node3D
-## A location: one plain room with the hero and a listed prop in it, seen by a fixed isometric camera that follows
-## the hero [D14]. The scene is built in code.
+## A location: one plain room with the hero and a listed prop in it, seen by a fixed isometric
+## camera that follows the hero [D14]. The scene is built in code.
 
 const HERO: CombatantDefinition = preload("res://data/combatants/placeholder_hero.tres")
 const HUMANOID: CombatantDefinition = preload("res://data/combatants/placeholder_humanoid.tres")
