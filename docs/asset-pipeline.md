@@ -56,6 +56,14 @@ rigged and animated by the batch command. The measurements and findings are in
   worktree the studio does not find the TRELLIS port by itself: set `TRELLIS_MAC`.
   If the chosen mesh was made from another picture than the chosen one, choose that picture too,
   or the lock and the committed picture name the wrong source.
+- The room also has one person who takes no part in the fight (`src/game/bystander.gd`), the
+  listed `placeholder_person`. They walk a small round, and show as a grey shape while no version
+  is chosen and a pink one when the choice cannot be shown or cannot move.
+- A humanoid goes through the studio as a prop does, with its skeleton and poses as further
+  steps. The studio writes no import settings, so `sh tools/play.sh` first gives each chosen
+  humanoid the shared bone map (`tools/studio/humanoid_import.py`), and the shared `Idle` and
+  `Walk` move it. Start the game that way after choosing, and commit the `.import` file with the
+  GLB.
 - The studio writes chosen clips and manifests into the game. A Godot module reads the manifests
   and scene mixes at runtime.
 - The studio's lock files (model, seed, take, inputs) are the provenance record for its kinds of

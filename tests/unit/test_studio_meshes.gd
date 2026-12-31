@@ -31,6 +31,25 @@ func test_every_chosen_mesh_is_listed_and_stands_on_the_floor_at_its_height() ->
 		assert_almost_eq(bounds.position.y, 0.0, 0.001, "%s stands on the floor" % studio_id)
 
 
+func test_every_chosen_humanoid_can_be_shown_and_can_move() -> void:
+	var path: String = Prop.STUDIO_FOLDER.path_join("manifest.json")
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var people: int = 0
+
+	for studio_id: String in manifest:
+		var entry: Dictionary = manifest[studio_id]
+		if entry["kind"] != "humanoid":
+			continue
+		people += 1
+		var figure: PersonFigure = PersonFigure.create(
+			Prop.STUDIO_FOLDER.path_join(entry["file"]), entry["height"]
+		)
+		assert_not_null(figure, "%s: is its bone map committed?" % studio_id)
+		if figure != null:
+			figure.free()
+	pass_test("%d chosen humanoids" % people)
+
+
 ## What the meshes under [param model] take up, in the space of the prop that holds it.
 func _bounds(model: Node3D) -> AABB:
 	var bounds: AABB = AABB()
