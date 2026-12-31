@@ -48,8 +48,8 @@ rigged and animated by the batch command. The measurements and findings are in
   solid as the box around it. A model, manifest or list entry that cannot be used shows a pink
   cube and writes a warning. Only the manifest says a mesh is chosen: a GLB with no entry is not
   shown.
-- Chosen meshes are to go to `assets/studio/meshes/`. The asset lock check does not yet accept the
-  studio's lock, so one put there now fails it.
+- Chosen meshes go to `assets/studio/meshes/`, and the asset lock check takes the studio's mesh
+  lock as their record (see *The asset lock* below).
 - The studio writes chosen clips and manifests into the game. A Godot module reads the manifests
   and scene mixes at runtime.
 - The studio's lock files (model, seed, take, inputs) are the provenance record for its kinds of
@@ -216,7 +216,8 @@ their pose sheets (`prototypes/asset-pipeline-proving.md`, steps 3 and 4).
 
 ## The asset lock [D24, D58]
 
-`assets/lock.json` is the provenance record of everything under `assets/`. It is an object keyed
+`assets/lock.json` is the provenance record of everything under `assets/`, except the meshes
+Content Studio writes, which its own `content-studio/meshes/lock.json` records. `assets/lock.json` is an object keyed
 by asset id, one entry on a line in id order, as Content Studio writes its locks. One entry
 covers every file an asset went through, from concept image to rigged mesh and review sheets.
 
@@ -236,7 +237,8 @@ covers every file an asset went through, from concept image to rigged mesh and r
 `python3 tools/assets/lock.py check` is the provenance check, and `sh tools/check.sh` runs it. It
 fails when:
 
-- a file under `assets/` is in no entry (Godot's `.import` and `.uid` files need none), or in two;
+- a file under `assets/` is in no entry of either lock (Godot's `.import` and `.uid` files and the
+  studio's `assets/studio/meshes/manifest.json` need none), or in two;
 - a locked file is missing, or its bytes are not the ones locked;
 - an entry lacks a field its origin needs;
 - a generated entry names no model, or a model without its `step` and `name`;
@@ -252,7 +254,14 @@ After a file is changed on purpose, `python3 tools/assets/lock.py seal` records 
 the rest of an entry is written by whoever made the asset. A Git LFS pointer answers for its
 file, so the check works in CI, which does not download the large files.
 
-Not covered: `audio/` and other content Content Studio writes, which its own locks record. The
+**The studio's mesh lock** is keyed by mesh id. An entry's `mesh` records the file
+`assets/studio/meshes/<id>.glb` and its `sha`; every model of its `picture` and `mesh` is held to
+the licences above. The studio writes DINOv3's licence as `DINOv3 License`, which is accepted for
+that model. The check only reads this lock, and `seal` leaves it alone. A texture that Godot
+extracts beside a studio mesh on import is not a file the studio wrote, and is not yet accepted.
+
+Not covered: `audio/` and other content Content Studio writes outside `assets/`, which its own
+locks record. The
 entry does not yet record the versions of the tools used (Blender, the TRELLIS port).
 
 ## Style [D14, D93, D97]
