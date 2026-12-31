@@ -1,0 +1,193 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What if you stand in their way? · A person made in Content Studio walks in the game</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>.sc{font-family:system-ui,sans-serif;color:#3f3f46}.sc canvas{display:block;width:100%;height:auto;border-radius:4px;background:#1f2126}.sc .lab{font-size:13px;color:#71717a;margin:12px 0 5px}.sc .now{font-size:14px;margin-top:8px;min-height:40px}.sc ul{margin:10px 0 0;padding-left:18px;font-size:14px;line-height:1.5}</style>
+<script>
+(function(){
+const R=Math.SQRT1_2,S5=Math.sin(50*Math.PI/180),C5=Math.cos(50*Math.PI/180);
+// r = metres right on the screen, a = metres away up the screen
+const W=(r,a)=>[(r-a)*R,(-r-a)*R];
+const BLOCKS=[[-4,-7,1.6,1.6],[7,-6,3.2,1.2],[-9,3,1,1],[8,8,1.2,4],[1,-13,4,1.2],[13,1,2.6,2.6],[-13,-9,1,1],[3,12,2.4,1.2]];
+function view(c,zoom,cx,cz){const g=c.getContext('2d'),s=c.height/16.93*zoom;
+ const P=(x,y,z)=>[c.width/2+(x-cx-(z-cz))*R*s,c.height/2+((x-cx+(z-cz))*R*S5-y*C5)*s];
+ const poly=(pts,f)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fillStyle=f;g.fill()};
+ const line=(a,b,w,col)=>{g.beginPath();g.moveTo(...P(...a));g.lineTo(...P(...b));g.lineWidth=w*s;g.lineCap='round';g.strokeStyle=col;g.stroke()};
+ const ball=(p,r,col)=>{g.beginPath();g.arc(...P(...p),r*s,0,7);g.fillStyle=col;g.fill()};
+ const shade=(x,z,r)=>{const p=P(x,0,z);g.beginPath();g.ellipse(p[0]+r*s*.35,p[1]-r*s*.1,r*s*1.15,r*s*.8,0,0,7);g.fillStyle='rgba(0,0,0,.28)';g.fill()};
+ return{g,s,P,poly,line,ball,shade}}
+const mul=(c,k)=>'rgb('+c.map(v=>Math.min(255,v*k|0)).join(',')+')';
+function box(v,x,z,w,d,h,c){const P=v.P,a=x-w/2,b=x+w/2,e=z-d/2,f=z+d/2;
+ v.poly([P(b,0,e),P(b,h,e),P(b,h,f),P(b,0,f)],mul(c,.62));v.poly([P(a,0,f),P(a,h,f),P(b,h,f),P(b,0,f)],mul(c,.8));v.poly([P(a,h,e),P(b,h,e),P(b,h,f),P(a,h,f)],mul(c,1.1))}
+function capsule(v,o){v.shade(o.x,o.z,.5);const c=o.c;v.line([o.x,.5,o.z],[o.x,1.3,o.z],1,mul(c,.85));v.line([o.x-.12,.55,o.z+.02],[o.x-.12,1.32,o.z+.02],.55,mul(c,1.12));
+ const f=[Math.sin(o.d),Math.cos(o.d)];v.line([o.x+f[0]*.42,1.35,o.z+f[1]*.42],[o.x+f[0]*.62,1.35,o.z+f[1]*.62],.2,'#d8d8e0');blade(v,o,f)}
+function blade(v,o,f){if(o.w==null)return;const a=o.d-o.w,q=[Math.sin(a),Math.cos(a)];v.line([o.x+q[0]*.42,.95,o.z+q[1]*.42],[o.x+q[0]*1.4,1.15,o.z+q[1]*1.4],.13,'#dedeab')}
+function barrel(v,x,z){v.shade(x,z,.4);for(const [y,r,c] of [[.05,.3,'#4a3524'],[.2,.36,'#7a5230'],[.35,.4,'#86593a'],[.5,.4,'#86593a'],[.65,.36,'#7a5230'],[.85,.31,'#6a4629']]){const p=v.P(x,y,z);v.g.beginPath();v.g.ellipse(p[0],p[1],r*v.s,r*v.s*S5,0,0,7);v.g.fillStyle=c;v.g.fill()}
+ for(const y of[.25,.62]){const p=v.P(x,y,z);v.g.beginPath();v.g.ellipse(p[0],p[1],.4*v.s,.4*v.s*S5,0,0.1,3.04);v.g.lineWidth=.06*v.s;v.g.strokeStyle='#3b3d42';v.g.stroke()}
+ const p=v.P(x,.9,z);v.g.beginPath();v.g.ellipse(p[0],p[1],.27*v.s,.27*v.s*S5,0,0,7);v.g.fillStyle='#a4744a';v.g.fill()}
+function person(v,o){const f=[Math.sin(o.d),Math.cos(o.d)],r=[Math.cos(o.d),-Math.sin(o.d)],T=o.t||0,k=o.walk?1:0,ph=o.ph||0;
+ const J=(s,fw,y)=>[o.x+r[0]*s+f[0]*fw,y,o.z+r[1]*s+f[1]*fw];v.shade(o.x,o.z,.38);
+ const bob=k?Math.abs(Math.sin(ph))*.04:Math.sin(T*1.8)*.012;const parts=[];
+ for(const sd of[-1,1]){const sw=k*Math.sin(ph)*sd*.5,bend=k*Math.max(0,Math.cos(ph)*sd)*.8,h=J(sd*.11,0,.9+bob-.02),
+   kn=J(sd*.12,Math.sin(sw)*.42,.9-Math.cos(sw)*.42),an=J(sd*.13,Math.sin(sw)*.42+Math.sin(sw-bend)*.4,Math.max(.08,.9-Math.cos(sw)*.42-Math.cos(sw-bend)*.4)),
+   toe=[an[0]+f[0]*.17,an[1]-.02,an[2]+f[1]*.17];
+  parts.push([[h[0]-2,0,h[2]-2],()=>{v.line(h,kn,.2,'#66727a');v.line(kn,an,.17,'#5a656d');v.line(an,toe,.14,'#24262a')}]);
+  const as=-k*Math.sin(ph)*sd*.55,sh=J(sd*.24,0,1.4+bob),el=J(sd*.31,Math.sin(as)*.27,1.4+bob-.27),ha=J(sd*.3,Math.sin(as)*.27+Math.sin(as+.25)*.26,1.4+bob-.52);
+  parts.push([[sh[0]+r[0]*sd*.2,0,sh[2]+r[1]*sd*.2],()=>{v.line(sh,el,.15,'#5c3a22');v.line(el,ha,.13,'#6b4428');v.ball(ha,.065,'#d3a58a')}])}
+ parts.push([J(0,0,1),()=>{v.line(J(0,0,.85+bob),J(0,0,1.33+bob),.4,'#74492a');v.line(J(-.13,0,1.36+bob),J(.13,0,1.36+bob),.22,'#7d5030')}]);
+ parts.push([J(0,.02,1),()=>{v.ball(J(0,.02,1.66+bob),.15,'#d8ab90');v.ball(J(0,.17,1.64+bob),.035,(f[0]+f[1])>-.3?'#b98568':'#d8ab90');v.ball(J(0,-.03,1.72+bob),.145,'#5a3d28')}]);
+ parts.sort((p,q)=>(p[0][0]+p[0][2])-(q[0][0]+q[0][2])).forEach(p=>p[1]());blade(v,o,f)}
+function draw(c,zoom,cx,cz,acts,hint){const v=view(c,zoom,cx,cz),g=v.g;g.fillStyle='#1f2126';g.fillRect(0,0,c.width,c.height);
+ for(let i=-9;i<9;i++)for(let j=-9;j<9;j++)v.poly([v.P(i*2,0,j*2),v.P(i*2+2.03,0,j*2),v.P(i*2+2.03,0,j*2+2.03),v.P(i*2,0,j*2+2.03)],(i+j)&1?'#8a8e93':'#7a7e83');
+ box(v,-18.25,0,.5,37,1.5,[92,94,100]);box(v,0,-18.25,37,.5,1.5,[92,94,100]);
+ const all=BLOCKS.map(b=>({k:'b',x:b[0],z:b[1],w:b[2],dd:b[3],h:.5,c:[125,117,106]})).concat(acts);
+ all.sort((p,q)=>(p.x+p.z)-(q.x+q.z)).forEach(o=>o.k=='b'?box(v,o.x,o.z,o.w,o.dd,o.h,o.c):o.k=='c'?capsule(v,o):o.k=='r'?barrel(v,o.x,o.z):person(v,o));
+ if(hint){g.font='600 '+c.height*.019+'px system-ui';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle='#fff';['Move: W A S D or left stick','Aim: mouse or right stick (let go of the stick to lock on)','Attack: left mouse button, X or right trigger (hold to keep attacking)'].forEach((t,i)=>{g.strokeText(t,14,24+i*c.height*.026);g.fillText(t,14,24+i*c.height*.026)})}}
+const HERO={k:'c',x:0,z:0,d:Math.PI/4,c:[70,128,204],w:.7},RED={k:'c',x:9,z:-4,d:Math.PI/4,c:[190,62,54],w:.7},MON={k:'c',x:-7,z:8,d:Math.PI/4,c:[120,86,150]},BAR={k:'r',x:-2.5,z:-2.5};
+// walk along points [r,a,pause seconds]; returns x,z,d,walk,ph
+function path(pts,sp,t,turn){let segs=[],T=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];segs.push({s:1,p,q,l:p[2],i});const L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L>.01)segs.push({s:0,p,q,l:L/sp,i})}
+ segs.forEach(s=>T+=s.l);t%=T;const dir=(p,q)=>Math.atan2(((q[0]-p[0])-(q[1]-p[1]))*R,(-(q[0]-p[0])-(q[1]-p[1]))*R);
+ let last=0;for(const s of segs){if(t<s.l){if(s.s){const prev=pts[(s.i+pts.length-1)%pts.length];let d0=dir(prev,s.p),d1=turn==null?dir(s.p,s.q):turn,d2=dir(s.p,s.q);
+   const near=(a,b)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a));const e=Math.min(1,t/.35),e2=Math.max(0,(t-s.l+.35)/.35);let d=d0+(near(d0,d1)-d0)*e;d+=(near(d,d2)-d)*e2;const w=W(s.p[0],s.p[1]);return{x:w[0],z:w[1],d,walk:0}}
+   const u=t/s.l,w=W(s.p[0]+(s.q[0]-s.p[0])*u,s.p[1]+(s.q[1]-s.p[1])*u);return{x:w[0],z:w[1],d:dir(s.p,s.q),walk:1,ph:t*sp*2.6}}t-=s.l}}
+const scenes=[];
+window.HG={W,HERO,RED,MON,BAR,path,person:o=>Object.assign({k:'p'},o),box:(x,z,s,c,h)=>({k:'b',x,z,w:s,dd:s,h:h||s,c}),
+ scene(id,fn,o){scenes.push({id,fn,o:o||{}})}};
+function tick(ms){const t=ms/1000;for(const s of scenes){const m=document.getElementById(s.id);if(!m||!m.offsetParent)continue;const r=s.fn(t);const cam=r.cam||[0,0];draw(m,1,cam[0],cam[1],r.acts,!s.o.nohint);
+ const n=document.getElementById(s.id+'-near');if(n){const f=r.focus||r.acts[0];draw(n,s.o.near||4,f.x-.5,f.z-.5,r.acts)}
+ const l=document.getElementById(s.id+'-now');if(l&&l.textContent!==(r.now||''))l.textContent=r.now||''}requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+})();
+</script>
+
+<script>
+function meet(id,mode){HG.scene(id,t=>{t%=11;const L=(a,b,u)=>a+(b-a)*Math.max(0,Math.min(1,u));
+ const u=t<4?(t-.8)/1:1-(t-6.5)/1,h=HG.W(L(0,-2.5,u),L(0,2.2,u)),there=t>1.8&&t<6.7;
+ let r,a=2.2,walk=1,d=Math.PI*.75,now='They walk by. You step into their way.';
+ if(mode=='stop'){r=t<2.27?-7+1.5*t:t<6.9?-3.6:Math.min(-1,-3.6+1.5*(t-6.9));walk=(t<2.27||t>6.9)&&r<-1;now=t<2.27?now:t<6.9?'They stop and stand. You cannot walk through them either.':'You move off, and they walk on.'}
+ else{r=Math.min(-1,-7+1.5*t);walk=r<-1;if(mode=='through')now=t<2.4?now:t<3.6?'They walk straight through you.':'They walk on.';
+  else{const k=Math.max(0,1-Math.pow((r+2.7)/1.7,2));a=2.2+(1.05*k);d+=r>-4.4&&r<-2.7?.6*(1-Math.abs((r+3.6)/1)):r>=-2.7&&r<-1?-.6*(1-Math.abs((r+1.9)/1)):0;now=t<1.9?now:t<4?'They walk round you.':'They walk on.'}}
+ const w=HG.W(r,a),p=HG.person({x:w[0],z:w[1],d,walk:walk?1:0,ph:t*1.5*2.6,t});
+ return{acts:[p,Object.assign({},HG.HERO,{x:h[0],z:h[1],d:there?-Math.PI*.25:Math.PI/4}),HG.RED,HG.MON,HG.BAR],focus:p,now}},{near:4})}
+</script>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">A person made in Content Studio walks in the game</div>
+<h1 class="ux-heading">What if you stand in their way?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — They stop and stand<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — They walk round you</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="C" id="ux-tab-C" aria-controls="ux-panel-C" aria-selected="false" tabindex="-1">C — Straight through</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — They stop and stand<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">If you never move, they never walk on.</p>
+<p class="ux-why">Recommended: What people expect of a person, and as solid as the barrel is.</p>
+</div>
+<div class="ux-draw">
+<div class="sc"><canvas id="ma" width="1280" height="720"></canvas><div class="now" id="ma-now"></div><div class="lab">Closer</div><canvas id="ma-near" width="1280" height="480"></canvas>
+<ul><li>Enemies walk round them, and they stop for an enemy in their way too.</li><li>Blows, yours or an enemy's, do nothing to them.</li></ul></div>
+<script>meet('ma','stop')</script>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — They walk round you</h2>
+<p class="ux-cost">More work, and they can look lost when you keep stepping in front of them.</p>
+</div>
+<div class="ux-draw">
+<div class="sc"><canvas id="mb" width="1280" height="720"></canvas><div class="now" id="mb-now"></div><div class="lab">Closer</div><canvas id="mb-near" width="1280" height="480"></canvas>
+<ul><li>You cannot walk through them, and enemies walk round them.</li><li>Blows, yours or an enemy's, do nothing to them.</li></ul></div>
+<script>meet('mb','round')</script>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-C" aria-labelledby="ux-tab-C" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">C — Straight through</h2>
+<p class="ux-cost">The two figures stand inside each other, which looks like a fault.</p>
+</div>
+<div class="ux-draw">
+<div class="sc"><canvas id="mc" width="1280" height="720"></canvas><div class="now" id="mc-now"></div><div class="lab">Closer</div><canvas id="mc-near" width="1280" height="480"></canvas>
+<ul><li>They are never in anyone's way, in the fight or out of it.</li><li>Blows, yours or an enemy's, do nothing to them.</li></ul></div>
+<script>meet('mc','through')</script>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
