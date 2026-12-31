@@ -33,8 +33,17 @@ rigged and animated by the batch command. The measurements and findings are in
 - Parts are adventures. Languages are English (source) and Swedish.
 - `content-studio.json` in the repository root names the paths. The studio's own files are in
   `content-studio/`, committed except for its cache.
-- A headless Godot script is the refresh command. It writes the studio's lists from the game's
-  data files, so the game's data stays the one source of what content exists.
+- A headless Godot script is the refresh command, `sh tools/studio/refresh.sh`. It writes the
+  studio's lists from the game's data files into `studio-lists/`, so the game's data stays the one
+  source of what content exists. The lists are committed, and a test fails when one is stale.
+- So far it writes the mesh list only; the other kinds are added when the game has data for them.
+  A mesh's `id` has `-` where the game's has `_`, since the studio takes no `_`. Its `text` is
+  the entry's followed by the style words of D93 (under *Style* below). A bad entry stops the
+  refresh, and the list stays as it was.
+- The project file has a `narration` section and one placeholder part only because the studio's
+  format requires them.
+- Chosen meshes are to go to `assets/studio/meshes/`. The asset lock check does not yet accept the
+  studio's lock, so one put there now fails it.
 - The studio writes chosen clips and manifests into the game. A Godot module reads the manifests
   and scene mixes at runtime.
 - The studio's lock files (model, seed, take, inputs) are the provenance record for its kinds of
@@ -102,7 +111,8 @@ for each in `data/meshes/`, with its `id`, the `text` for its subject, its `kind
 Its `--text` is the entry's `text` followed by the style words of D93 (under *Style* below), which
 are not repeated in an entry: whatever passes an entry to the command adds them. Seeds, triangle
 counts and the texture size are not in the list. `MeshList.read()` (`src/game/mesh_list.gd`) reads it and leaves out a bad entry,
-saying why. Nothing passes an entry to the command yet.
+saying why. The studio is given the list (under *Content Studio* above); nothing passes an entry to
+the command yet.
 
 The steps it runs are these. Each can also be run by itself; the table's last column says what
 each had been run on when the trial closed.

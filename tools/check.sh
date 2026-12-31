@@ -13,10 +13,10 @@ log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
 
 echo "== Format"
-uvx --from "$GDTOOLKIT" gdformat --check src tests prototypes tools/verify
+uvx --from "$GDTOOLKIT" gdformat --check src tests prototypes tools/studio tools/verify
 
 echo "== Lint"
-uvx --from "$GDTOOLKIT" gdlint src tests prototypes tools/verify
+uvx --from "$GDTOOLKIT" gdlint src tests prototypes tools/studio tools/verify
 
 # The tool the verifier plays the game with.
 echo "== Verification tool"

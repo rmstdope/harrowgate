@@ -28,6 +28,8 @@ playable scene exists, that a player can play it from start to finish with eithe
 | `data/`       | Game content as Godot text resources                                        |
 | `assets/`     | Generated art                                                               |
 | `audio/`      | Generated audio, written by Content Studio                                  |
+| `content-studio/` | Content Studio's own files; `content-studio.json` names its paths       |
+| `studio-lists/`   | What the game asks Content Studio to make, written by `tools/studio/`   |
 | `tests/unit/` | GUT unit tests, files named `test_*.gd`                                     |
 | `tools/`      | Development scripts                                                         |
 | `prototypes/` | Experiments whose output is an answer, not kept code. See `docs/prototypes/` |
