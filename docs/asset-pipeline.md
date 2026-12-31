@@ -54,6 +54,8 @@ rigged and animated by the batch command. The measurements and findings are in
   refresh, make pictures, choose one, make meshes from it and choose one, then start the game with
   `sh tools/play.sh`, which imports the new file first. Commit what the studio wrote. In a git
   worktree the studio does not find the TRELLIS port by itself: set `TRELLIS_MAC`.
+  If the chosen mesh was made from another picture than the chosen one, choose that picture too,
+  or the lock and the committed picture name the wrong source.
 - The studio writes chosen clips and manifests into the game. A Godot module reads the manifests
   and scene mixes at runtime.
 - The studio's lock files (model, seed, take, inputs) are the provenance record for its kinds of
