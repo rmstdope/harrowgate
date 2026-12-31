@@ -1,0 +1,30 @@
+class_name MeshDefinition
+extends Resource
+## A mesh the game wants made [D59, D73]: what tools/assets/make_mesh.py is told about it. The
+## style words [D93], seeds, triangle counts and texture size are not the game's to say.
+
+const KINDS: PackedStringArray = ["prop", "humanoid", "creature"]
+
+## The asset's id.
+@export var id: StringName
+## The words for its subject.
+@export var text: String
+@export_enum("prop", "humanoid", "creature") var kind: String = ""
+## In metres.
+@export var height: float
+
+
+## What is wrong with the entry, one line for each field. Empty when it is good. Every field's
+## default is refused, so one that a file leaves out or misspells does not pass.
+func problems() -> PackedStringArray:
+	var found: PackedStringArray = []
+	var allowed: RegEx = RegEx.create_from_string("\\A[a-z0-9_]+\\z")
+	if allowed.search(id) == null:
+		found.append("id must be lower-case letters, digits and underscores, not '%s'" % id)
+	if text.strip_edges().is_empty():
+		found.append("text is empty")
+	if not KINDS.has(kind):
+		found.append("kind must be one of %s, not '%s'" % [", ".join(KINDS), kind])
+	if not (is_finite(height) and height > 0.0):
+		found.append("height must be above 0, not %s" % height)
+	return found

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MeshDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/game/mesh_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"placeholder_barrel"
+text = "A closed wooden barrel with iron hoops"
+kind = "prop"
+height = 0.9
