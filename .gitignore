@@ -30,3 +30,8 @@ __pycache__/
 .claude/worktrees/
 assets/trial/solid/
 assets/**/work/
+
+# Godot writes the texture inside a chosen mesh out beside it on every import. It is made from
+# the GLB, which the studio's lock records, and is not an asset of its own.
+assets/studio/meshes/*.png
+assets/studio/meshes/*.png.import

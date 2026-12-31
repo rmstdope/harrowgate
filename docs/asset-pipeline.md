@@ -50,6 +50,10 @@ rigged and animated by the batch command. The measurements and findings are in
   shown.
 - Chosen meshes go to `assets/studio/meshes/`, and the asset lock check takes the studio's mesh
   lock as their record (see *The asset lock* below).
+- To put a prop in the game: list it in `data/meshes/`, start `content-studio` in the repository,
+  refresh, make pictures, choose one, make meshes from it and choose one, then start the game with
+  `sh tools/play.sh`, which imports the new file first. Commit what the studio wrote. In a git
+  worktree the studio does not find the TRELLIS port by itself: set `TRELLIS_MAC`.
 - The studio writes chosen clips and manifests into the game. A Godot module reads the manifests
   and scene mixes at runtime.
 - The studio's lock files (model, seed, take, inputs) are the provenance record for its kinds of
@@ -253,13 +257,15 @@ the project's own people wrote, such as a bone map.
 
 After a file is changed on purpose, `python3 tools/assets/lock.py seal` records the new bytes;
 the rest of an entry is written by whoever made the asset. A Git LFS pointer answers for its
-file, so the check works in CI, which does not download the large files.
+file, so the check works in CI, which does not download most large files.
 
 **The studio's mesh lock** is keyed by mesh id. An entry's `mesh` records the file
 `assets/studio/meshes/<id>.glb` and its `sha`; every model of its `picture` and `mesh` is held to
 the licences above. The studio writes DINOv3's licence as `DINOv3 License`, which is accepted for
 that model. The check only reads this lock, and `seal` leaves it alone. A texture that Godot
-extracts beside a studio mesh on import is not a file the studio wrote, and is not yet accepted.
+extracts beside a studio mesh on import is made again from the GLB each time, so `.gitignore`
+leaves it out and it needs no record. CI downloads the studio's meshes from LFS, and no other
+large file, so that the tests can open them.
 
 Not covered: `audio/` and other content Content Studio writes outside `assets/`, which its own
 locks record. The entry does not yet record the versions of the tools used (Blender, the TRELLIS

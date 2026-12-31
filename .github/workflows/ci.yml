@@ -23,6 +23,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The tests open the meshes chosen in Content Studio. Only those are downloaded from LFS.
+      - name: Fetch the chosen meshes
+        run: git lfs pull --include="assets/studio/**"
+
       - uses: astral-sh/setup-uv@v10.4.2
 
       - name: Cache Godot
