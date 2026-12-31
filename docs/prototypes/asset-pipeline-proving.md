@@ -748,7 +748,21 @@ What was found:
 
 On D90's count, which asks for four of five usable on the first or second seed: the barrel,
 door and table were usable on the first seed. The torch was usable on the second, after a
-change to the solid step. The chest's second seed is usable only with its hollow end turned
-away, which was not tried in the scene. So it is three without question, four with the change
-to the tool, and the chest is the navigator's to judge. None of the five has been stood in
-the Godot scene.
+change to the solid step. The chest is in doubt on its sheet. So it is three without
+question, four with the change to the tool, and the chest is the navigator's to judge.
+
+### In the scene
+
+`--layout=props` of `game_distance.tscn` stands the six props in two rows at the game's
+camera, the far row turned half way round, with one of the test humanoids beside them for
+size. `assets/trial/review/props.png` is the middle of a 1920 by 1080 picture, enlarged twice.
+
+- Every prop reads as what it is at the game's distance, the torch's thin pole and basket
+  included.
+- The hollow end of the chests does not show as a fault in either turn: at this size it reads
+  as a panel set back in its frame.
+- The first chest's single colour does show. Beside the second chest it has no iron.
+- The door, 2.2 m with its frame, and the table, 0.8 m high and about twice as wide, are large
+  beside the humanoid. Their heights were picked for the test.
+- This is one still picture in one light. Nothing was looked at close, moving or on a dark
+  floor.
