@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MeshDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/game/mesh_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"placeholder_person"
+text = "A person in a plain brown leather jacket, grey trousers and dark boots."
+kind = "humanoid"
+height = 1.8

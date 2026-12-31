@@ -112,3 +112,17 @@ func _write_mesh(file: String, fields: String) -> void:
 
 func _write(file: String, source: String) -> void:
 	FileAccess.open(_dir.path_join(file), FileAccess.WRITE).store_string(source)
+
+
+func test_the_game_asks_for_a_person_as_tall_as_the_hero() -> void:
+	var people: Array = MeshList.read().meshes.filter(
+		func(mesh: MeshDefinition) -> bool: return mesh.id == &"placeholder_person"
+	)
+
+	assert_eq(people.size(), 1)
+	if people.is_empty():
+		return
+	var person: MeshDefinition = people[0]
+	assert_eq(person.kind, "humanoid")
+	assert_eq(person.height, Hero.HEIGHT)
+	assert_eq(person.text, "A person in a plain brown leather jacket, grey trousers and dark boots.")
