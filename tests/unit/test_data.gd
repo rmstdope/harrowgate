@@ -1,7 +1,8 @@
 extends GutTest
 ## Every definition under data/ loads and builds something playable, or is a good mesh entry.
-## Godot drops a misspelt property without a word, leaving its default, so building alone would not catch a broken entry:
-## the names written in each file are checked too. A misspelt skill name is not caught.
+## Godot drops a misspelt property without a word, leaving its default, so building alone would
+## not catch a broken entry: the names written in each file are checked too. A misspelt skill name
+## is not caught.
 
 
 func test_every_definition_under_data_builds() -> void:
