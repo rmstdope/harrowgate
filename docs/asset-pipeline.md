@@ -98,9 +98,10 @@ cleaned but not rigged by the batch command.
 
 Which meshes the game wants is listed in the game, not the studio [D59, D73]: one text resource
 for each in `data/meshes/`, with its `id`, the `text` for its subject, its `kind` and its
-`height` in metres, which are the command's `--id`, `--text`, `--kind` and `--height`. The style
-words of D93 are not repeated in an entry, and seeds, triangle counts and the texture size are not
-in the list. `MeshList.read()` (`src/game/mesh_list.gd`) reads it and leaves out a bad entry,
+`height` in metres. `id`, `kind` and `height` are the command's `--id`, `--kind` and `--height`.
+Its `--text` is the entry's `text` followed by the style words of D93 (under *Style* below), which
+are not repeated in an entry: whatever passes an entry to the command adds them. Seeds, triangle
+counts and the texture size are not in the list. `MeshList.read()` (`src/game/mesh_list.gd`) reads it and leaves out a bad entry,
 saying why. Nothing passes an entry to the command yet.
 
 The steps it runs are these. Each can also be run by itself; the table's last column says what
