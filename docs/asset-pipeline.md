@@ -217,9 +217,10 @@ their pose sheets (`prototypes/asset-pipeline-proving.md`, steps 3 and 4).
 ## The asset lock [D24, D58]
 
 `assets/lock.json` is the provenance record of everything under `assets/`, except the meshes
-Content Studio writes, which its own `content-studio/meshes/lock.json` records. `assets/lock.json` is an object keyed
-by asset id, one entry on a line in id order, as Content Studio writes its locks. One entry
-covers every file an asset went through, from concept image to rigged mesh and review sheets.
+Content Studio writes, which its own `content-studio/meshes/lock.json` records. `assets/lock.json`
+is an object keyed by asset id, one entry on a line in id order, as Content Studio writes its locks.
+One entry covers every file an asset went through, from concept image to rigged mesh and review
+sheets.
 
 | Field     | What it is                                                                        |
 | --------- | --------------------------------------------------------------------------------- |
@@ -261,8 +262,8 @@ that model. The check only reads this lock, and `seal` leaves it alone. A textur
 extracts beside a studio mesh on import is not a file the studio wrote, and is not yet accepted.
 
 Not covered: `audio/` and other content Content Studio writes outside `assets/`, which its own
-locks record. The
-entry does not yet record the versions of the tools used (Blender, the TRELLIS port).
+locks record. The entry does not yet record the versions of the tools used (Blender, the TRELLIS
+port).
 
 ## Style [D14, D93, D97]
 
