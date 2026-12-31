@@ -34,6 +34,10 @@ end of `prototypes/asset-pipeline-trial.md`. It did not answer these:
   were tried and none helped; until one is found, such an asset is judged on its sheet, and
   making its mesh again is the only remedy at hand, itself untried (`prototypes/asset-pipeline-proving.md`, step 2).
 - Rigging anything that is not a humanoid [D54].
+- What to do about the side of a prop that its picture does not show: both test chests have a
+  hollow where the far end should be (`prototypes/asset-pipeline-proving.md`, step 5).
+- Whether the five test props count as D90's four of five; the chest is in doubt
+  (`prototypes/asset-pipeline-proving.md`, step 5).
 - A prop's triangle count, and whether a baked normal map is missed in the game. Step 8 of
   `prototypes/asset-pipeline-proving.md` recommends 1,500 and no normal map; the navigator has
   not chosen [D94].

@@ -22,6 +22,29 @@ FILLED_WHEN = 0.9
 PADDING = 6
 
 
+def enclosed(grid: np.ndarray, lowest: int, width: int) -> np.ndarray:
+    """What the surface encloses once gaps of the given width are closed, standing on the ground.
+
+    Y is up, and `lowest` is the lowest layer in use. A generated mesh that stands on the ground
+    often has no underside, and then nothing inside it is filled: what is left is a thin shell
+    that tears. So the ground is put under it as a slab while the inside is filled, and taken
+    away again. The space under a table stays open, because it is open at the sides.
+    """
+    ball = ndimage.generate_binary_structure(3, 1)
+    slab = width + 1
+    # Room is added on every side, so that the edge of the grid takes nothing from the slab.
+    stood = np.pad(grid[:, lowest:, :], ((slab, slab), (slab, 0), (slab, slab)))
+    closed = ndimage.binary_dilation(stood, ball, iterations=width)
+    # The slab is put in after the thickening: thickened with the rest, it would leave a rim
+    # around the foot.
+    closed[:, :slab, :] = True
+    filled = ndimage.binary_fill_holes(closed)
+    solid = ndimage.binary_erosion(filled, ball, iterations=width)
+    result = np.zeros_like(grid)
+    result[:, lowest:, :] = solid[slab:-slab, slab:, slab:-slab]
+    return result
+
+
 def solidify(source: str, target: str, resolution: int) -> None:
     mesh = trimesh.load(source, force="mesh")
     low = mesh.bounds[0]
@@ -38,12 +61,7 @@ def solidify(source: str, target: str, resolution: int) -> None:
     # thickened, what it encloses is filled, and the thickening is taken off again. While a gap
     # is still open little is left; once the inside fills, the volume jumps and then hardly
     # grows. The smallest width that reaches most of the largest volume is used.
-    ball = ndimage.generate_binary_structure(3, 1)
-    solids = []
-    for width in range(1, MOST_CLOSING + 1):
-        closed = ndimage.binary_dilation(grid, ball, iterations=width)
-        filled = ndimage.binary_fill_holes(closed)
-        solids.append(ndimage.binary_erosion(filled, ball, iterations=width))
+    solids = [enclosed(grid, PADDING, width) for width in range(1, MOST_CLOSING + 1)]
     volumes = [int(candidate.sum()) for candidate in solids]
     closing = next(
         index for index, volume in enumerate(volumes) if volume >= max(volumes) * FILLED_WHEN

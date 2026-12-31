@@ -701,6 +701,54 @@ fault on their pose sheets. The three robes tear in the stress poses, two bulky 
 arms that run into the body, and one slight figure has a bad arm. All twelve walk and stand in
 the scene. Whether they look right is the navigator's to say.
 
-## Step 5
+## Step 5: five props
 
-Not started: five props.
+Five props were made by the batch command, each with the style wording of D93, at 3,000
+triangles and a 512-pixel texture: a chest, a barrel, a door in its frame, a table, and a
+standing torch as the tall thin thing. The chest and the table were drawn in a three-quarter
+view and the others from the front. The subjects are stand-ins written for the test. Each is
+in `assets/trial/props/<prop>_<seed>/`, with its sheet in `sheet_clean.png`.
+
+| Prop | Seed 71 | Seed 72 |
+| ---- | ------- | ------- |
+| Barrel | No fault seen | Not made |
+| Door | No fault seen; it is 2.2 m high and as thick as its frame | Not made |
+| Table | No fault seen | Not made |
+| Chest | One muddy colour all over, and the end the picture does not show is a deep hollow | Wood and iron are told apart; the unseen end is again a hollow |
+| Torch | Stopped at the colour step: the mesh and the picture share 71% of their outlines and 75% is asked for | Lost its base as the tools were; whole after the change below |
+
+What was found:
+
+- **A mesh with no underside was not filled, and tore.** The torch's base came from the mesh
+  model as a shell with nothing underneath, so the solid step filled nothing inside it. The
+  thin shell then came apart from the pole when the solid was turned back into a mesh, and
+  the clean-up keeps one part only. The solid step now puts the ground under the mesh as a
+  slab while it fills the inside and takes it away again. The space under a table stays open,
+  because it is open at the sides. `tools/assets/test_solidify.py` covers a box with no
+  underside and a table. The props above were all made solid and cleaned again with the
+  change, by `--from solid`, and the table, barrel, door and chests show no difference on
+  their sheets. One humanoid was put through it as well and its pose sheet shows none; the
+  twelve humanoids in the repository are as they were made and were not made again.
+- **The side the picture does not show is the mesh model's guess.** Both chests have a deep
+  arched hollow where the far end should be. It is closed, so it is not a hole, but it is
+  wrong. It can be turned away from the camera with `--turn`, or another seed tried; neither
+  was done here. A chest drawn from the front was tried too: it came out a shapeless lump with
+  its bands in the wrong places, and was not kept. A front view tells the mesh model nothing
+  about depth.
+- **The colour step needs the mesh model's own colours to tell the materials apart.** The
+  first chest's generated texture was nearly one dark colour (median 44, 29, 29), so the
+  table from old colour to picture colour had one answer for wood and iron alike, and the
+  chest came out an even grey-brown. The second chest's texture kept them apart and its
+  colours follow the picture.
+- **A thin thing can fail the line-up.** The first torch stopped because too little of its
+  outline was shared with the picture. With so few cells in a pole a small difference in the
+  basket counts for much. The second seed passed. The threshold was not changed.
+- The turn that the colour step finds copes with a three-quarter picture: the chest lined up
+  at 92% and the table at 92%.
+
+On D90's count, which asks for four of five usable on the first or second seed: the barrel,
+door and table were usable on the first seed. The torch was usable on the second, after a
+change to the solid step. The chest's second seed is usable only with its hollow end turned
+away, which was not tried in the scene. So it is three without question, four with the change
+to the tool, and the chest is the navigator's to judge. None of the five has been stood in
+the Godot scene.
