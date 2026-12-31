@@ -24,7 +24,7 @@ func problems() -> PackedStringArray:
 		found.append(
 			"id must be lower-case words and digits joined by one underscore, not '%s'" % id
 		)
-	if text.strip_edges().is_empty():
+	if text.strip_edges().rstrip(".!? ").is_empty():
 		found.append("text is empty")
 	if not KINDS.has(kind):
 		found.append("kind must be one of %s, not '%s'" % [", ".join(KINDS), kind])

@@ -18,4 +18,15 @@ if ! "$GODOT" --headless --import >"$log" 2>&1; then
 	exit 1
 fi
 
-"$GODOT" --headless -s tools/studio/write_lists.gd
+status=0
+"$GODOT" --headless -s tools/studio/write_lists.gd >"$log" 2>&1 || status=$?
+cat "$log"
+if [ "$status" -ne 0 ]; then
+	exit "$status"
+fi
+# Godot exits 0 when a script cannot be loaded or stops on an error, so the script must also have
+# said that it wrote the list.
+if ! grep -q "^Wrote [0-9]* meshes to " "$log"; then
+	echo "The mesh list was not written." >&2
+	exit 1
+fi

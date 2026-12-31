@@ -13,7 +13,7 @@ const STYLE := (
 static func mesh_items(meshes: Array[MeshDefinition]) -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
 	for mesh: MeshDefinition in meshes:
-		var subject: String = mesh.text.strip_edges().rstrip(". ")
+		var subject: String = mesh.text.strip_edges().rstrip(".!? ")
 		var item: Dictionary = {
 			# The studio's ids take "-" and no "_"; the game's take "_" and no "-".
 			"id": String(mesh.id).replace("_", "-"),
@@ -35,10 +35,19 @@ static func text_of(items: Array[Dictionary]) -> String:
 static func write_meshes(list: MeshList, path: String) -> PackedStringArray:
 	if not list.problems.is_empty():
 		return list.problems
-	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	# Written beside the list and moved over it, so a failed write leaves the old one.
+	var part: String = path + ".part"
+	var file: FileAccess = FileAccess.open(part, FileAccess.WRITE)
 	if file == null:
-		return PackedStringArray(
-			["%s: cannot be written (%s)" % [path, error_string(FileAccess.get_open_error())]]
-		)
-	file.store_string(text_of(mesh_items(list.meshes)))
+		return _unwritten(path, FileAccess.get_open_error())
+	var stored: bool = file.store_string(text_of(mesh_items(list.meshes)))
+	file.close()
+	var error: Error = DirAccess.rename_absolute(part, path) if stored else ERR_FILE_CANT_WRITE
+	if error != OK:
+		DirAccess.remove_absolute(part)
+		return _unwritten(path, error)
 	return PackedStringArray()
+
+
+static func _unwritten(path: String, error: Error) -> PackedStringArray:
+	return PackedStringArray(["%s: cannot be written (%s)" % [path, error_string(error)]])

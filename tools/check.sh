@@ -33,6 +33,10 @@ echo "== Decision numbers"
 python3 -m unittest discover -s tools/decisions
 python3 tools/decisions/number.py check
 
+# Content Studio's refresh command must not report a success it did not have.
+echo "== Studio refresh"
+python3 -m unittest discover -s tools/studio
+
 # The import builds the class cache the tests need. Its output is long, so it is shown only when
 # the import fails.
 echo "== Import"
@@ -62,3 +66,8 @@ if ! grep -q "All tests passed" "$log"; then
 	echo "The unit tests did not run: GUT reported no passing run." >&2
 	exit 1
 fi
+
+# The refresh command itself, run for real. It comes after the unit tests, which fail on a stale
+# committed list that this would otherwise rewrite first.
+echo "== Studio lists"
+sh tools/studio/refresh.sh

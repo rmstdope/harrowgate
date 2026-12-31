@@ -45,6 +45,12 @@ func test_words_that_are_only_spaces_are_refused() -> void:
 	_assert_refused(definition, "text")
 
 
+func test_words_that_are_only_punctuation_are_refused() -> void:
+	var definition: MeshDefinition = _definition()
+	definition.text = " . "
+	_assert_refused(definition, "text")
+
+
 func test_an_unknown_kind_is_refused() -> void:
 	var definition: MeshDefinition = _definition()
 	definition.kind = "building"

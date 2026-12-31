@@ -29,7 +29,7 @@ func test_an_item_names_the_mesh_as_the_studio_spells_ids() -> void:
 
 
 func test_an_item_s_words_are_followed_by_the_style_words() -> void:
-	for words: String in ["A chest", "A chest.", "A chest.  \n"]:
+	for words: String in ["A chest", "A chest.", "A chest.  \n", "A chest!", "A chest?"]:
 		var item: Dictionary = StudioListsScript.mesh_items([_mesh(&"chest", words)])[0]
 
 		assert_eq(item["text"], "A chest. " + STYLE, words)

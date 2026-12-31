@@ -258,7 +258,8 @@ wording: the navigator keeps them for now and has not yet approved the look [D93
 > Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified
 > forms, large simple shapes, lineless, soft ambient light, no cast shadow.
 
-The batch command does not add them; whoever writes the prompt does.
+The batch command does not add them; whoever writes the prompt does, and Content Studio's refresh
+adds them to each mesh it lists (`STYLE` in `tools/studio/studio_lists.gd`, changed with these words).
 
 ## Open
 
