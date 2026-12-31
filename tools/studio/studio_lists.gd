@@ -15,8 +15,7 @@ static func mesh_items(meshes: Array[MeshDefinition]) -> Array[Dictionary]:
 	for mesh: MeshDefinition in meshes:
 		var subject: String = mesh.text.strip_edges().rstrip(".!? ")
 		var item: Dictionary = {
-			# The studio's ids take "-" and no "_"; the game's take "_" and no "-".
-			"id": String(mesh.id).replace("_", "-"),
+			"id": MeshDefinition.studio_id(mesh.id),
 			"text": "%s. %s" % [subject, STYLE],
 			"kind": mesh.kind,
 			"height": mesh.height,

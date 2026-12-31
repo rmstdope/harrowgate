@@ -77,3 +77,7 @@ func _definition() -> MeshDefinition:
 	definition.kind = "prop"
 	definition.height = 0.5
 	return definition
+
+
+func test_the_studio_spells_an_id_with_hyphens() -> void:
+	assert_eq(MeshDefinition.studio_id(&"oak_iron_chest"), "oak-iron-chest")
