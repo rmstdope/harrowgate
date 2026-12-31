@@ -61,7 +61,7 @@ characters. Generic townsfolk and combat chatter are text and non-verbal sounds.
 Concept sheets for the mesh step, item and ability icons, portraits, the world map, event
 illustrations, Steam store art.
 
-## 3D pipeline [D53, D58, D85]
+## 3D pipeline [D53, D58, D85, D97]
 
 One command runs the whole chain for one asset, unattended, and writes its lock entry:
 
@@ -144,7 +144,8 @@ Rules for each step:
   the bake reads. The
   budget is a 512-pixel texture for every asset and 6,000 triangles for a humanoid or a creature
   [D94], and the batch command follows it; a prop has 1,500 [D98]. The test props of the proving were made at 3,000.
-  One humanoid has been rigged at 6,000.
+  Thirteen humanoids have been rigged at 6,000. To make one of the test props again as it
+  was, pass `--triangles 3000`.
 - **Rig.** One skeleton for every humanoid: 22 bones named as Godot's humanoid profile names
   them, no fingers and no face. Joints are found from the mesh's shape; where clothes hide the
   shape (shoulders under sleeves) they are placed by proportion. The weights are Blender's
@@ -184,8 +185,9 @@ plays. It is not in the batch command, and there is no animation set for it. See
 Excluded: Tencent Hunyuan3D and HY-Motion (licence does not apply in the EU), every FLUX variant
 other than klein 4B (non-commercial), and RMBG-2.0 (non-commercial).
 
-Fallback if the rigging pass rate turns out poor: an ML rigging model on a rented NVIDIA GPU
-[D53]. Twelve test humanoids were all rigged without it; six of them show no fault on
+The fallback for a poor rigging pass rate, an ML rigging model on a rented NVIDIA GPU [D53],
+was not needed [D97] and has not been tried; it stays the fallback. Twelve test humanoids were
+all rigged without it; six of them show no fault on
 their pose sheets (`prototypes/asset-pipeline-proving.md`, steps 3 and 4).
 
 ## The asset lock [D24, D58]

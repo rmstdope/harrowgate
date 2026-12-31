@@ -838,8 +838,9 @@ Its move into Content Studio [D58] starts. This replaces the hold in D85.
   "for now".
 - Everything was made by the batch command.
 
-Why: the conditions of D90 were the navigator's to judge, and they were judged on the pose
-sheets and on pictures from the game's camera. The faults that were accepted are written in
+Why: the conditions of D90 were the navigator's to judge. The pose sheets and pictures from the
+game's camera were what was put before the navigator, who accepted all of it in one answer. The
+faults that were accepted are written in
 steps 3 to 5 of `prototypes/asset-pipeline-proving.md`: robes that tear in the stress poses,
 arms that run into a bulky body, one bad arm, and props none of which is without a fault. Two
 tools were changed while proving, the rig for a robe and the solid step for a mesh with no
@@ -847,12 +848,12 @@ underside. What is still open is in `open-questions.md` and moves with the pipel
 
 ### D98. A prop has 1,500 triangles and no normal map
 
-A prop is made with 1,500 triangles, and no asset gets a baked normal map. This settles what
-D94 left open.
+A prop is made with 1,500 triangles, and no asset gets a baked normal map. This settles the
+count D94 left open, and the open question of the normal map.
 
 Why: step 8 of `prototypes/asset-pipeline-proving.md` recommends both from what is seen at the
-game's camera. It was measured on the trial's chest and barrel. The five props of step 5 were
-made at 3,000 and have not been made again at 1,500.
+game's camera. It was measured on copies of the trial's chest and barrel reduced after the clean-up; no prop
+has been through the pipeline at 1,500. The five props of step 5 were made at 3,000.
 
 ### D99. The side of a prop its picture does not show is handled per asset
 
@@ -861,7 +862,8 @@ so that the side faces away from the camera, or made again with another seed. Th
 gets no step for it.
 
 Why: at the game's distance the hollow end of the test chests did not show as a fault, and the
-camera is fixed [D14]. A second picture of the far side would need a mesh model that takes
-several pictures, which this one was not run as. This was the recommendation of the session
-that ran the proving; neither remedy was tried there.
+camera is fixed [D14]. The navigator was asked what to do about such a side without being given
+a recommendation, and answered "go with your recommendations" for everything open at once. This
+entry is what the session that ran the proving then recommended, so it was not put to the
+navigator by itself. Neither remedy has been tried.
 

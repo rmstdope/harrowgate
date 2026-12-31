@@ -2,8 +2,8 @@
 
 The work D90 asks for before the 3D pipeline moves into Content Studio. The pipeline itself is
 described in `../asset-pipeline.md`; what the earlier trial found is in
-`asset-pipeline-trial.md`. This file is the record of the proving, step by step. It is in
-progress.
+`asset-pipeline-trial.md`. This file is the record of the proving, step by step. It is
+closed: the result is at the end [D97].
 
 ## What "proven" means [D90]
 
@@ -257,7 +257,8 @@ The warrior, the chest, the monster and the wolf were not remade.
 
 ## Step 2: style
 
-The navigator keeps this wording for now and may come back to it [D93].
+The navigator keeps this wording for now and may come back to it [D93]. It has since been
+approved [D97].
 
 **Describing the picture as a 3D render removes the ink outlines.** Several wordings were tried
 on the guard's picture. The one used for the two assets below is:
@@ -279,8 +280,8 @@ Findings:
 - **A pale ground shadow passes the cut-out**, though the words ask for none, and the mesh model
   builds a white slab under the feet from it. The cut-out has to remove it. It does now: see
   below.
-- The look is quite clay-like. The navigator keeps it for now; whether it is the look in D14 is
-  still open [D93].
+- The look is quite clay-like. The navigator keeps it for now; whether it is the look in D14 was
+  still open then [D93], and has since been approved [D97].
 - The guard's colours are the fault in the reference comparison above: its surface median is
   55, 26, 8 before the colour step and 192, 112, 33 after, against 128, 129, 93 in the picture.
   On 27% of the surface a colour would pass full and was paled, against about 5% on the first
@@ -625,7 +626,8 @@ on Blender's sheets. It was also looked at on the dark floor; that picture is no
 ### Recommendations
 
 The navigator has since chosen a 512-pixel texture for every asset and 6,000 triangles for a
-character [D94]. The rest is still for the navigator to decide.
+character [D94], and 1,500 triangles for a prop with no normal map [D98]. The lighting and a smaller
+texture for a prop are still for the navigator to decide.
 
 - **Texture: 512 for a humanoid or a monster, 256 for a prop.** (The navigator chose 512 for
   every asset [D94].) 256 already gives the same
@@ -765,79 +767,6 @@ and the door came out on the first seed with small faults only, and the table wi
 under its feet. The torch came out on the second, after a change to the solid step, with a
 lump in its basket. The chest is in doubt on its sheet. None is without a fault, and which
 of them are usable is the navigator's to judge.
-
-### In the scene
-
-`assets/trial/review/twelve_walk.png` and `twelve_idle.png`: the middle of a 1920 x 1080
-picture from `game_distance.tscn` with `--layout=twelve`, enlarged twice, a body in each column
-and a seed in each row, with the shared library's `Walk` and `Idle`.
-
-- All twelve play both animations through the shared skeleton, with nothing set by hand.
-- Each kind of body can be told from the others at the game's distance.
-- The robed figures walk without the tears of the stress poses; at this distance the robe
-  reads as a robe. No animation with a longer stride than the walk was looked at.
-- The library's `Idle` stands with the legs apart and the arms away from the body, so several
-  figures hold an arm out in that picture. The slight figure of seed 61 holds one arm up and
-  back in both: the fault its pose sheet shows. Whether the others' arms are right cannot be
-  told from a still.
-- Only one moment of each animation was looked at, in a still picture. They were not watched
-  moving.
-- The robed figures all came out with the hood up, though the wording asks for it down.
-
-So on the numbers: nine ran through without the change and twelve with it, and six show no
-fault on their pose sheets. The three robes tear in the stress poses, two bulky figures have
-arms that run into the body, and one slight figure has a bad arm. All twelve walk and stand in
-the scene. Whether they look right is the navigator's to say.
-
-## Step 5: five props
-
-Five props were made by the batch command, each with the style wording of D93, at 3,000
-triangles and a 512-pixel texture: a chest, a barrel, a door in its frame, a table, and a
-standing torch as the tall thin thing. The chest and the table were drawn in a three-quarter
-view and the others from the front. The subjects are stand-ins written for the test. Each is
-in `assets/trial/props/<prop>_<seed>/`, with its sheet in `sheet_clean.png`.
-
-| Prop | Seed 71 | Seed 72 |
-| ---- | ------- | ------- |
-| Barrel | No fault seen | Not made |
-| Door | No fault seen; it is 2.2 m high and as thick as its frame | Not made |
-| Table | No fault seen | Not made |
-| Chest | One muddy colour all over, and the end the picture does not show is a deep hollow | Wood and iron are told apart; the unseen end is again a hollow |
-| Torch | Stopped at the colour step: the mesh and the picture share 71% of their outlines and 75% is asked for | Lost its base as the tools were; whole after the change below |
-
-What was found:
-
-- **A mesh with no underside was not filled, and tore.** The torch's base came from the mesh
-  model as a shell with nothing underneath, so the solid step filled nothing inside it. The
-  thin shell then came apart from the pole when the solid was turned back into a mesh, and
-  the clean-up keeps one part only. The solid step now puts the ground under the mesh as a
-  slab while it fills the inside and takes it away again. The space under a table stays open,
-  because it is open at the sides. `tools/assets/test_solidify.py` covers a box with no
-  underside and a table. The props above were all made solid and cleaned again with the
-  change, by `--from solid`, and the table, barrel, door and chests show no difference on
-  their sheets. One humanoid was put through it as well and its pose sheet shows none; the
-  twelve humanoids in the repository are as they were made and were not made again.
-- **The side the picture does not show is the mesh model's guess.** Both chests have a deep
-  arched hollow where the far end should be. It is closed, so it is not a hole, but it is
-  wrong. It can be turned away from the camera with `--turn`, or another seed tried; neither
-  was done here. A chest drawn from the front was tried too: it came out a shapeless lump with
-  its bands in the wrong places, and was not kept. A front view tells the mesh model nothing
-  about depth.
-- **The colour step needs the mesh model's own colours to tell the materials apart.** The
-  first chest's generated texture was nearly one dark colour (median 44, 29, 29), so the
-  table from old colour to picture colour had one answer for wood and iron alike, and the
-  chest came out an even grey-brown. The second chest's texture kept them apart and its
-  colours follow the picture.
-- **A thin thing can fail the line-up.** The first torch stopped because too little of its
-  outline was shared with the picture. With so few cells in a pole a small difference in the
-  basket counts for much. The second seed passed. The threshold was not changed.
-- The turn that the colour step finds copes with a three-quarter picture: the chest lined up
-  at 92% and the table at 92%.
-
-On D90's count, which asks for four of five usable on the first or second seed: the barrel,
-door and table were usable on the first seed. The torch was usable on the second, after a
-change to the solid step. The chest is in doubt on its sheet. So it is three without
-question, four with the change to the tool, and the chest is the navigator's to judge.
 
 ### In the scene
 
