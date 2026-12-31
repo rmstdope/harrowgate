@@ -1,7 +1,8 @@
 """The asset lock: what every file under assets/ was made from, and the check that reads it.
 
 assets/lock.json is an object keyed by asset id, one entry on a line. Its fields are described
-in docs/asset-pipeline.md.
+in docs/asset-pipeline.md. The meshes Content Studio writes are recorded in its own lock
+instead, which the check reads and never writes.
 
 Usage: python3 tools/assets/lock.py check    every asset has a valid entry; exits 1 if not
        python3 tools/assets/lock.py seal     records the bytes of every locked file as they are
@@ -20,6 +21,13 @@ TRIAL_FOLDER = "assets/trial/"
 # Licences a model or a source may have. Changing this list is a decision, not a fix.
 # The second group holds the recorded exceptions: DINOv3-License is D83 in docs/decisions.md.
 ALLOWED_LICENCES = ("MIT", "Apache-2.0", "CC0-1.0") + ("DINOv3-License",)
+# Content Studio's record of its meshes, and where content-studio.json has it write them.
+STUDIO_LOCK = "content-studio/meshes/lock.json"
+STUDIO_MESHES = "assets/studio/meshes/"
+# The studio's index of what is chosen. It is a record, not an asset, and has no checksum.
+STUDIO_MANIFEST = STUDIO_MESHES + "manifest.json"
+# The studio's own spelling of an allowed licence, for the one model it was allowed for [D83].
+STUDIO_SPELLINGS = (("DINOv3", "DINOv3 License"),)
 ORIGINS = ("generated", "sourced", "written")
 # Files Godot writes beside an asset. They are not assets.
 NOT_ASSETS = (".import", ".uid")
@@ -68,29 +76,80 @@ def entry_problems(name: str, entry: dict) -> list[str]:
     return found
 
 
+def studio_record_problems(name: str, record: dict) -> list[str]:
+    """What is wrong with the models a studio record, a picture or a mesh, was made with."""
+    models = record.get("models")
+    if not isinstance(models, list) or not models:
+        return ["%s: names no model" % name]
+    found = []
+    for model in models:
+        if not isinstance(model, dict) or "name" not in model:
+            found.append("%s: a model has no name" % name)
+            continue
+        used = (model["name"], model.get("licence"))
+        if used[1] not in ALLOWED_LICENCES and used not in STUDIO_SPELLINGS:
+            found.append("%s: licence %s of %s is not allowed" % (name, used[1], used[0]))
+    return found
+
+
+def read_studio(root: pathlib.Path) -> tuple[list[str], list[tuple[str, dict]]]:
+    """What is wrong with the studio's lock, and each mesh file it records with its record."""
+    path = root / STUDIO_LOCK
+    if not path.exists():
+        return [], []
+    try:
+        entries = json.loads(path.read_text())
+    except ValueError:
+        entries = None
+    if not isinstance(entries, dict):
+        return ["%s: cannot be read" % STUDIO_LOCK], []
+    found: list[str] = []
+    meshes: list[tuple[str, dict]] = []
+    for mesh_id in sorted(entries):
+        name = "studio %s" % mesh_id
+        entry = entries[mesh_id]
+        parts = [p for p in ("picture", "mesh") if isinstance(entry, dict) and p in entry]
+        if not parts:
+            found.append("%s: names neither a picture nor a mesh" % name)
+        for part in parts:
+            if not isinstance(entry[part], dict):
+                found.append("%s: its %s is not a record" % (name, part))
+                continue
+            found += studio_record_problems(name, entry[part])
+            if part == "mesh":
+                saved = {"file": STUDIO_MESHES + mesh_id + ".glb", "sha": entry[part].get("sha")}
+                meshes.append((name, saved))
+    return found, meshes
+
+
 def check(root: pathlib.Path, files: list[str]) -> list[str]:
     """Everything wrong with the lock, given the files that are in the repository."""
     entries = read(root)
     found: list[str] = []
     owner: dict[str, str] = {}
+    locked: list[tuple[str, dict]] = []
     for name in sorted(entries):
         entry = entries[name]
         found += entry_problems(name, entry)
         for saved in entry.get("saved", []):
-            file = saved["file"]
-            if file in owner:
-                found.append("%s: locked twice (%s and %s)" % (file, owner[file], name))
-                continue
-            owner[file] = name
-            if entry.get("trial") and not file.startswith(TRIAL_FOLDER):
-                found.append("%s: a trial asset (%s) outside %s" % (file, name, TRIAL_FOLDER))
-            path = root / file
-            if not path.is_file():
-                found.append("%s: locked (%s) but not there" % (file, name))
-            elif sha_of(path) != saved["sha"]:
-                found.append("%s: its bytes are not the ones locked (%s)" % (file, name))
+            locked.append((name, saved))
+            if entry.get("trial") and not saved["file"].startswith(TRIAL_FOLDER):
+                found.append("%s: a trial asset (%s) outside %s" % (saved["file"], name, TRIAL_FOLDER))
+    studio_problems, studio_meshes = read_studio(root)
+    found += studio_problems
+    for name, saved in locked + studio_meshes:
+        file = saved["file"]
+        if file in owner:
+            found.append("%s: locked twice (%s and %s)" % (file, owner[file], name))
+            continue
+        owner[file] = name
+        path = root / file
+        if not path.is_file():
+            found.append("%s: locked (%s) but not there" % (file, name))
+        elif sha_of(path) != saved["sha"]:
+            found.append("%s: its bytes are not the ones locked (%s)" % (file, name))
     for file in files:
-        if file == LOCK or file.endswith(NOT_ASSETS) or not file.startswith(FOLDER):
+        if file in (LOCK, STUDIO_MANIFEST) or file.endswith(NOT_ASSETS) or not file.startswith(FOLDER):
             continue
         if file not in owner:
             found.append("%s: no lock entry" % file)

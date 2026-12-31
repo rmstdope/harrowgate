@@ -27,6 +27,15 @@ SOURCED = {
 }
 
 
+# A mesh's entry as Content Studio writes it, DINOv3's licence in its spelling.
+STUDIO_PICTURE = {"models": [{"name": "FLUX.2 klein", "licence": "Apache-2.0"}], "sha": "0" * 64}
+STUDIO_MODELS = [
+    {"name": "TRELLIS.2", "licence": "MIT"},
+    {"name": "DINOv3", "licence": "DINOv3 License"},
+]
+CHEST = "assets/studio/meshes/oak-chest.glb"
+
+
 class LockCheck(unittest.TestCase):
     def setUp(self) -> None:
         self.folder = tempfile.TemporaryDirectory()
@@ -173,6 +182,96 @@ class LockCheck(unittest.TestCase):
         self.assertEqual(lock.check(self.root, ["assets/warrior.glb"]), [])
         text = (self.root / lock.LOCK).read_text()
         self.assertEqual(len(text.splitlines()), 3, "one entry on a line of its own")
+
+    def studio(self, text: str | dict) -> None:
+        path = self.root / lock.STUDIO_LOCK
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text if isinstance(text, str) else json.dumps(text))
+
+    def chest(self, models: list = STUDIO_MODELS) -> dict:
+        saved = self.put(CHEST)
+        return {"picture": STUDIO_PICTURE, "mesh": {"models": models, "sha": saved["sha"]}}
+
+    def test_a_mesh_in_the_studio_lock_passes(self) -> None:
+        self.studio({"oak-chest": self.chest()})
+        self.assertEqual(self.problems({}), [])
+
+    def test_a_studio_mesh_with_changed_bytes_is_reported(self) -> None:
+        self.studio({"oak-chest": self.chest()})
+        (self.root / CHEST).write_bytes(b"other")
+        expected = "%s: its bytes are not the ones locked (studio oak-chest)" % CHEST
+        self.assertEqual(self.problems({}), [expected])
+
+    def test_a_studio_mesh_that_is_not_there_is_reported(self) -> None:
+        self.studio({"oak-chest": self.chest()})
+        (self.root / CHEST).unlink()
+        expected = "%s: locked (studio oak-chest) but not there" % CHEST
+        self.assertEqual(self.problems({}), [expected])
+
+    def test_a_studio_git_lfs_pointer_stands_for_its_file(self) -> None:
+        entry = self.chest()
+        entry["mesh"]["sha"] = "ab" * 32
+        pointer = "version https://git-lfs.github.com/spec/v1\noid sha256:%s\nsize 9\n" % ("ab" * 32)
+        self.put(CHEST, pointer.encode())
+        self.studio({"oak-chest": entry})
+        self.assertEqual(self.problems({}), [])
+
+    def test_a_file_in_neither_lock_is_reported(self) -> None:
+        self.studio({"oak-chest": self.chest()})
+        self.put("assets/studio/meshes/stray.glb")
+        self.assertEqual(self.problems({}), ["assets/studio/meshes/stray.glb: no lock entry"])
+
+    def test_a_studio_entry_with_only_a_picture_covers_no_mesh(self) -> None:
+        self.put(CHEST)
+        self.studio({"oak-chest": {"picture": STUDIO_PICTURE}})
+        self.assertEqual(self.problems({}), ["%s: no lock entry" % CHEST])
+
+    def test_a_mesh_in_both_locks_is_reported(self) -> None:
+        self.studio({"oak-chest": self.chest()})
+        saved = self.put(CHEST)
+        found = self.problems({"chest": self.entry(GENERATED, saved)})
+        self.assertEqual(found, ["%s: locked twice (chest and studio oak-chest)" % CHEST])
+
+    def test_the_studio_manifest_needs_no_entry(self) -> None:
+        self.put("assets/studio/meshes/manifest.json")
+        self.assertEqual(self.problems({}), [])
+
+    def test_a_manifest_elsewhere_needs_an_entry(self) -> None:
+        self.put("assets/manifest.json")
+        self.assertEqual(self.problems({}), ["assets/manifest.json: no lock entry"])
+
+    def test_the_studio_models_are_held_to_the_allowed_list(self) -> None:
+        bad = [{"name": "Some model", "licence": "CC-BY-NC-4.0"}]
+        entry = self.chest(bad)
+        entry["picture"] = {"models": bad}
+        self.studio({"oak-chest": entry})
+        refused = "studio oak-chest: licence CC-BY-NC-4.0 of Some model is not allowed"
+        self.assertEqual(self.problems({}), [refused, refused])
+
+    def test_the_studio_spelling_of_the_dinov3_licence_is_for_dinov3_only(self) -> None:
+        self.studio({"oak-chest": self.chest([{"name": "Other", "licence": "DINOv3 License"}])})
+        refused = "studio oak-chest: licence DINOv3 License of Other is not allowed"
+        self.assertEqual(self.problems({}), [refused])
+
+    def test_a_studio_record_without_models_is_refused(self) -> None:
+        self.studio({"oak-chest": self.chest([])})
+        self.assertEqual(self.problems({}), ["studio oak-chest: names no model"])
+
+    def test_a_broken_studio_lock_or_entry_is_reported(self) -> None:
+        self.studio("{ nonsense")
+        self.assertEqual(self.problems({}), ["%s: cannot be read" % lock.STUDIO_LOCK])
+        self.studio("[]")
+        self.assertEqual(self.problems({}), ["%s: cannot be read" % lock.STUDIO_LOCK])
+        self.studio({"a": [], "b": {}, "c": {"mesh": "x"}, "d": {"picture": {"models": ["x"]}}})
+        self.assertEqual(
+            self.problems({}),
+            [
+                "studio a: names neither a picture nor a mesh",
+                "studio b: names neither a picture nor a mesh",
+                "studio c: its mesh is not a record",
+                "studio d: a model has no name",
+            ],
+        )
 
 
 if __name__ == "__main__":
