@@ -84,7 +84,7 @@ class Planning(unittest.TestCase):
         self.assertEqual(make_mesh.changed_since(before, job(), "clean", order), [])
 
     def test_a_kind_has_its_own_triangle_count_unless_one_is_given(self) -> None:
-        self.assertEqual(job().triangle_count(), 3000)
+        self.assertEqual(job().triangle_count(), 1500)
         self.assertEqual(job(kind="humanoid").triangle_count(), 6000)
         self.assertEqual(job(kind="creature").triangle_count(), 6000)
         self.assertEqual(job(triangles=500).triangle_count(), 500)
@@ -141,7 +141,7 @@ class Recording(unittest.TestCase):
         self.assertEqual(entry["take"], 2)
         self.assertEqual(entry["inputs"]["text"], "A wooden chest.")
         self.assertEqual(
-            entry["inputs"]["clean"], {"height": 0.7, "triangles": 3000, "turn": 0.0, "texture": 512}
+            entry["inputs"]["clean"], {"height": 0.7, "triangles": 1500, "turn": 0.0, "texture": 512}
         )
         self.assertNotIn("rig", entry["inputs"])
         self.assertEqual([model["step"] for model in entry["models"]], ["concept", "mesh", "mesh"])

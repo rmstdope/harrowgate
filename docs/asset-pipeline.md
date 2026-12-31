@@ -2,9 +2,9 @@
 
 Reasons are in `decisions.md` (numbers in brackets). Licence evidence is in
 `research/ai-asset-licences.md`; the rigging design is in `research/blender-agent-rigging.md`.
-The 3D steps are the ones the D51 trial arrived at [D85], and are being proven before they move
-into Content Studio [D90]. Three humanoids have been through all of
-them; props and one monster have gone as far as clean-up and import. Only a humanoid is
+The 3D steps are the ones the D51 trial arrived at [D85]. They are proven [D97], and their move
+into Content Studio is starting [D58]; until it is done they run from `tools/` here. Fifteen
+humanoids have been through all of them; props and one monster have gone as far as clean-up and import. Only a humanoid is
 rigged and animated by the batch command. The measurements and findings are in
 `prototypes/asset-pipeline-trial.md` for the trial and in
 `prototypes/asset-pipeline-proving.md` for what has been made since.
@@ -70,7 +70,7 @@ characters. Generic townsfolk and combat chatter are text and non-verbal sounds.
 Concept sheets for the mesh step, item and ability icons, portraits, the world map, event
 illustrations, Steam store art.
 
-## 3D pipeline [D53, D58, D85]
+## 3D pipeline [D53, D58, D85, D97]
 
 One command runs the whole chain for one asset, unattended, and writes its lock entry:
 
@@ -161,8 +161,9 @@ Rules for each step:
   generated material's metallic value is taken out before the bake, because it dims the colour
   the bake reads. The
   budget is a 512-pixel texture for every asset and 6,000 triangles for a humanoid or a creature
-  [D94], and the batch command follows it; a prop's count is not decided and stays at 3,000.
-  One humanoid has been rigged at 6,000.
+  [D94], and the batch command follows it; a prop has 1,500 [D98]. The test props of the proving were made at 3,000.
+  Thirteen humanoids have been rigged at 6,000. To make one of the test props again as it
+  was, pass `--triangles 3000`.
 - **Rig.** One skeleton for every humanoid: 22 bones named as Godot's humanoid profile names
   them, no fingers and no face. Joints are found from the mesh's shape; where clothes hide the
   shape (shoulders under sleeves) they are placed by proportion. The weights are Blender's
@@ -202,8 +203,9 @@ plays. It is not in the batch command, and there is no animation set for it. See
 Excluded: Tencent Hunyuan3D and HY-Motion (licence does not apply in the EU), every FLUX variant
 other than klein 4B (non-commercial), and RMBG-2.0 (non-commercial).
 
-Fallback if the rigging pass rate turns out poor: an ML rigging model on a rented NVIDIA GPU
-[D53]. Twelve test humanoids were all rigged without it; six of them show no fault on
+The fallback for a poor rigging pass rate, an ML rigging model on a rented NVIDIA GPU [D53],
+was not needed [D97] and has not been tried; it stays the fallback. Twelve test humanoids were
+all rigged without it; six of them show no fault on
 their pose sheets (`prototypes/asset-pipeline-proving.md`, steps 3 and 4).
 
 ## The asset lock [D24, D58]
@@ -247,13 +249,13 @@ file, so the check works in CI, which does not download the large files.
 Not covered: `audio/` and other content Content Studio writes, which its own locks record. The
 entry does not yet record the versions of the tools used (Blender, the TRELLIS port).
 
-## Style [D14, D93]
+## Style [D14, D93, D97]
 
 Stylised, low-detail 3D with hand-painted-looking textures, viewed from a distant fixed camera.
 
 A concept picture is asked for as a render of a 3D model, which keeps the image model from
-drawing ink outlines. These words follow the words for the subject. They are the working
-wording: the navigator keeps them for now and has not yet approved the look [D93]:
+drawing ink outlines. These words follow the words for the subject. The navigator has
+approved them as the way to get the look [D97]:
 
 > Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified
 > forms, large simple shapes, lineless, soft ambient light, no cast shadow.
@@ -263,7 +265,6 @@ adds them to each mesh it lists (`STYLE` in `tools/studio/studio_lists.gd`, chan
 
 ## Open
 
-The list is under "Left open by the asset pipeline trial" in `open-questions.md`. In short: whether
-the twelve test humanoids are accepted, the approval of the look, other body types and a prop's
-triangle count.
-They are being worked through in `prototypes/asset-pipeline-proving.md` [D90].
+The list is under "Left open by the asset pipeline trial" in `open-questions.md`. In short: how a
+robe should move, the monster's dark patches, narrow bands of colour, and other body types.
+A side of a prop that its picture does not show is handled per asset [D99].
