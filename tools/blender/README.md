@@ -1,7 +1,8 @@
 # Blender scripts
 
-Headless Blender Python scripts of the asset pipeline. What each does and how the steps fit
-together is in `docs/asset-pipeline.md`; each script's first lines give its usage.
+The quadruped rigging experiment, `rig_quadruped.py`, and `sheet.py`, which renders its review
+sheet. The mesh pipeline's Blender scripts are in Content Studio (`docs/asset-pipeline.md`).
+Each script's first lines give its usage.
 
 ## Licence
 

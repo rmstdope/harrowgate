@@ -867,3 +867,19 @@ a recommendation, and answered "go with your recommendations" for everything ope
 entry is what the session that ran the proving then recommended, so it was not put to the
 navigator by itself. Neither remedy has been tried.
 
+## Round 18: meshes move into Content Studio (2027-01-01)
+
+### D100. Meshes are made only in Content Studio
+
+The move of D58 is done for meshes. The pipeline's scripts that Content Studio took over are
+removed from `tools/`: the batch command, the cut-out, the mesh wrapper, the colour and solid
+steps, and the Blender scripts for clean-up, views and the humanoid rig. A mesh is made on the
+studio's Meshes page. What the game keeps is its own side: the list of meshes it wants, the
+refresh command, the bone map written at import, and the asset lock check. The quadruped
+experiment (`tools/blender/rig_quadruped.py` and `sheet.py`) did not move and stays, so D55 and
+D86 still apply to it.
+
+Why: a prop and a humanoid made in the studio stand in the game, so the scripts here were a
+second way to do the same thing, no longer the one kept up, and their description was out of
+date. The trial and proving documents name them as they were; git history has the files.
+

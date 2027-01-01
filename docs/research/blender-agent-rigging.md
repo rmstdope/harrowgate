@@ -2,6 +2,8 @@
 
 Researched 2026-12-29. Not legal advice.
 
+The humanoid rig built from this now lives in Content Studio, as `blender/rig_humanoid.py` [D100].
+
 Question: TRELLIS.2 produces GLB meshes with messy topology, often one fused mesh, not always in
 a T- or A-pose. The open ML auto-riggers (UniRig, SkinTokens) need CUDA. Can rigging instead be
 done locally on an Apple Silicon Mac by coding agents driving Blender?

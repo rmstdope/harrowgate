@@ -10,14 +10,24 @@ import json
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "assets"))
-
-import make_mesh  # noqa: E402
-
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FOLDER = "assets/studio/meshes"
+BONE_MAP = "res://assets/animation/generated_humanoid_bone_map.tres"
 # What Godot needs to take these for a model's settings. It fills in the rest.
 NEW = '[remap]\n\nimporter="scene"\ntype="PackedScene"\n\n[params]\n\n_subresources={}\n'
+
+
+def with_bone_map(settings: str) -> str:
+    """A rigged humanoid's import settings with the shared bone map, as Godot's editor writes it."""
+    retarget = (
+        '_subresources={\n"nodes": {\n"PATH:Skeleton/Skeleton3D": {\n'
+        '"retarget/bone_map": Resource("%s"),\n'
+        '"retarget/rest_fixer/fix_silhouette/enable": true\n}\n}\n}' % BONE_MAP
+    )
+    written = settings.replace("_subresources={}", retarget)
+    if BONE_MAP not in written:
+        sys.exit("The import settings already hold other settings; the bone map was not written.")
+    return written
 
 
 def prepare(root: pathlib.Path) -> list[str]:
@@ -36,12 +46,12 @@ def prepare(root: pathlib.Path) -> list[str]:
             continue
         settings = folder / (name + ".import")
         text = settings.read_text() if settings.is_file() else NEW
-        if make_mesh.BONE_MAP in text:
+        if BONE_MAP in text:
             continue
         if "_subresources={}" not in text:
             said.append("%s holds other settings; the bone map was not written." % settings)
             continue
-        settings.write_text(make_mesh.with_bone_map(text))
+        settings.write_text(with_bone_map(text))
         # Godot does not always notice changed settings; with its file gone it imports again.
         for line in text.splitlines():
             if line.startswith('path="res://'):

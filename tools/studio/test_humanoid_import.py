@@ -77,6 +77,16 @@ class HumanoidImportTest(unittest.TestCase):
     def test_with_nothing_chosen_nothing_is_done(self) -> None:
         self.assertEqual(humanoid_import.prepare(self.root), [])
 
+    def test_the_bone_map_is_written_once_and_other_settings_are_refused(self) -> None:
+        written = humanoid_import.with_bone_map("a=1\n_subresources={}\nb=2\n")
+
+        self.assertIn(humanoid_import.BONE_MAP, written)
+        self.assertIn('"retarget/rest_fixer/fix_silhouette/enable": true', written)
+        self.assertTrue(written.startswith("a=1\n") and written.endswith("b=2\n"))
+        self.assertEqual(humanoid_import.with_bone_map(written), written)
+        with self.assertRaises(SystemExit):
+            humanoid_import.with_bone_map('_subresources={\n"materials": {}\n}\n')
+
 
 if __name__ == "__main__":
     unittest.main()

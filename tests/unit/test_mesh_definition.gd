@@ -5,17 +5,6 @@ func test_an_entry_with_every_field_has_no_problems() -> void:
 	assert_eq(_definition().problems(), PackedStringArray())
 
 
-func test_the_kinds_are_those_the_batch_command_takes() -> void:
-	var command: String = FileAccess.get_file_as_string("res://tools/assets/make_mesh.py")
-	var table: RegEx = RegEx.create_from_string("(?m)^KINDS = \\{(.*)\\}")
-	var taken: PackedStringArray = []
-	for found: RegExMatch in RegEx.create_from_string('"(\\w+)"').search_all(
-		table.search(command).get_string(1)
-	):
-		taken.append(found.get_string(1))
-	assert_eq(MeshDefinition.KINDS, taken)
-
-
 func test_every_kind_is_accepted() -> void:
 	for kind: String in MeshDefinition.KINDS:
 		var definition: MeshDefinition = _definition()
