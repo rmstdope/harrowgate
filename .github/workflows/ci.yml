@@ -23,9 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The tests open the meshes chosen in Content Studio. Only those are downloaded from LFS.
-      - name: Fetch the chosen meshes
-        run: git lfs pull --include="assets/studio/**"
+      # The tests open the meshes chosen in Content Studio, the shared animations and one trial
+      # rig that stands in for a chosen person. Only those are downloaded from LFS.
+      - name: Fetch the meshes the tests open
+        run: >-
+          git lfs pull
+          --include="assets/studio/**,assets/animation/**,assets/trial/humanoids/plain_61/rigged.glb"
 
       - uses: astral-sh/setup-uv@v10.4.2
 

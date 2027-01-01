@@ -40,24 +40,31 @@ static func toward(
 	return Vector3(next.x, to.y, next.y)
 
 
-## [param point], moved to the nearest edge of any block in [param shut] that holds it.
+## [param point], moved out of every block in [param shut] that holds it: to the nearest edge of one
+## that is in none of the others, as blocks close together keep overlapping ground clear.
 static func _outside(point: Vector2, shut: Array[Rect2]) -> Vector2:
-	var out: Vector2 = point
+	var edges: Array[Vector2] = []
 	for block: Rect2 in shut:
-		if not block.has_point(out):
-			continue
-		var edges: Array[Vector2] = [
-			Vector2(block.position.x, out.y),
-			Vector2(block.end.x, out.y),
-			Vector2(out.x, block.position.y),
-			Vector2(out.x, block.end.y),
-		]
-		var nearest: Vector2 = edges[0]
-		for edge: Vector2 in edges:
-			if out.distance_to(edge) < out.distance_to(nearest):
-				nearest = edge
-		out = nearest
+		if block.has_point(point):
+			edges.append(Vector2(block.position.x, point.y))
+			edges.append(Vector2(block.end.x, point.y))
+			edges.append(Vector2(point.x, block.position.y))
+			edges.append(Vector2(point.x, block.end.y))
+	var out: Vector2 = point
+	var far: float = INF
+	for edge: Vector2 in edges:
+		if point.distance_to(edge) < far and not _is_inside(edge, shut):
+			out = edge
+			far = point.distance_to(edge)
 	return out
+
+
+static func _is_inside(point: Vector2, shut: Array[Rect2]) -> bool:
+	for block: Rect2 in shut:
+		# Not its edge, which is where one outside it is put.
+		if block.grow(-0.001).has_point(point):
+			return true
+	return false
 
 
 ## Dijkstra from the goal, so that the first corner found from the start is the way to go.

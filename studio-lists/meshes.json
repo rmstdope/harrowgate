@@ -10,5 +10,11 @@
     "text": "A closed wooden crate. Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified forms, large simple shapes, lineless, soft ambient light, no cast shadow.",
     "kind": "prop",
     "height": 0.8
+  },
+  {
+    "id": "placeholder-person",
+    "text": "A person in a plain brown leather jacket, grey trousers and dark boots. Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified forms, large simple shapes, lineless, soft ambient light, no cast shadow.",
+    "kind": "humanoid",
+    "height": 1.8
   }
 ]
