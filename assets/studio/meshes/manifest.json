@@ -3,5 +3,10 @@
   "file": "placeholder-barrel.glb",
   "kind": "prop",
   "height": 0.9
+ },
+ "placeholder-person": {
+  "file": "placeholder-person.glb",
+  "kind": "humanoid",
+  "height": 1.8
  }
 }
