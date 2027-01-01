@@ -42,8 +42,8 @@ validated by automated tests [D37].
 | `src/game/`                | Scenes and their scripts                                   |
 | `tools/check.sh`           | Runs formatting, linting, the asset lock check and unit tests |
 | `tools/play.sh`            | Imports the project, then starts the game                  |
-| `tools/assets/`            | The asset pipeline's Python scripts, its batch command and the asset lock check; see `asset-pipeline.md` |
-| `tools/blender/`           | The asset pipeline's headless Blender scripts              |
+| `tools/assets/`            | The asset lock check; see `asset-pipeline.md`. Meshes are made in Content Studio [D100] |
+| `tools/blender/`           | The quadruped rigging experiment's Blender script [D54]    |
 | `assets/lock.json`         | What every file under `assets/` was made from [D24]        |
 | `prototypes/combat_arena/` | The grey-box combat prototype [D51]; see `prototypes/combat-arena.md` |
 | `prototypes/asset_trial/`  | The asset trial's animation scene [D51]; see `prototypes/asset-pipeline-trial.md` |

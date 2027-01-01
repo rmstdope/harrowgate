@@ -1,8 +1,8 @@
 class_name MeshDefinition
 extends Resource
-## A mesh the game wants made [D59, D73]: what the game says about it to
-## tools/assets/make_mesh.py. Whatever passes it on adds the style words [D93] after `text`.
-## Seeds, triangle counts and texture size are not the game's to say.
+## A mesh the game wants made [D59, D73]: what the game says about it to Content Studio. The
+## refresh command adds the style words [D93] after `text`. Seeds, triangle counts and texture size
+## are not the game's to say.
 
 const KINDS: PackedStringArray = ["prop", "humanoid", "creature"]
 
