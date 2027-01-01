@@ -13,7 +13,9 @@ monster stuck for good between the barrel and the person.
 narrow enemy and a person held still. `Route.toward` gave up when the kept spaces of two blocks
 overlapped, which no fixed blocks of the room do.
 **Cost.** One more round of fixes and a follow-up review.
-**Prevent by.** For an animated figure, measure the skinned vertices in the poses played
+**Prevent by.** For an animated figure, measure the skinned vertices of the planted foot and of
+the other one in the poses played, on the figure as shown: the lowest vertex alone passed while the
+planted foot hovered 8 cm up, which a follow-up review caught
 (`tests/unit/test_person_figure.gd` now does). For a new obstacle, test with the widest enemy.
 **Seen before.** none found.
 

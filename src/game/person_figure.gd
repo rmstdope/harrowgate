@@ -24,8 +24,10 @@ var _stride: float = 0.0
 var _holder: Node3D
 var _rest_height: float = 0.0
 var _to_figure: Transform3D
-## The skin of the feet: for each point, what moves it, as bone, weight and the place from it.
-var _soles: Array[Array] = []
+## The skin of the boots, the left one's points and the right one's: for each point, what moves it,
+## as bone, weight and the place from it.
+var _soles: Array[Array] = [[], []]
+var _ankles: PackedInt32Array = []
 
 
 ## The figure of the scene at [param path], or null when it cannot be shown or cannot move.
@@ -56,7 +58,8 @@ static func create(path: String, height: float) -> PersonFigure:
 func _ready() -> void:
 	_stride = _measure_stride()
 	_to_figure = global_transform.affine_inverse() * _skeleton.global_transform
-	_soles = _sole_points()
+	_ankles = [_skeleton.find_bone("LeftFoot"), _skeleton.find_bone("RightFoot")]
+	_find_soles()
 	# The movements are made for another body, and point the toes into the floor or leave the
 	# shoes above it.
 	player.mixer_applied.connect(_stand_on_the_floor)
@@ -140,25 +143,63 @@ func _measure_stride() -> float:
 	return speeds[speeds.size() / 2] if not speeds.is_empty() else 0.0
 
 
-## Puts the lowest point of the soles, as posed now, on the ground.
+## Puts the sole of the planted foot, the one with the lower ankle, on the ground, and tips the
+## other one up where it would go through it.
 func _stand_on_the_floor() -> void:
-	var lowest: float = INF
-	for point: Array in _soles:
+	var left: float = _skeleton.get_bone_global_pose(_ankles[0]).origin.y
+	var right: float = _skeleton.get_bone_global_pose(_ankles[1]).origin.y
+	var planted: int = 0 if left < right else 1
+	var lowest: float = _lowest(planted).y
+	if not is_finite(lowest):
+		return
+	_holder.position.y = _rest_height - lowest
+	# Twice, as tipping it can make another point the lowest.
+	for turn: int in 2:
+		_tip_up(1 - planted, lowest)
+
+
+## Turns the foot of [param side] about its ankle until its lowest point is no lower than
+## [param floor_at], in the figure's space.
+func _tip_up(side: int, floor_at: float) -> void:
+	var low: Vector3 = _lowest(side)
+	var depth: float = floor_at - low.y
+	if not depth > 0.0:
+		return
+	var ankle: Transform3D = _skeleton.get_bone_global_pose(_ankles[side])
+	var out: Vector3 = low - _to_figure * ankle.origin
+	var level: Vector3 = Vector3(out.x, 0.0, out.z)
+	if level.is_zero_approx():
+		return
+	var reach: float = out.length()
+	var angle: float = asin(clampf((out.y + depth) / reach, -1.0, 1.0)) - asin(out.y / reach)
+	var axis: Vector3 = level.cross(Vector3.UP).normalized()
+	var turned: Basis = Basis((_to_figure.basis.inverse() * axis).normalized(), angle) * ankle.basis
+	var parent: int = _skeleton.get_bone_parent(_ankles[side])
+	var local: Basis = _skeleton.get_bone_global_pose(parent).basis.inverse() * turned
+	_skeleton.set_bone_pose_rotation(_ankles[side], local.get_rotation_quaternion())
+
+
+## The lowest point of the boot of [param side], in the figure's space with the model at its rest
+## height, as posed now.
+func _lowest(side: int) -> Vector3:
+	var lowest: Vector3 = Vector3(0.0, INF, 0.0)
+	for point: Array in _soles[side]:
 		var at: Vector3 = Vector3.ZERO
 		for influence: Array in point:
 			var bone: int = influence[0]
 			var weight: float = influence[1]
 			var from_bone: Vector3 = influence[2]
 			at += weight * (_skeleton.get_bone_global_pose(bone) * from_bone)
-		lowest = minf(lowest, (_to_figure * at).y)
-	if is_finite(lowest):
-		_holder.position.y = _rest_height - lowest
+		at = _to_figure * at
+		if at.y < lowest.y:
+			lowest = at
+	return lowest
 
 
-## The points of the skin no higher than twice the ankle at rest: the boots, whatever moves them.
-func _sole_points() -> Array[Array]:
-	var ankle: float = _skeleton.get_bone_global_rest(_skeleton.find_bone("LeftFoot")).origin.y
-	var soles: Array[Array] = []
+## Keeps the points of the skin no higher than twice the ankle at rest: the boots, whatever moves
+## them, each with the side that moves it most.
+func _find_soles() -> void:
+	var ankle: float = _skeleton.get_bone_global_rest(_ankles[0]).origin.y
 	for body: MeshInstance3D in _holder.find_children("*", "MeshInstance3D", true, false):
 		var skin: Skin = body.skin
 		if skin == null:
@@ -172,6 +213,8 @@ func _sole_points() -> Array[Array]:
 			for point: int in points.size():
 				var moved_by: Array[Array] = []
 				var at_rest: float = 0.0
+				var most: float = 0.0
+				var side: int = 0
 				for influence: int in range(point * per, point * per + per):
 					var weight: float = weights[influence]
 					if weight <= 0.0:
@@ -183,6 +226,8 @@ func _sole_points() -> Array[Array]:
 					var from_bone: Vector3 = skin.get_bind_pose(bind) * points[point]
 					at_rest += weight * (_skeleton.get_bone_global_rest(bone) * from_bone).y
 					moved_by.append([bone, weight, from_bone])
+					if weight > most:
+						most = weight
+						side = 1 if _skeleton.get_bone_name(bone).begins_with("Right") else 0
 				if at_rest < ankle * 2.0:
-					soles.append(moved_by)
-	return soles
+					_soles[side].append(moved_by)
