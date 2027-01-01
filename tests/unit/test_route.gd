@@ -44,3 +44,17 @@ func test_it_goes_round_several_blocks() -> void:
 		Vector2(2.0, 2.0): Vector2(1.0, 6.0),
 	}
 	_walk(Vector3(-5.0, 0.0, 0.0), Vector3(5.0, 0.0, 0.0), row)
+
+
+## The nearest way out of one block is into the next, whose kept space overlaps its own.
+func test_one_between_two_blocks_too_close_to_pass_still_goes_round() -> void:
+	var blocks: Dictionary[Vector2, Vector2] = {
+		Vector2(0.0, -2.5): Vector2(1.0, 1.0),
+		Vector2(0.0, 0.0): Vector2(1.0, 1.0),
+	}
+	var from: Vector3 = Vector3(0.9, 0.0, -1.2)
+	var to: Vector3 = Vector3(-5.0, 0.0, -1.2)
+
+	var next: Vector3 = Route.toward(from, to, blocks, 0.9)
+
+	assert_ne(next, to, "not straight on into them")

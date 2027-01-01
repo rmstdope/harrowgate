@@ -77,6 +77,19 @@ func test_an_enemy_behind_them_reaches_the_hero() -> void:
 	assert_lt(enemy.position.distance_to(hero.position), EnemyBehaviour.STOP_AT + 0.1)
 
 
+## The wide monster, met by them between the barrel and their second corner, must not jam.
+func test_the_monster_and_they_do_not_block_each_other_for_good() -> void:
+	var monster: WalkingEnemy = room.enemies[1]
+	hero.position = Vector3(-6.94, 0.0, -2.04)
+	monster.position = Vector3(-2.27, 0.0, 2.63)
+	monster.collision_layer = 1
+	monster.prey = hero
+	person._resting = 0.0
+	await wait_physics_frames(600)
+
+	assert_lt(monster.position.distance_to(hero.position), Monster.STOP_AT + 0.1)
+
+
 func test_the_fight_starting_over_leaves_them_as_they_were() -> void:
 	person.position = Vector3(-3.0, 0.0, 0.1)
 	person.set_physics_process(false)
