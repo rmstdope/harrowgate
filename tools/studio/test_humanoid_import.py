@@ -81,6 +81,7 @@ class HumanoidImportTest(unittest.TestCase):
         written = humanoid_import.with_bone_map("a=1\n_subresources={}\nb=2\n")
 
         self.assertIn(humanoid_import.BONE_MAP, written)
+        self.assertIn('"retarget/rest_fixer/fix_silhouette/enable": true', written)
         self.assertTrue(written.startswith("a=1\n") and written.endswith("b=2\n"))
         self.assertEqual(humanoid_import.with_bone_map(written), written)
         with self.assertRaises(SystemExit):

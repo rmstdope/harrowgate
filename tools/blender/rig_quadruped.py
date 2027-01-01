@@ -6,8 +6,9 @@ skins the mesh with automatic weights, renders stress poses, and keys one script
 An experiment of the pipeline proving (docs/prototypes/asset-pipeline-proving.md, step 7), made
 in the manner of the humanoid rig, which is in Content Studio. The studio does not run this.
 
-The mesh must be cleaned as Content Studio cleans one: one closed surface, facing -Y, standing on the ground on
-four separate legs. The creature's left is +X, its head is at -Y and its tail at +Y.
+The mesh must be cleaned as Content Studio cleans one: one closed surface, facing -Y, standing
+on the ground on four separate legs. The creature's left is +X, its head is at -Y and its tail
+at +Y.
 
 Usage: blender --background --python-exit-code 1 --python rig_quadruped.py --
            <clean.glb> <rigged.glb> <poses.png> [<walk.png>]

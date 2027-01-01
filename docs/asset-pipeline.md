@@ -114,7 +114,7 @@ If the chosen mesh was made from another picture than the chosen one, choose tha
 the lock and the committed picture name the wrong source. Takes that were not chosen stay in
 `content-studio/cache/`, which is not committed.
 
-The steps the studio runs:
+The steps, all but the last run by the studio:
 
 | Step | What it does | With | Run on, by the trial |
 | ---- | ------------ | ---- | -------------------- |
@@ -124,8 +124,8 @@ The steps the studio runs:
 | 4. Colour | Carries the picture's colours over to the mesh [D96] | No model | All three |
 | 5. Solid | Turns the mesh, which is layers of open surfaces, into one closed surface. A hollow that only the ground closes is filled as well | No model | All three |
 | 6. Clean-up | Reduces the solid to a triangle count, bakes the colour onto a new texture, turns it forward, stands it on the ground, scales it to a height | Blender | All three |
-| 7. Views and review | A person or an agent looks at the mesh from four sides, and at a humanoid's poses | Blender | All three; poses for the humanoid |
-| 8. Rig | Humanoids only: finds the joints, builds the skeleton, skins with automatic weights, renders poses. Under a robe to the ankles each half is taken for a leg | Blender | The humanoid |
+| 7. Views and review | A person or an agent looks at the mesh from four sides | Blender | All three |
+| 8. Rig | Humanoids only: finds the joints, builds the skeleton, skins with automatic weights, renders poses, which a person or an agent looks at. Under a robe to the ankles each half is taken for a leg | Blender | The humanoid |
 | 9. Import | Godot imports the GLB; a humanoid gets the shared bone map | The game's own tools; the studio runs no game engine | All three imported; bone map and animation on the humanoid |
 
 Rules for the steps:
