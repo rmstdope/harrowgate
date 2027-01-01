@@ -6,14 +6,32 @@
     "height": 0.9
   },
   {
+    "id": "placeholder-brute",
+    "text": "A very broad, heavy-set brute with thick arms and a big belly, in a sleeveless fur vest, dark trousers and heavy boots, bare hands, bare head, no weapon. Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified forms, large simple shapes, lineless, soft ambient light, no cast shadow.",
+    "kind": "humanoid",
+    "height": 1.8
+  },
+  {
     "id": "placeholder-crate",
     "text": "A closed wooden crate. Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified forms, large simple shapes, lineless, soft ambient light, no cast shadow.",
     "kind": "prop",
     "height": 0.8
   },
   {
+    "id": "placeholder-mage",
+    "text": "A mage in a long dark blue robe that reaches the ankles, with wide sleeves and a rope belt, hood down, bare hands, no staff. Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified forms, large simple shapes, lineless, soft ambient light, no cast shadow.",
+    "kind": "humanoid",
+    "height": 1.8
+  },
+  {
     "id": "placeholder-person",
     "text": "A person in a plain brown leather jacket, grey trousers and dark boots. Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified forms, large simple shapes, lineless, soft ambient light, no cast shadow.",
+    "kind": "humanoid",
+    "height": 1.8
+  },
+  {
+    "id": "placeholder-scout",
+    "text": "A thin, slight young scout in a close-fitting green tunic, brown leggings and soft boots, bare hands, bare head, no weapon, no cape. Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified forms, large simple shapes, lineless, soft ambient light, no cast shadow.",
     "kind": "humanoid",
     "height": 1.8
   }
