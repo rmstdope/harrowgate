@@ -14,6 +14,16 @@
   "kind": "prop",
   "height": 0.8
  },
+ "placeholder-hero-weapon": {
+  "file": "placeholder-hero-weapon.glb",
+  "kind": "prop",
+  "height": 1.1
+ },
+ "placeholder-humanoid-weapon": {
+  "file": "placeholder-humanoid-weapon.glb",
+  "kind": "prop",
+  "height": 0.9
+ },
  "placeholder-mage": {
   "file": "placeholder-mage.glb",
   "kind": "humanoid",
