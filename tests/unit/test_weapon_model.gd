@@ -10,6 +10,11 @@ const WEAPON: StringName = &"placeholder_hero_weapon"
 const CHOSEN := "res://tests/unit/support/weapon_choice"
 const PERSON_ONLY := "res://tests/unit/support/person_choice"
 const STEP: float = 1.0 / 60.0
+const Play = preload("res://tests/unit/support/play.gd")
+
+
+func after_each() -> void:
+	Play.right_click(false)
 
 
 func test_a_chosen_weapon_lies_along_the_way_a_blade_points_as_long_as_it_is_listed() -> void:
@@ -60,7 +65,7 @@ func test_a_stopped_hit_flashes_the_model_white() -> void:
 	weapon.hold_in(hand, HeldWeapon.model_of(WEAPON, CHOSEN))
 	var skin: MeshInstance3D = weapon.model.find_children("*", "MeshInstance3D", true, false)[0]
 
-	weapon.block(0.0)
+	weapon.block()
 	weapon.advance(STEP)
 	assert_eq((skin.material_overlay as StandardMaterial3D).albedo_color, Color.WHITE)
 
@@ -80,6 +85,28 @@ func test_the_hero_s_person_holds_the_plain_blade_while_no_weapon_is_chosen() ->
 
 	assert_null(hero.weapon.model)
 	assert_true(hero.weapon.blade.visible)
+
+
+func test_in_the_guard_both_hands_are_on_the_chosen_weapon_and_it_sticks_out_past_them() -> void:
+	var hero: Hero = _hero(CHOSEN)
+	var figure: PersonFigure = hero.figure
+
+	Play.right_click(true)
+	await wait_until(func() -> bool: return figure.guard_share >= 1.0, 2.0)
+	assert_eq(figure.guard_share, 1.0, "the guard is up")
+	var skeleton: Skeleton3D = figure.find_children("*", "Skeleton3D", true, false)[0]
+	(figure.grip.get_parent() as BoneAttachment3D).on_skeleton_update()
+	var left: Transform3D = skeleton.get_bone_global_pose(skeleton.find_bone("LeftHand"))
+	var hand: Vector3 = (
+		figure.grip.global_transform.affine_inverse() * (skeleton.global_transform * left.origin)
+	)
+	var bounds: AABB = StudioModel.bounds(hero.weapon.model)
+
+	assert_false(hero.weapon.blade.visible, "the plain blade stays hidden")
+	# The grip is the right hand, so the weapon goes out past it behind.
+	assert_gt(bounds.end.z, 0.05, "out past the weapon hand")
+	assert_lt(Vector2(hand.x, hand.y).length(), 0.06, "the free hand is on the weapon")
+	assert_between(hand.z, bounds.position.z + 0.05, -0.1, "along it, and short of its end")
 
 
 func test_a_hero_shown_as_its_plain_shape_keeps_the_plain_blade() -> void:
