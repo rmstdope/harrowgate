@@ -1,4 +1,4 @@
-class_name Route
+class_name WalkingPath
 extends RefCounted
 ## The way for a round body past the low blocks: straight where that is clear, and else the
 ## shortest way over the blocks' corners. A few boxes need no navigation mesh.

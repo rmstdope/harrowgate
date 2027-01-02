@@ -8,14 +8,14 @@ const RADIUS: float = 0.5
 
 func test_a_clear_way_is_walked_straight() -> void:
 	var to: Vector3 = Vector3(5.0, 0.0, 5.0)
-	assert_eq(Route.toward(Vector3(-5.0, 0.0, 5.0), to, ONE, RADIUS), to)
+	assert_eq(WalkingPath.toward(Vector3(-5.0, 0.0, 5.0), to, ONE, RADIUS), to)
 
 
-## Steps a body along the route until it is there, never inside the block.
+## Steps a body along the path until it is there, never inside the block.
 func _walk(from: Vector3, to: Vector3, blocks: Dictionary[Vector2, Vector2]) -> void:
 	var at: Vector3 = from
 	for step: int in 600:
-		var next: Vector3 = Route.toward(at, to, blocks, RADIUS)
+		var next: Vector3 = WalkingPath.toward(at, to, blocks, RADIUS)
 		at = at.move_toward(next, 0.06)
 		for centre: Vector2 in blocks:
 			var half: Vector2 = blocks[centre] / 2.0
@@ -55,6 +55,6 @@ func test_one_between_two_blocks_too_close_to_pass_still_goes_round() -> void:
 	var from: Vector3 = Vector3(0.9, 0.0, -1.2)
 	var to: Vector3 = Vector3(-5.0, 0.0, -1.2)
 
-	var next: Vector3 = Route.toward(from, to, blocks, 0.9)
+	var next: Vector3 = WalkingPath.toward(from, to, blocks, 0.9)
 
 	assert_ne(next, to, "not straight on into them")
