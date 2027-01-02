@@ -7,6 +7,11 @@ const RIGGED := "res://assets/trial/humanoids/plain_61/rigged.glb"
 const BARREL := "res://assets/studio/meshes/placeholder-barrel.glb"
 const SPEED: float = 1.5
 const STEP: float = 1.0 / 60.0
+const LISTED: Array[StringName] = [
+	&"placeholder_person", &"placeholder_brute", &"placeholder_mage", &"placeholder_scout"
+]
+## The most points of one boot that may be looked at every frame.
+const FEW: int = 150
 
 
 func test_it_stands_as_tall_as_asked_with_its_feet_on_the_floor() -> void:
@@ -39,6 +44,14 @@ func test_the_soles_are_on_the_floor_standing_and_walking() -> void:
 			var said: String = "%s, walking %s" % [path, walking]
 			assert_almost_eq(planted_worst, 0.0, 0.015, "%s: the planted sole" % said)
 			assert_gt(lowest, -0.015, "%s: the lowest either foot goes" % said)
+
+
+## Looking at every point of the boots every frame costs too much [hg-cr3].
+func test_only_the_outside_of_the_boots_is_looked_at() -> void:
+	for path: String in _people():
+		var figure: PersonFigure = _figure(path)
+		for side: int in 2:
+			assert_between(figure.sole_points(side), 1, FEW, "%s: side %d" % [path, side])
 
 
 func test_what_cannot_be_shown_or_cannot_move_gives_nothing() -> void:
@@ -108,9 +121,10 @@ func _planted(figure: PersonFigure) -> int:
 ## The trial rig, and whoever has been chosen in Content Studio.
 func _people() -> PackedStringArray:
 	var people: PackedStringArray = [RIGGED]
-	var chosen: Dictionary = StudioModel.choice(Prop.STUDIO_FOLDER, &"placeholder_person")
-	if chosen.has("path"):
-		people.append(chosen["path"])
+	for id: StringName in LISTED:
+		var chosen: Dictionary = StudioModel.choice(Prop.STUDIO_FOLDER, id)
+		if chosen.has("path"):
+			people.append(chosen["path"])
 	return people
 
 
