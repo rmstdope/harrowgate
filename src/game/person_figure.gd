@@ -113,6 +113,8 @@ var _fall_way: Vector3 = Vector3.BACK
 var _fallen_for: float = 0.0
 ## The outside of the whole skin, as [member _soles] has the boots'.
 var _outline: Array[Array] = []
+## What a hit turns the trunk and the head by.
+var _jolt: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 
 
 ## The person Content Studio has chosen for the listed mesh [param listed], at its listed height.
@@ -228,6 +230,12 @@ func slide(way: Vector3, depth: float) -> void:
 		_slide_right = way.x > 0.1
 	_slide_way = way
 	_slide_depth = clampf(depth, 0.0, 1.0)
+
+
+## The upper body and the head turned by a hit, each an axis times its radians in the figure's
+## space [Jolt].
+func jolt(trunk: Vector3, head: Vector3) -> void:
+	_jolt = [trunk, head]
 
 
 ## Goes limp from the posture it is in, [param away], level and in the figure's space. It goes on

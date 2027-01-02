@@ -55,6 +55,8 @@ var studio_folder: String = Prop.STUDIO_FOLDER
 var list_folder: String = MeshList.FOLDER
 ## The person it is shown as, or null.
 var figure: PersonFigure
+## What a hit does to its person's upper body.
+var jolt: Jolt = Jolt.new()
 ## The hero as the rules core knows it.
 var combatant: Combatant
 ## The camera's turn around the up axis, in radians: walking is relative to the screen. Set
@@ -214,6 +216,11 @@ func struck(hit: Hit, from: Vector3) -> void:
 		_show_mark()
 		_drop_swing()
 		_drop_guard()
+		if figure != null:
+			figure.fall(figure.global_basis.orthonormalized().inverse() * Topple.away(self, from))
+	# A dodge, and the moment after it, go on as they are.
+	elif guard.state != Guard.State.HOP and guard.state != Guard.State.SPENT:
+		jolt.hit(Topple.away(self, from))
 	_paint()
 
 
@@ -232,6 +239,10 @@ func start_over(at: Vector3) -> void:
 	body.basis = Basis.IDENTITY
 	_fallen_for = -1.0
 	_flash_left = 0.0
+	jolt.clear()
+	if figure != null:
+		figure.jolt(Vector3.ZERO, Vector3.ZERO)
+		figure.stand_up()
 	locked = null
 	_show_mark()
 	_face_down_the_screen()
@@ -244,10 +255,18 @@ func _physics_process(delta: float) -> void:
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	since_worn_out += delta
 	weapon.advance(delta)
+	jolt.advance(delta)
+	if figure != null:
+		var into: Basis = figure.global_basis.orthonormalized().inverse()
+		figure.jolt(into * jolt.trunk(), into * jolt.head())
 	if is_beaten():
 		if _fallen_for >= 0.0:
 			_fallen_for += delta
-			body.basis = Topple.tilt(_axis, _fallen_for)
+			# A person goes limp where the plain shape tips over.
+			if figure == null:
+				body.basis = Topple.tilt(_axis, _fallen_for)
+			else:
+				figure.fall_at(_fallen_for)
 		_paint()
 		return
 	# Without the window the hero stands still, also with a stick held.

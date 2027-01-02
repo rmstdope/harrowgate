@@ -13,6 +13,8 @@ const BODY_COLOR: Color = Color(0.5, 0.25, 0.6)
 const NOSE_COLOR: Color = Color8(51, 51, 51)
 ## How far back a stopped blow leans it, in radians.
 const LEAN: float = 0.3
+## How far a hit throws it, as a share of how far it throws a person of the hero's size.
+const JOLT: float = 0.5
 ## Metres from the hero, middle to middle, at which it stops to strike.
 const STOP_AT: float = 2.2
 ## Seconds the circle fills, at the end of which it shows brighter, that it stands still after the
@@ -65,6 +67,18 @@ func stand_again() -> void:
 
 func _new_behaviour() -> EnemyBehaviour:
 	return EnemyBehaviour.new(STOP_AT, WARNING, STILL, REEL)
+
+
+## Neither while the circle fills nor while it is bent over its fists, which lasts until it may
+## move again.
+func _takes_jolt(critical: bool) -> bool:
+	if behaviour.state in [EnemyBehaviour.State.WINDUP, EnemyBehaviour.State.RECOVERY]:
+		return false
+	return super(critical)
+
+
+func _jolt_size() -> float:
+	return JOLT
 
 
 ## The circle flashes whether or not anyone is in it. Only the hero is hurt.
