@@ -60,7 +60,7 @@ func test_a_stopped_hit_flashes_the_model_white() -> void:
 	weapon.hold_in(hand, HeldWeapon.model_of(WEAPON, CHOSEN))
 	var skin: MeshInstance3D = weapon.model.find_children("*", "MeshInstance3D", true, false)[0]
 
-	weapon.block(0.0)
+	weapon.block()
 	weapon.advance(STEP)
 	assert_eq((skin.material_overlay as StandardMaterial3D).albedo_color, Color.WHITE)
 
