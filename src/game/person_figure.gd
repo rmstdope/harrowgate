@@ -13,8 +13,10 @@ const BONES: PackedStringArray = ["Hips", "LeftFoot", "RightFoot"]
 const BLEND: float = 0.2
 ## How often the walk is looked at to measure the ground it covers.
 const SAMPLES: int = 40
-## Metres a second under which it is shown standing.
-const STANDING_UNDER: float = 0.3
+## Metres a second from which it is shown walking, and under which a walker is shown standing:
+## apart, so that one going slowly along a wall does not change at every tick.
+const WALKING_FROM: float = 0.3
+const STANDING_UNDER: float = 0.15
 
 var player: AnimationPlayer
 
@@ -34,6 +36,9 @@ var _ankles: PackedInt32Array = []
 var _bodies: Array[MeshInstance3D] = []
 var _wash: StandardMaterial3D
 var _walking: bool = false
+## What it was last washed with and how solid it was last shown, so that neither is set again.
+var _tinted: Color = Color(Color.WHITE, 0.0)
+var _solid: float = 1.0
 
 
 ## The person Content Studio has chosen for the listed mesh [param listed], at its listed height.
@@ -106,7 +111,7 @@ func walk(speed: float) -> void:
 
 ## Walks or stands, by the ground it covers: [param speed] in metres a second.
 func show_speed(speed: float) -> void:
-	var walking: bool = speed >= STANDING_UNDER
+	var walking: bool = speed >= (STANDING_UNDER if _walking else WALKING_FROM)
 	if walking:
 		walk(speed)
 	elif _walking:
@@ -116,6 +121,9 @@ func show_speed(speed: float) -> void:
 
 ## Lays [param color] over the whole figure, as far as its alpha says. None takes it off.
 func tint(color: Color) -> void:
+	if color == _tinted:
+		return
+	_tinted = color
 	var shown: bool = color.a > 0.0
 	if shown:
 		if _wash == null:
@@ -129,6 +137,9 @@ func tint(color: Color) -> void:
 
 ## Shows it [param alpha] solid, and without a shadow when it is not whole.
 func fade(alpha: float) -> void:
+	if alpha == _solid:
+		return
+	_solid = alpha
 	for skin: MeshInstance3D in _bodies:
 		skin.transparency = 1.0 - alpha
 		skin.cast_shadow = (
@@ -210,6 +221,9 @@ func _measure_stride() -> float:
 ## Puts the sole of the planted foot, the one with the lower ankle, on the ground, and tips the
 ## other one up where it would go through it.
 func _stand_on_the_floor() -> void:
+	# Nobody sees where the feet of one that is gone are.
+	if not is_visible_in_tree():
+		return
 	var left: float = _skeleton.get_bone_global_pose(_ankles[0]).origin.y
 	var right: float = _skeleton.get_bone_global_pose(_ankles[1]).origin.y
 	var planted: int = 0 if left < right else 1

@@ -83,6 +83,8 @@ func stand_again() -> void:
 	_side = 0.0
 	position = home
 	rotation.y = home_yaw
+	# Again, now that what it was doing is forgotten: a warning's colour must not stay.
+	_paint(0.0, 1.0)
 
 
 func _physics_process(delta: float) -> void:

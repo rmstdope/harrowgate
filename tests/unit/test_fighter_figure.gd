@@ -63,8 +63,29 @@ func test_it_walks_while_it_covers_ground_and_stands_when_it_does_not() -> void:
 
 	figure.show_speed(3.5)
 	assert_eq(figure.player.current_animation, &"Walk")
+	figure.show_speed(0.2)
+	assert_eq(figure.player.current_animation, &"Walk", "a walker slowed is still walking")
 	figure.show_speed(0.0)
 	assert_eq(figure.player.current_animation, &"Idle")
+	figure.show_speed(0.2)
+	assert_eq(figure.player.current_animation, &"Idle", "too slow to start walking")
+
+
+func test_the_feet_of_one_that_is_not_seen_are_left_alone() -> void:
+	var figure: PersonFigure = PersonFigure.chosen(PERSON, CHOSEN)
+	add_child_autofree(figure)
+	figure.walk(1.5)
+	figure.player.advance(0.5)
+	var holder: Node3D = figure.get_node("Model")
+	holder.position.y = 7.0
+
+	figure.visible = false
+	figure.player.advance(STEP)
+	assert_eq(holder.position.y, 7.0)
+
+	figure.visible = true
+	figure.player.advance(STEP)
+	assert_lt(holder.position.y, 1.0)
 
 
 func test_an_enemy_with_nobody_chosen_is_its_plain_shape() -> void:
@@ -89,7 +110,9 @@ func test_the_monster_takes_a_person_too() -> void:
 	foe.show_as(PERSON, CHOSEN)
 	add_child_autofree(foe)
 
-	assert_not_null(foe.figure)
+	assert_eq(foe.figure.get_parent(), foe.body, "it rears and slams down with the body")
+	for shape: MeshInstance3D in _stand_ins(foe.body):
+		assert_false(shape.visible)
 
 
 func test_a_hit_washes_the_enemy_white_and_the_warning_pales_it() -> void:
@@ -107,6 +130,16 @@ func test_a_hit_washes_the_enemy_white_and_the_warning_pales_it() -> void:
 	assert_eq(
 		(skin.material_overlay as StandardMaterial3D).albedo_color,
 		Color(1.0, 1.0, 1.0, HumanoidEnemy.PALE)
+	)
+
+	foe.stand_again()
+	assert_null(skin.material_overlay, "the warning's colour goes with the warning")
+
+	foe.behaviour.state = EnemyBehaviour.State.FUMBLE
+	foe._show()
+	assert_eq(
+		(skin.material_overlay as StandardMaterial3D).albedo_color,
+		Color(Hero.FUMBLE_COLOR, Hero.FUMBLE_WASH)
 	)
 
 
@@ -179,6 +212,9 @@ func test_the_room_asks_for_the_mage_the_scout_and_the_brute() -> void:
 	assert_eq(Location.MONSTER_MESH, &"placeholder_brute")
 	for listed: StringName in [Location.HERO_MESH, Location.HUMANOID_MESH, Location.MONSTER_MESH]:
 		assert_gt(MeshList.height_of(listed), 0.0, "%s is on the list" % listed)
+	assert_almost_eq(
+		MeshList.height_of(Location.MONSTER_MESH), 2.5, 0.001, "near the monster's size"
+	)
 
 
 func _foe(studio_folder: String) -> HumanoidEnemy:
