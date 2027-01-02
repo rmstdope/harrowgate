@@ -39,6 +39,10 @@ const ARMS_BLEND: float = 0.08
 const BLEND: float = 0.2
 ## How often the walk is looked at to measure the ground it covers.
 const SAMPLES: int = 40
+## Degrees from straight down, and the turns about it at each, in which the outside of a boot is
+## looked for.
+const TIPS: Array[float] = [10.0, 20.0, 30.0, 45.0, 60.0, 80.0]
+const TURNS: int = 16
 ## Metres a second from which it is shown walking, and under which a walker is shown standing:
 ## apart, so that one going slowly along a wall does not change at every tick.
 const WALKING_FROM: float = 0.3
@@ -60,8 +64,8 @@ var _stride: float = 0.0
 var _holder: Node3D
 var _rest_height: float = 0.0
 var _to_figure: Transform3D
-## The skin of the boots, the left one's points and the right one's: for each point, what moves it,
-## as bone, weight and the place from it.
+## The outside of the skin of the boots, the left one's points and the right one's: for each
+## point, what moves it, as bone, weight and the place from it.
 var _soles: Array[Array] = [[], []]
 var _ankles: PackedInt32Array = []
 ## Its skin, the colour laid over it, and whether it is shown walking.
@@ -150,6 +154,11 @@ func _process(delta: float) -> void:
 	var towards: float = 0.0 if arms == &"" else 1.0
 	_arms_share = move_toward(_arms_share, towards, delta / ARMS_BLEND)
 	_arms_over = move_toward(_arms_over, 1.0, delta / ARMS_BLEND)
+
+
+## How many points of the skin of the left boot (0) or the right (1) are looked at every frame.
+func sole_points(side: int) -> int:
+	return _soles[side].size()
 
 
 func stand() -> void:
@@ -416,10 +425,17 @@ func _lowest(side: int) -> Vector3:
 	return lowest
 
 
-## Keeps the points of the skin no higher than twice the ankle at rest: the boots, whatever moves
-## them, each with the side that moves it most.
+## Keeps the points of the skin that can be the lowest of a boot. The boots are the points no
+## higher than twice the ankle at rest, whatever moves them, each on the side that moves it most.
+## It is not exact, as they are looked for in the rest pose and in a few directions: a lower point
+## left out has been seen to change the floor by a few millimetres.
 func _find_soles() -> void:
 	var ankle: float = _skeleton.get_bone_global_rest(_ankles[0]).origin.y
+	var downward: PackedVector3Array = _downward()
+	# For each bone that moves some points most: in each direction, how far out the furthest of
+	# them is, and that point. By bone, as one bone bends against another.
+	var furthest: Dictionary[int, PackedFloat32Array] = {}
+	var outside: Dictionary[int, Array] = {}
 	for body: MeshInstance3D in _holder.find_children("*", "MeshInstance3D", true, false):
 		var skin: Skin = body.skin
 		if skin == null:
@@ -432,9 +448,9 @@ func _find_soles() -> void:
 			var per: int = binds.size() / points.size()
 			for point: int in points.size():
 				var moved_by: Array[Array] = []
-				var at_rest: float = 0.0
+				var at_rest: Vector3 = Vector3.ZERO
 				var most: float = 0.0
-				var side: int = 0
+				var mover: int = 0
 				for influence: int in range(point * per, point * per + per):
 					var weight: float = weights[influence]
 					if weight <= 0.0:
@@ -444,10 +460,39 @@ func _find_soles() -> void:
 					if bone < 0:
 						bone = _skeleton.find_bone(skin.get_bind_name(bind))
 					var from_bone: Vector3 = skin.get_bind_pose(bind) * points[point]
-					at_rest += weight * (_skeleton.get_bone_global_rest(bone) * from_bone).y
+					at_rest += weight * (_skeleton.get_bone_global_rest(bone) * from_bone)
 					moved_by.append([bone, weight, from_bone])
 					if weight > most:
 						most = weight
-						side = 1 if _skeleton.get_bone_name(bone).begins_with("Right") else 0
-				if at_rest < ankle * 2.0:
-					_soles[side].append(moved_by)
+						mover = bone
+				if at_rest.y >= ankle * 2.0:
+					continue
+				if not furthest.has(mover):
+					var none: PackedFloat32Array = []
+					none.resize(downward.size())
+					none.fill(-INF)
+					furthest[mover] = none
+					outside[mover] = []
+					outside[mover].resize(downward.size())
+				for way: int in downward.size():
+					var out: float = at_rest.dot(downward[way])
+					if out > furthest[mover][way]:
+						furthest[mover][way] = out
+						outside[mover][way] = moved_by
+	for mover: int in outside:
+		var side: int = 1 if _skeleton.get_bone_name(mover).begins_with("Right") else 0
+		var kept: Array = _soles[side]
+		for point: Array in outside[mover]:
+			# The same point is often the furthest in several directions.
+			if not kept.any(func(other: Array) -> bool: return is_same(other, point)):
+				kept.append(point)
+
+
+## Straight down, and the directions tipped from it all round.
+static func _downward() -> PackedVector3Array:
+	var ways: PackedVector3Array = [Vector3.DOWN]
+	for tip: float in TIPS:
+		var tipped: Vector3 = Vector3.DOWN.rotated(Vector3.RIGHT, deg_to_rad(tip))
+		for turn: int in TURNS:
+			ways.append(tipped.rotated(Vector3.UP, TAU * turn / TURNS))
+	return ways
