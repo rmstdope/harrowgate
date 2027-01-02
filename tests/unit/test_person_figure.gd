@@ -123,6 +123,7 @@ func _people() -> PackedStringArray:
 	var people: PackedStringArray = [RIGGED]
 	for id: StringName in LISTED:
 		var chosen: Dictionary = StudioModel.choice(Prop.STUDIO_FOLDER, id)
+		assert_false(chosen.has("error"), "%s: %s" % [id, chosen.get("error", "")])
 		if chosen.has("path"):
 			people.append(chosen["path"])
 	return people

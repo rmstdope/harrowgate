@@ -427,6 +427,8 @@ func _lowest(side: int) -> Vector3:
 
 ## Keeps the points of the skin that can be the lowest of a boot. The boots are the points no
 ## higher than twice the ankle at rest, whatever moves them, each on the side that moves it most.
+## It is not exact, as they are looked for in the rest pose and in a few directions: a lower point
+## left out has been seen to change the floor by a few millimetres.
 func _find_soles() -> void:
 	var ankle: float = _skeleton.get_bone_global_rest(_ankles[0]).origin.y
 	var downward: PackedVector3Array = _downward()
