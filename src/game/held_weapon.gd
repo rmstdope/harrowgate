@@ -36,6 +36,8 @@ var _reach: float
 ## The model's skin, and the white laid over it for a moment.
 var _model_skin: Array[MeshInstance3D] = []
 var _white: StandardMaterial3D
+## How solid the model was last shown, so that it is not set again.
+var _solid: float = 1.0
 
 
 func _init(blade_color: Color, half_arc: float, reach: float) -> void:
@@ -79,11 +81,12 @@ static func model_of(
 	var scene: PackedScene = null
 	if choice.has("path") and ResourceLoader.exists(choice["path"]):
 		scene = load(choice["path"]) as PackedScene
-	var made: Node3D = scene.instantiate() as Node3D if scene != null else null
+	var root: Node = scene.instantiate() if scene != null else null
+	var made: Node3D = root as Node3D
 	var bounds: AABB = StudioModel.bounds(made) if made != null else AABB()
 	if bounds.size.y <= 0.0:
-		if made != null:
-			made.free()
+		if root != null:
+			root.free()
 		push_warning("HeldWeapon: %s cannot be shown" % choice.get("path", choice.get("error")))
 		return null
 	var held: Vector3 = bounds.get_center()
@@ -115,6 +118,9 @@ func hold_in(hand: Node3D, made: Node3D = null) -> void:
 
 ## Shows the model [param alpha] solid, and without a shadow when it is not whole.
 func fade(alpha: float) -> void:
+	if alpha == _solid:
+		return
+	_solid = alpha
 	for skin: MeshInstance3D in _model_skin:
 		skin.transparency = 1.0 - alpha
 		skin.cast_shadow = (

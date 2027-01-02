@@ -1,5 +1,5 @@
 {
  "placeholder-person": {"file": "../../../../assets/trial/humanoids/plain_61/rigged.glb"},
- "placeholder-hero-weapon": {"file": "../../../../assets/studio/meshes/placeholder-barrel.glb"},
- "placeholder-humanoid-weapon": {"file": "../../../../assets/studio/meshes/placeholder-barrel.glb"}
+ "placeholder-hero-weapon": {"file": "../../../../assets/trial/props/barrel_71/clean.glb"},
+ "placeholder-humanoid-weapon": {"file": "../../../../assets/trial/props/barrel_71/clean.glb"}
 }

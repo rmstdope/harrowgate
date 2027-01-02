@@ -76,7 +76,8 @@ Both are made in Content Studio.
   a club. A weapon is made standing on the end that is held, and its listed height is its length.
   In the hand it lies the way the plain blade did, held at about an eighth of its length from
   its foot (`HeldWeapon.model_of`). It is shown only on a fighter shown as a person; until one is
-  chosen the plain blade is in the hand. How far a blow reaches is still the trail's to show: a
+  chosen the plain blade is in the hand. A made weapon takes no colour from what its fighter
+  does: only the white of a hit the hero's parry stops, and the fading of a beaten enemy. How far a blow reaches is still the trail's to show: a
   weapon's length changes no rule.
 - The studio writes chosen clips and manifests into the game. A Godot module reads the manifests
   and scene mixes at runtime.
