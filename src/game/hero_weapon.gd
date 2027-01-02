@@ -68,6 +68,7 @@ func show_guard(since: float) -> void:
 func _paint_blade() -> void:
 	var material: StandardMaterial3D = _blade_mesh.material
 	material.albedo_color = Color.WHITE if _since_block < BLOCK_FLASH else BLADE_COLOR
+	_whiten(_since_block < BLOCK_FLASH)
 
 
 func show_swing(swing: Swing) -> void:

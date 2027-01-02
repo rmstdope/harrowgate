@@ -41,6 +41,9 @@ const BYSTANDER_ID: StringName = &"placeholder_person"
 const HERO_MESH: StringName = &"placeholder_mage"
 const HUMANOID_MESH: StringName = &"placeholder_scout"
 const MONSTER_MESH: StringName = &"placeholder_brute"
+## The listed meshes of the weapons in their hands, each the plain blade until one is chosen.
+const HERO_WEAPON_MESH: StringName = &"placeholder_hero_weapon"
+const HUMANOID_WEAPON_MESH: StringName = &"placeholder_humanoid_weapon"
 ## Where the humanoid enemy and the monster stand, as x and z.
 const HUMANOID_AT: Vector2 = Vector2(9.0, -4.0)
 const MONSTER_AT: Vector2 = Vector2(-7.0, 8.0)
@@ -108,6 +111,7 @@ func _ready() -> void:
 	hero = Hero.new(HERO, Dice.new(randi()))
 	hero.name = "Hero"
 	hero.shown_as = HERO_MESH
+	hero.weapon_shown_as = HERO_WEAPON_MESH
 	hero.screen_yaw = camera.rotation.y
 	add_child(hero)
 	camera.follow(hero)
@@ -204,6 +208,7 @@ func _track_bystander() -> void:
 
 func _build_enemies() -> void:
 	var humanoid: HumanoidEnemy = HumanoidEnemy.new(HUMANOID)
+	humanoid.weapon_shown_as = HUMANOID_WEAPON_MESH
 	humanoid.show_as(HUMANOID_MESH)
 	_add_enemy(humanoid, HUMANOID_AT)
 	var monster: Monster = Monster.new(MONSTER)

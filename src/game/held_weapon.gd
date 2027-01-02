@@ -12,6 +12,8 @@ const TRAIL_GONE: float = 0.26
 ## Metres from the fighter's middle to the weapon's near end.
 const HAND: float = 0.35
 const THICKNESS: float = 0.15
+## How far up a weapon made in Content Studio the hand is, as a share of its length from its foot.
+const HELD_AT: float = 0.12
 ## The trail begins this far out, lies this high, and is this opaque while it sweeps.
 const TRAIL_FROM: float = 1.1
 const TRAIL_HEIGHT: float = 0.9
@@ -22,6 +24,8 @@ var blade: MeshInstance3D
 var trail: MeshInstance3D
 ## The hand the blade is held in, or null while it hangs beside the fighter's plain shape.
 var grip: Node3D
+## The weapon Content Studio made, shown in the hand in place of the blade, or null.
+var model: Node3D
 
 var _blade_mesh: BoxMesh = BoxMesh.new()
 var _trail_mesh: ImmediateMesh = ImmediateMesh.new()
@@ -29,6 +33,9 @@ var _trail_material: StandardMaterial3D = StandardMaterial3D.new()
 ## The trail's degrees to either side, and how far out it goes, in metres.
 var _half_arc: float
 var _reach: float
+## The model's skin, and the white laid over it for a moment.
+var _model_skin: Array[MeshInstance3D] = []
+var _white: StandardMaterial3D
 
 
 func _init(blade_color: Color, half_arc: float, reach: float) -> void:
@@ -54,13 +61,78 @@ func _init(blade_color: Color, half_arc: float, reach: float) -> void:
 	_pose(HELD, 1.3, 0.85)
 
 
-## Puts the blade in [param hand], whose -Z is the way a blade points. From then on the hand says
-## where it is, and a pose only how long.
-func hold_in(hand: Node3D) -> void:
+## The weapon Content Studio has chosen for the listed mesh [param listed], lying along -Z at its
+## listed length with the hand's place at the origin: it is made standing, its foot the end that
+## is held. Null while none is chosen, and null with a warning when the choice cannot be shown.
+static func model_of(
+	listed: StringName,
+	studio_folder: String = Prop.STUDIO_FOLDER,
+	list_folder: String = MeshList.FOLDER
+) -> Node3D:
+	var length: float = MeshList.height_of(listed, list_folder)
+	if length <= 0.0:
+		push_warning("HeldWeapon: %s is not on the mesh list" % listed)
+		return null
+	var choice: Dictionary = StudioModel.choice(studio_folder, listed)
+	if choice.is_empty():
+		return null
+	var scene: PackedScene = null
+	if choice.has("path") and ResourceLoader.exists(choice["path"]):
+		scene = load(choice["path"]) as PackedScene
+	var made: Node3D = scene.instantiate() as Node3D if scene != null else null
+	var bounds: AABB = StudioModel.bounds(made) if made != null else AABB()
+	if bounds.size.y <= 0.0:
+		if made != null:
+			made.free()
+		push_warning("HeldWeapon: %s cannot be shown" % choice.get("path", choice.get("error")))
+		return null
+	var held: Vector3 = bounds.get_center()
+	held.y = bounds.position.y + bounds.size.y * HELD_AT
+	var holder: Node3D = Node3D.new()
+	holder.name = "Model"
+	# What points up in the model points along -Z in the hand.
+	holder.basis = Basis(Vector3.RIGHT, -PI / 2.0).scaled(Vector3.ONE * length / bounds.size.y)
+	holder.position = -(holder.basis * held)
+	holder.add_child(made)
+	return holder
+
+
+## Puts the weapon in [param hand], whose -Z is the way a blade points. From then on the hand says
+## where it is, and a pose only how long the plain blade is. With [param made], a weapon from
+## [method model_of], that is shown and the plain blade is hidden.
+func hold_in(hand: Node3D, made: Node3D = null) -> void:
 	grip = hand
 	blade.get_parent().remove_child(blade)
 	grip.add_child(blade)
 	_reach_out(_blade_mesh.size.z)
+	model = made
+	if model == null:
+		return
+	grip.add_child(model)
+	blade.visible = false
+	_model_skin.assign(model.find_children("*", "MeshInstance3D", true, false))
+
+
+## Shows the model [param alpha] solid, and without a shadow when it is not whole.
+func fade(alpha: float) -> void:
+	for skin: MeshInstance3D in _model_skin:
+		skin.transparency = 1.0 - alpha
+		skin.cast_shadow = (
+			GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			if alpha >= 1.0
+			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		)
+
+
+## Lays white over the model, or takes it off.
+func _whiten(white: bool) -> void:
+	if _model_skin.is_empty() or (_model_skin[0].material_overlay != null) == white:
+		return
+	if _white == null:
+		_white = StandardMaterial3D.new()
+		_white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for skin: MeshInstance3D in _model_skin:
+		skin.material_overlay = _white if white else null
 
 
 func _pose(degrees: float, length: float, height: float) -> void:

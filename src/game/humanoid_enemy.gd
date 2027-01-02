@@ -15,6 +15,9 @@ const PALE: float = 0.5
 const LEAN: float = 0.38
 
 var weapon: EnemyWeapon
+## The listed mesh of the weapon in its hand, shown when it is shown as a person. Set before
+## [method show_as]. With none, or none chosen, the plain blade.
+var weapon_shown_as: StringName = &""
 
 
 func _init(built_from: CombatantDefinition) -> void:
@@ -35,8 +38,17 @@ func show_as(
 	list_folder: String = MeshList.FOLDER
 ) -> void:
 	super(listed, studio_folder, list_folder)
-	if figure != null:
-		weapon.hold_in(figure.grip)
+	if figure == null:
+		return
+	var made: Node3D = null
+	if weapon_shown_as != &"":
+		made = HeldWeapon.model_of(weapon_shown_as, studio_folder, list_folder)
+	weapon.hold_in(figure.grip, made)
+
+
+func _paint(white: float, alpha: float) -> void:
+	super(white, alpha)
+	weapon.fade(alpha)
 
 
 func stand_again() -> void:
