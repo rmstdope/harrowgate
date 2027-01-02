@@ -38,6 +38,25 @@ func test_it_sways_to_the_other_side_the_weapon_hand_at_the_shoulder() -> void:
 	assert_almost_eq(_bone("RightHand").y, _bone("RightUpperArm").y, 0.15)
 
 
+func test_the_blade_points_back_then_down_and_out_when_stopped() -> void:
+	var hand: BoneAttachment3D = figure.grip.get_parent()
+
+	_lay(Reel.fumbled(0.2, HERO_HELD))
+	assert_gt(_points(hand).z, 0.5, "back")
+	_lay(Reel.fumbled(0.65, HERO_HELD))
+	assert_lt(_points(hand).y, -0.7, "down")
+	_lay(Reel.stopped(0.3))
+	assert_gt(_points(hand).x, 0.7, "out to its side")
+
+
+## The way a blade held in [param hand] points: the hand's +X.
+func _points(hand: BoneAttachment3D) -> Vector3:
+	var skeleton: Skeleton3D = figure.find_child("GeneralSkeleton", true, false) as Skeleton3D
+	var bone: int = skeleton.find_bone(hand.bone_name)
+	var turned: Basis = skeleton.global_basis * skeleton.get_bone_global_pose(bone).basis
+	return turned.x.normalized()
+
+
 func test_it_stands_as_it_may_act_again_and_not_before() -> void:
 	for held: float in [HERO_HELD, ENEMY_HELD]:
 		assert_eq(Reel.fumbled(0.0, held).share, 0.0)

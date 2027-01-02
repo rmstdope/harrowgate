@@ -35,9 +35,10 @@ static func fumbled(since: float, held: float) -> BodyPose:
 
 ## [param since] seconds after a critical stopped a blow: the brute's sign for it [Slam].
 static func stopped(since: float) -> BodyPose:
+	var wide: BodyPose = _held(Slam.wide(), Vector3(1.0, 0.1, -0.3))
 	if since < THROWN_BY:
-		return Slam.wide().faded(since / THROWN_BY)
-	return Slam.wide().faded(1.0 - smoothstep(LOWERS_FROM, EnemyBehaviour.REEL, since))
+		return wide.faded(since / THROWN_BY)
+	return wide.faded(1.0 - smoothstep(LOWERS_FROM, EnemyBehaviour.REEL, since))
 
 
 ## Reeling back towards the weapon's side: both arms in the air and one foot forward.
@@ -49,7 +50,7 @@ static func _back() -> BodyPose:
 	pose.lower_right = Vector3(0.3, 0.9, -0.3).normalized()
 	pose.roll = 14.0
 	pose.step = 0.4
-	return pose
+	return _held(pose, Vector3(0.5, 0.1, -0.85))
 
 
 ## Swayed over to the other side, the weapon hand sunk to the height of the shoulder.
@@ -61,4 +62,11 @@ static func _over() -> BodyPose:
 	pose.lower_right = Vector3(0.85, 0.15, 0.4).normalized()
 	pose.roll = -20.0
 	pose.step = 0.1
+	return _held(pose, Vector3(0.2, -0.95, 0.2))
+
+
+## [param pose] with the blade pointing [param way], as (out to the side, up, forward).
+static func _held(pose: BodyPose, way: Vector3) -> BodyPose:
+	pose.blade = way.normalized()
+	pose.turned = 1.0
 	return pose

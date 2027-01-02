@@ -88,6 +88,7 @@ func lay(pose: BodyPose, stepping: bool = true) -> void:
 		_bend_leg(SIDES[side], ankles[side])
 	for side: int in 2:
 		_move_arm(SIDES[side], pose, ankles, floor_at)
+	_turn_blade(pose)
 
 
 ## Turns the upper body by a hit's jolt, over whatever it is in: [param trunk] and, beyond it,
@@ -190,6 +191,17 @@ func _move_arm(side: String, pose: BodyPose, ankles: Array[Transform3D], floor_a
 		lower = lower.normalized().slerp((target - elbow).normalized(), pose.down)
 	_aim_part(top, fore, upper, pose.share)
 	_aim_part(fore, hand, lower, pose.share)
+
+
+## Turns the right hand until the blade it holds, along the hand's +X, points as the posture says.
+func _turn_blade(pose: BodyPose) -> void:
+	if pose.turned <= 0.0:
+		return
+	var hand: int = _skeleton.find_bone("RightHand")
+	var now: Vector3 = _skeleton.get_bone_global_pose(hand).basis.x.normalized()
+	var way: Vector3 = _to_side * pose.blade.x + _up * pose.blade.y + _ahead * pose.blade.z
+	var turn := Quaternion(now, way.normalized())
+	_turn(hand, Basis(Quaternion.IDENTITY.slerp(turn, pose.turned * pose.share)))
 
 
 ## Aims [param bone], but only [param share] of the way from where it points now.

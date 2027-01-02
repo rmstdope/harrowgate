@@ -24,6 +24,9 @@ var lower_right: Vector3 = Vector3.DOWN
 var roll: float = 0.0
 ## How far the left foot is put forward, as a share of the length of a leg.
 var step: float = 0.0
+## Where the blade in the right hand points, and how far the hand is turned to it, from 0 to 1.
+var blade: Vector3 = Vector3.FORWARD
+var turned: float = 0.0
 
 
 func _init(
@@ -61,6 +64,12 @@ static func between(a: BodyPose, b: BodyPose, weight: float) -> BodyPose:
 	pose.lower_right = a.lower_right.slerp(b.lower_right, t)
 	pose.roll = lerpf(a.roll, b.roll, t)
 	pose.step = lerpf(a.step, b.step, t)
+	pose.turned = lerpf(a.turned, b.turned, t)
+	# A posture that leaves the hand as it is has no say in where the blade points.
+	if a.turned > 0.0 and b.turned > 0.0:
+		pose.blade = a.blade.slerp(b.blade, t)
+	else:
+		pose.blade = a.blade if a.turned > 0.0 else b.blade
 	return pose
 
 
