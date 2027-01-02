@@ -13,6 +13,8 @@ const BONES: PackedStringArray = ["Hips", "LeftFoot", "RightFoot"]
 const BLEND: float = 0.2
 ## How often the walk is looked at to measure the ground it covers.
 const SAMPLES: int = 40
+## Metres a second under which it is shown standing.
+const STANDING_UNDER: float = 0.3
 
 var player: AnimationPlayer
 
@@ -28,6 +30,33 @@ var _to_figure: Transform3D
 ## as bone, weight and the place from it.
 var _soles: Array[Array] = [[], []]
 var _ankles: PackedInt32Array = []
+## Its skin, the colour laid over it, and whether it is shown walking.
+var _bodies: Array[MeshInstance3D] = []
+var _wash: StandardMaterial3D
+var _walking: bool = false
+
+
+## The person Content Studio has chosen for the listed mesh [param listed], at its listed height.
+## Null while none is chosen, and null with a warning when the choice cannot be shown.
+static func chosen(
+	listed: StringName,
+	studio_folder: String = Prop.STUDIO_FOLDER,
+	list_folder: String = MeshList.FOLDER
+) -> PersonFigure:
+	var height: float = MeshList.height_of(listed, list_folder)
+	if height <= 0.0:
+		push_warning("PersonFigure: %s is not on the mesh list" % listed)
+		return null
+	var choice: Dictionary = StudioModel.choice(studio_folder, listed)
+	if choice.is_empty():
+		return null
+	if choice.has("error"):
+		push_warning("PersonFigure: %s" % choice["error"])
+		return null
+	var figure: PersonFigure = create(choice["path"], height)
+	if figure == null:
+		push_warning("PersonFigure: %s cannot be shown as a person who moves" % choice["path"])
+	return figure
 
 
 ## The figure of the scene at [param path], or null when it cannot be shown or cannot move.
@@ -75,6 +104,40 @@ func walk(speed: float) -> void:
 	player.play(WALK, BLEND, speed / _stride if _stride > 0.0 else 1.0)
 
 
+## Walks or stands, by the ground it covers: [param speed] in metres a second.
+func show_speed(speed: float) -> void:
+	var walking: bool = speed >= STANDING_UNDER
+	if walking:
+		walk(speed)
+	elif _walking:
+		stand()
+	_walking = walking
+
+
+## Lays [param color] over the whole figure, as far as its alpha says. None takes it off.
+func tint(color: Color) -> void:
+	var shown: bool = color.a > 0.0
+	if shown:
+		if _wash == null:
+			_wash = StandardMaterial3D.new()
+			_wash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_wash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_wash.albedo_color = color
+	for skin: MeshInstance3D in _bodies:
+		skin.material_overlay = _wash if shown else null
+
+
+## Shows it [param alpha] solid, and without a shadow when it is not whole.
+func fade(alpha: float) -> void:
+	for skin: MeshInstance3D in _bodies:
+		skin.transparency = 1.0 - alpha
+		skin.cast_shadow = (
+			GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			if alpha >= 1.0
+			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		)
+
+
 static func _clips() -> AnimationLibrary:
 	if not ResourceLoader.exists(LIBRARY):
 		return null
@@ -113,6 +176,7 @@ func _hold(model: Node3D, bounds: AABB, height: float) -> void:
 	holder.add_child(model)
 	add_child(holder)
 	_rest_height = holder.position.y
+	_bodies.assign(holder.find_children("*", "MeshInstance3D", true, false))
 
 
 ## The ground speed of the walk: how fast the lower foot goes back under the body.

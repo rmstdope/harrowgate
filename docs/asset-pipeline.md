@@ -56,6 +56,15 @@ Both are made in Content Studio.
 - The room also has one person who takes no part in the fight (`src/game/bystander.gd`), the
   listed `placeholder_person`. They walk a small round, and show as a grey shape while no version
   is chosen and a pink one when the choice cannot be shown or cannot move.
+- The room's fighters are listed people too (`HERO_MESH`, `HUMANOID_MESH` and `MONSTER_MESH` in
+  `src/game/location.gd`): the hero is `placeholder_mage`, the enemy that rolls to hit
+  `placeholder_scout`, and the monster `placeholder_brute`. Each is its plain round shape until a
+  person is chosen, and also when the choice cannot be shown, which writes a warning. A chosen
+  person stands and walks with the shared `Idle` and `Walk`, and has no movement for a blow, a
+  parry or a hop yet: the weapon, the lean and the fall are those of the plain shape. What the
+  plain shape tells by its colour, the person tells by a colour laid over it: white for a hit
+  taken, pale for the warning, and the fumble's and the spent guard's colours. The copies a hop
+  leaves behind are still the plain shape's.
 - The studio writes chosen clips and manifests into the game. A Godot module reads the manifests
   and scene mixes at runtime.
 - The studio's lock files (model, seed, take, inputs) are the provenance record for its kinds of
