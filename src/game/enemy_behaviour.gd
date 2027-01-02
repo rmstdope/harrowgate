@@ -11,7 +11,8 @@ enum State { WAITING, COMING, RETURNING, WINDUP, RECOVERY, FUMBLE, REELING }
 ## strike.
 const NOTICE: float = 8.0
 const LEASH: float = 11.0
-const STOP_AT: float = 1.7
+## Judged by eye, nearer than the prototype's: farther off, a person seems to stop short.
+const STOP_AT: float = 1.4
 ## The strike's reach in metres, and degrees to either side of the way it faced.
 const REACH: float = 2.3
 const HALF_ARC: float = 60.0
