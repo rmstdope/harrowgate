@@ -1,0 +1,196 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which stance does the hero take while parry is held? · What the hero looks like while parrying</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.pv{max-width:900px;font-family:system-ui,-apple-system,sans-serif;color:#18181b}
+.pv canvas{display:block;width:100%;border-radius:6px;background:#8a8e95}
+.pv .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pv button{font:inherit;font-size:14px;padding:8px 14px;border:1px solid #7a8190;border-radius:6px;background:#fff;color:#1c2430;cursor:pointer}
+.pv button[aria-pressed=true]{background:#2458a6;color:#fff;border-color:#2458a6}
+.pv p{font-size:14px;line-height:1.45;margin:8px 0}
+.pv h3{font-size:14px;margin:18px 0 6px}
+</style>
+<script>
+const PV=(()=>{
+  const R=Math.PI/180,add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+    len=a=>Math.hypot(...a),nor=a=>mul(a,1/(len(a)||1)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),
+    rotY=(p,d)=>{const c=Math.cos(d*R),s=Math.sin(d*R);return[p[0]*c+p[2]*s,p[1],-p[0]*s+p[2]*c]};
+  // Poses, in metres from the spot between the feet: x to the hero's right, y up, z forward.
+  const POSES={
+    stand:{tw:0,rh:[.34,.9,.14],lh:[-.34,.88,.1],dir:[.2,-.12,1],l:1.3,tail:.12},
+    across:{tw:0,rh:[.3,1.27,.36],lh:[-.3,1.35,.36],dir:[-.6,.08,0],l:.98,tail:.32},
+    upright:{tw:0,rh:[.05,1.16,.36],lh:[-.02,.98,.34],dir:[-.05,1,.1],l:1.17,tail:.25},
+    side:{tw:-38,rh:[.08,1.2,.56],lh:[-.34,1.0,-.2],dir:[-.72,.66,.12],l:1.3,tail:.12},
+    today:{tw:0,rh:[.16,1.46,.56],lh:[-.34,.88,.1],dir:[0,1,0],l:1.7,tail:0}
+  };
+  const blend=(a,b,t)=>{const o={};for(const k in a)o[k]=Array.isArray(a[k])?mix(a[k],b[k],t):a[k]+(b[k]-a[k])*t;o.dir=nor(o.dir);return o};
+  function elbow(s,h,pole){const U=.3,F=.28;let d=sub(h,s),L=len(d);if(L>U+F-.005){L=U+F-.005;h=add(s,mul(nor(d),L));d=sub(h,s)}
+    const n=mul(d,1/L),a=(U*U-F*F+L*L)/(2*L),q=Math.sqrt(Math.max(0,U*U-a*a)),p=nor(sub(pole,mul(n,dot(pole,n))));return[add(add(s,mul(n,a)),mul(p,q)),h]}
+  function draw(g,W,H,o){ // o: pose, face (degrees), k (pixels a metre), at [x,y], walk (phase or null)
+    const s2=Math.SQRT1_2,cp=Math.cos(50*R),sp=Math.sin(50*R),k=o.k,cx=o.at[0],cy=o.at[1];
+    const V=p=>[cx+k*(p[0]-p[2])*s2,cy-k*(-sp*s2*(p[0]+p[2])+cp*p[1]),-( -cp*s2*(p[0]+p[2])-sp*p[1])];
+    const w=p=>{const q=rotY([p[0],p[1],-p[2]],-o.face);return V(add(q,o.off||[0,0,0]))};
+    const ps=o.pose,parts=[],cap=(a,b,r,c,c2)=>parts.push({a:w(a),b:w(b),r:r*k,c,d:c2||0});
+    const T=p=>{const q=rotY(p,ps.tw);return add(q,ps.push||[0,0,0])};
+    const P=ps.push||[0,0,0],hip=.92,st=o.walk==null?0:Math.sin(o.walk),li=o.walk==null?[0,0]:[Math.max(0,Math.cos(o.walk)),Math.max(0,-Math.cos(o.walk))];
+    [[1,st,li[0]],[-1,-st,li[1]]].forEach(([sd,f,up])=>{const h=[.1*sd,hip,0],an=[.13*sd,.08+.12*up,.26*f],kn=[.12*sd,.5+.05*up,.13*f+.06];
+      cap(h,kn,.085,'#2b3a5c');cap(kn,an,.07,'#2b3a5c');cap(an,add(an,[.02*sd,-.03,.15]),.065,'#3a2c22')});
+    const sh=T([0,1.38,0]);cap([0,.95,0],mix([0,.95,0],sh,.55),.165,'#3f74c4',.02);cap(mix([0,.95,0],sh,.5),sh,.18,'#4a82d6',.02);
+    const hd=add(mul(P,1.2),[0,1.66,.03]);cap(add(hd,[0,-.06,0]),hd,.125,'#d9a983');cap(add(hd,[0,.05,-.03]),add(hd,[0,.06,-.03]),.128,'#4b3527',-.01);cap(add(hd,[0,-.02,.12]),add(hd,[0,-.03,.15]),.03,'#e9bb95',.03);
+    const go=(sd,h,pole)=>{const s=T([.21*sd,1.42,0]),[e,hh]=elbow(s,h,pole);cap(s,e,.07,'#5b92e4');cap(e,hh,.058,'#5b92e4',.01);cap(hh,add(hh,[0,.005,0]),.066,'#e0b28c',.03);return hh};
+    const rh=go(1,add(ps.rh,P),[.7,-1,-.25]);go(-1,add(ps.lh,P),[-.7,-1,-.25]);
+    const N=8,a=add(rh,mul(ps.dir,-ps.tail)),b=add(rh,mul(ps.dir,ps.l));
+    for(let i=0;i<N;i++)parts.push({a:w(mix(a,b,i/N)),b:w(mix(a,b,(i+1.2>N?N:i+1.2)/N)),r:.062*k,c:ps.flash?'#ffffff':'#dedeaa',d:0,flat:1});
+    // shadow
+    g.fillStyle='rgba(20,24,34,.35)';[[0,0,.3],[.25,-.1,.26],[.48,-.18,.2]].forEach(q=>{const c=V(add([q[0],0,q[1]],o.off||[0,0,0]));g.beginPath();g.ellipse(c[0],c[1],q[2]*k,q[2]*k*sp,0,0,7);g.fill()});
+    parts.sort((x,y)=>(x.a[2]+x.b[2])/2+x.d-(y.a[2]+y.b[2])/2-y.d);
+    parts.forEach(q=>{const line=(r,c,dx,dy)=>{g.strokeStyle=c;g.lineWidth=r*2;g.lineCap=q.flat?'butt':'round';g.beginPath();g.moveTo(q.a[0]+dx,q.a[1]+dy);g.lineTo(q.b[0]+dx+.01,q.b[1]+dy);g.stroke()};
+      const e=Math.max(.8,k*.012);line(q.r+e,'rgba(18,22,32,.75)',0,0);line(q.r,q.c,0,0);if(!q.flat){g.globalAlpha=.16;line(q.r*.45,'#fff',-q.r*.3,-q.r*.35);g.globalAlpha=1}});
+    return V;
+  }
+  function floor(g,W,H,k,at){const s2=Math.SQRT1_2,sp=Math.sin(50*R),V=(x,z)=>[at[0]+k*(x-z)*s2,at[1]+k*sp*s2*(x+z)];g.fillStyle='#8f949b';g.fillRect(0,0,W,H);g.fillStyle='#7f848c';
+    const n=Math.ceil((W+H)/k/2)+2;for(let i=-n;i<n;i++)for(let j=-n;j<n;j++)if((i+j)&1){g.beginPath();[[i*2-1,j*2-1],[i*2+1,j*2-1],[i*2+1,j*2+1],[i*2-1,j*2+1]].forEach((p,m)=>{const q=V(...p);m?g.lineTo(...q):g.moveTo(...q)});g.fill()}}
+  function fit(c,ratio){const W=c.clientWidth,H=Math.round(W*ratio),r=devicePixelRatio||1;if(!W)return null;if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r);c.style.height=H+'px'}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);return[g,W,H]}
+  return{POSES,blend,draw,floor,fit,mix};
+})();
+function stance(id,name){
+  const h=document.getElementById(id);h.className='pv';
+  h.innerHTML='<canvas data-big></canvas><div class="row"><button data-p aria-pressed="true">Parry held</button><button data-w aria-pressed="false">Walking</button><button data-t aria-pressed="true">Turning</button></div><h3>The same stance, facing four ways</h3><canvas data-four></canvas><h3>As large as it is in the game on a full-HD screen</h3><canvas data-small></canvas>';
+  const q=s=>h.querySelector(s),on={p:true,w:false,t:true};let u=1,face=150,ph=0,last=0;
+  for(const k of'pwt'){const b=q('[data-'+k+']');b.onclick=()=>{on[k]=!on[k];b.setAttribute('aria-pressed',on[k])}}
+  const P=PV.POSES,F=[135,225,315,45],lab=['Towards us','To the left','Away from us','To the right'];
+  function strip(c,ratio,size,text){const f=PV.fit(c,ratio);if(!f)return;const[g,W,H]=f,cols=W<560&&text?2:4,rows=4/cols,cw=W/cols,ch=H/rows,k=size||Math.min(cw/2.5,ch/2.55);PV.floor(g,W,H,k,[W/2,H*.7]);
+    F.forEach((a,i)=>{const x=cw*(i%cols+.5),y=ch*(Math.floor(i/cols)+(text?.8:.78));PV.draw(g,W,H,{pose:P[name],face:a,k,at:[x,y]});if(text){g.font='600 13px system-ui,sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#22262e';g.strokeText(lab[i],x,ch*(Math.floor(i/cols)+1)-8);g.fillStyle='#fff';g.fillText(lab[i],x,ch*(Math.floor(i/cols)+1)-8)}})}
+  function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000);last=n;const c=q('[data-big]');if(!c.clientWidth)return;
+    const d=dt/.08;u=Math.max(0,Math.min(1,u+(on.p?d:-d)));if(on.t)face+=dt*40;ph+=dt*7;
+    const nar=c.clientWidth<560,f=PV.fit(c,nar?.95:.55),[g,W,H]=f,k=H/2.75,at=[W/2,H*.8];PV.floor(g,W,H,k,at);PV.draw(g,W,H,{pose:PV.blend(P.stand,P[name],u),face,k,at,walk:on.w?ph:null});
+    strip(q('[data-four]'),nar?1.3:.34,0,true);strip(q('[data-small]'),nar?.55:.24,64,false)}
+  requestAnimationFrame(frame);
+}
+</script>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">What the hero looks like while parrying</div>
+<h1 class="ux-heading">Which stance does the hero take while parry is held?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — Across the body, both hands<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — Upright and close, both hands</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="C" id="ux-tab-C" aria-controls="ux-panel-C" aria-selected="false" tabindex="-1">C — Side on, one hand</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="D" id="ux-tab-D" aria-controls="ux-panel-D" aria-selected="false" tabindex="-1">D — As it is today</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — Across the body, both hands<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">The free hand holds the weapon too, so the hero will need another stance once it can carry a shield.</p>
+<p class="ux-why">Recommended: It reads most clearly as &quot;I&#39;m stopping this&quot;: the weapon makes a bar between the hero and the blow, and both of its ends show past the body from most sides.</p>
+</div>
+<div class="ux-draw">
+<div id="pvA"></div><script>stance('pvA','across')</script>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — Upright and close, both hands</h2>
+<p class="ux-cost">From above, an upright weapon is a thin line, and when the hero faces away from us the body hides the hands.</p>
+</div>
+<div class="ux-draw">
+<div id="pvB"></div><script>stance('pvB','upright')</script>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-C" aria-labelledby="ux-tab-C" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">C — Side on, one hand</h2>
+<p class="ux-cost">The stance is more open, so it can be taken for the start of an attack.</p>
+</div>
+<div class="ux-draw">
+<div id="pvC"></div><script>stance('pvC','side')</script>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-D" aria-labelledby="ux-tab-D" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">D — As it is today</h2>
+<p class="ux-cost">Nothing to make, but it still looks like someone holding something out, and the weapon grows longer when parry is pressed.</p>
+</div>
+<div class="ux-draw">
+<div id="pvD"></div><script>stance('pvD','today')</script>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
