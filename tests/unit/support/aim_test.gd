@@ -19,6 +19,7 @@ func before_each() -> void:
 	dice = LoadedDice.new()
 	hero = Hero.new(HERO, dice)
 	hero.screen_yaw = camera.rotation.y
+	_prepare_hero()
 	add_child_autofree(hero)
 	camera.follow(hero)
 
@@ -26,6 +27,11 @@ func before_each() -> void:
 func after_each() -> void:
 	Play.let_go()
 	await wait_physics_frames(1)
+
+
+## What a test sets on the hero before it enters the tree.
+func _prepare_hero() -> void:
+	pass
 
 
 func _target(at: Vector3) -> Node3D:
