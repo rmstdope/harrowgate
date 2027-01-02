@@ -92,9 +92,12 @@ func test_the_warning_turns_it_pale_and_draws_the_weapon_back_without_turning() 
 
 
 func test_a_hero_in_reach_is_rolled_against_and_hurt() -> void:
-	_foe(1.6)
+	# Already nearer than it stops at: it strikes from where it stands.
+	_foe(1.2)
 	foe_dice.load_faces(HIT)
 	await _until(EnemyBehaviour.State.RECOVERY)
+	# One step at most as it notices the hero, and none of them back.
+	assert_between(foe.position.distance_to(hero.position), 1.13, 1.2)
 	assert_eq(hero.combatant.hit_points, 11)
 	assert_eq(_words().size(), 1)
 	assert_eq(_words()[0].text, "3")
