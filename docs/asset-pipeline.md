@@ -74,7 +74,9 @@ Both are made in Content Studio.
   `src/game/posed_body.gd`). A fumble, a hit taken and a fall have no movement of their own yet: the lean and the fall are the plain
   shape's. What the plain shape tells by its colour, the person tells by a colour laid over it:
   white for a hit taken, pale for the warning, and the fumble's and the spent guard's colours.
-  The copies a hop leaves behind are still the plain shape's.
+  The copies a dodge leaves behind are the person's outline in the pose of that moment, without the
+  weapon, glowing pale blue at the edges and almost clear inside (`src/game/afterimage.gd`); the
+  plain shape's copies are round and filled.
 - The studio writes chosen clips and manifests into the game. A Godot module reads the manifests
   and scene mixes at runtime.
 - The studio's lock files (model, seed, take, inputs) are the provenance record for its kinds of

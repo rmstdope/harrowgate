@@ -136,6 +136,33 @@ func _assert_no_sliding(path: String) -> void:
 	assert_lt(speeds[speeds.size() / 2], SPEED * 0.15, "%s: metres a second it slides" % path)
 
 
+func test_its_still_copy_is_its_skin_posed_as_now_with_nothing_in_the_hand() -> void:
+	var figure: PersonFigure = _figure()
+	var held: MeshInstance3D = MeshInstance3D.new()
+	held.mesh = BoxMesh.new()
+	figure.grip.add_child(held)
+	figure.walk(SPEED)
+	figure.player.advance(0.4)
+	var foot: Vector3 = _bone(figure, "LeftFoot")
+
+	var still: Skeleton3D = figure.still()
+	add_child_autofree(still)
+	still.global_transform = (
+		(figure.find_child("GeneralSkeleton", true, false) as Skeleton3D).global_transform
+	)
+	figure.player.advance(0.3)
+
+	var at: Transform3D = still.get_bone_global_pose(still.find_bone("LeftFoot"))
+	assert_almost_eq(still.global_transform * at.origin, foot, Vector3.ONE * 0.0001)
+	var skins: Array[Node] = figure.find_children("*", "MeshInstance3D", true, false)
+	var copies: Array[Node] = still.find_children("*", "MeshInstance3D", true, false)
+	assert_eq(copies.size(), skins.size() - 1, "all but what is held")
+	for copy: MeshInstance3D in copies:
+		assert_not_null(copy.skin)
+		assert_ne(copy.mesh, held.mesh)
+		assert_eq(copy.get_node(copy.skeleton), still)
+
+
 ## 0 when the left foot is the planted one, 1 when the right is.
 func _planted(figure: PersonFigure) -> int:
 	return 0 if _bone(figure, "LeftFoot").y < _bone(figure, "RightFoot").y else 1
