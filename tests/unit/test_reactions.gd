@@ -143,6 +143,100 @@ func test_the_beaten_hero_lies_until_the_fight_starts_over() -> void:
 	assert_almost_eq(_bone(hero.figure, "Head"), head, Vector3.ONE * 0.06)
 
 
+func test_a_brute_beaten_with_its_arms_wide_still_ends_flat() -> void:
+	var still: Monster = _brute()
+	var reeling: Monster = _brute()
+	reeling.behaviour.state = EnemyBehaviour.State.WINDUP
+	reeling.behaviour._left = 0.5
+	reeling.struck(Hit.new(reeling.combatant, 3, true), AHEAD, true)
+	reeling.behaviour.elapsed = 0.4
+	reeling._show()
+	assert_ne(reeling.body.basis, Basis.IDENTITY, "leaning")
+
+	for foe: Monster in [still, reeling]:
+		foe.struck(Hit.new(foe.combatant, 99, true), Vector3(0.0, 0.0, 2.0))
+		_let(foe, Topple.FALL + STEP)
+
+	for bone: String in ["Hips", "Head", "LeftFoot", "LeftHand", "RightHand"]:
+		assert_almost_eq(_bone(reeling.figure, bone).y, _bone(still.figure, bone).y, 0.06, bone)
+
+
+func test_the_hero_s_person_reels_in_a_fumble_and_stands_when_it_starts_over() -> void:
+	var hero: Hero = _hero()
+	var head: Vector3 = _bone(hero.figure, "Head")
+
+	hero._swing.fumble()
+	_live(hero, 0.2)
+
+	assert_gt((_bone(hero.figure, "Head") - head).dot(-hero.facing), 0.15, "reeling back")
+	hero.start_over(Vector3.ZERO)
+	_live(hero, 0.3)
+	assert_almost_eq(_bone(hero.figure, "Head"), head, Vector3.ONE * 0.06)
+
+
+func test_the_hero_is_jolted_in_a_fumble_and_the_fumble_goes_on() -> void:
+	var hero: Hero = _hero()
+	hero._swing.fumble()
+
+	hero.struck(Hit.new(hero.combatant, 2, true), AHEAD)
+	_live(hero, 0.1)
+
+	assert_ne(hero.jolt.trunk(), Vector3.ZERO)
+	assert_not_null(hero.figure.pose)
+
+
+func test_the_hero_is_not_jolted_in_the_moment_after_a_dodge() -> void:
+	var hero: Hero = _hero()
+	hero.guard.state = Guard.State.SPENT
+
+	hero.struck(Hit.new(hero.combatant, 2, true), AHEAD)
+	hero.jolt.advance(0.1)
+
+	assert_eq(hero.jolt.trunk(), Vector3.ZERO)
+
+
+func test_walking_in_a_fumble_the_legs_walk_and_the_foot_goes_out_gently() -> void:
+	var foe: HumanoidEnemy = _foe()
+	var figure: PersonFigure = foe.figure
+	figure.pose = Reel.fumbled(0.2, Swing.FUMBLE_HOLD)
+	figure.player.advance(0.0)
+	var forward: float = _bone(figure, "LeftFoot").z
+
+	figure.show_speed(2.0)
+	figure._process(STEP)
+	figure.player.advance(0.0)
+
+	assert_almost_eq(_bone(figure, "LeftFoot").z, forward, 0.08, "no snap")
+	for tick: int in 30:
+		figure._process(STEP)
+	figure.player.advance(0.0)
+	assert_gt(_bone(figure, "LeftFoot").z, forward + 0.15, "no step in a walk")
+
+
+func test_the_thin_enemy_s_person_reels_and_throws_its_arms_wide() -> void:
+	for state: EnemyBehaviour.State in [EnemyBehaviour.State.FUMBLE, EnemyBehaviour.State.REELING]:
+		var foe: HumanoidEnemy = _foe()
+		var hand: Vector3 = _bone(foe.figure, "LeftHand")
+		foe.behaviour.state = state
+		foe.behaviour.elapsed = 0.2
+
+		foe._show()
+		foe.figure.player.advance(0.0)
+
+		assert_gt(_bone(foe.figure, "LeftHand").y, hand.y + 0.5, str(state))
+		assert_eq(foe.body.basis, Basis.IDENTITY, "the whole figure is not tipped")
+		foe.stand_again()
+		_let(foe, 0.3)
+		assert_almost_eq(_bone(foe.figure, "LeftHand"), hand, Vector3.ONE * 0.08)
+
+
+## [param seconds] of the hero's ticks, with its person moving.
+func _live(hero: Hero, seconds: float) -> void:
+	for tick: int in roundi(seconds / STEP):
+		hero._physics_process(STEP)
+		hero.figure.player.advance(STEP)
+
+
 func _hit(foe: Enemy, from: Vector3) -> void:
 	foe.struck(Hit.new(foe.combatant, 3, true), from)
 

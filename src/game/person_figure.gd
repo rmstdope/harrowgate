@@ -86,6 +86,8 @@ var _bodies: Array[MeshInstance3D] = []
 var _wash: StandardMaterial3D
 var _depth: ShaderMaterial
 var _walking: bool = false
+## How far the feet are free for a posture's step, from 0 while it walks to 1.
+var _stepping: float = 1.0
 ## What it was last washed with and how solid it was last shown, so that neither is set again.
 var _tinted: Color = Color(Color.WHITE, 0.0)
 var _solid: float = 1.0
@@ -183,6 +185,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_stepping = move_toward(_stepping, 0.0 if _walking else 1.0, delta / BLEND)
 	var towards: float = 0.0 if arms == &"" else 1.0
 	_arms_share = move_toward(_arms_share, towards, delta / ARMS_BLEND)
 	_arms_over = move_toward(_arms_over, 1.0, delta / ARMS_BLEND)
@@ -446,7 +449,7 @@ func _posed() -> void:
 	_move_arms()
 	if _slide_depth > 0.0:
 		_slide.apply(_to_figure, _slide_way, _slide_right, _slide_depth)
-	_posing.lay(pose, not _walking)
+	_posing.lay(pose, _stepping)
 	_posing.jolt(_jolt[0], _jolt[1])
 	if _fall != null:
 		_fall.apply(_to_figure, _fall_way, _fallen_for, Topple.FALL)

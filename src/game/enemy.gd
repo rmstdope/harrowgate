@@ -135,7 +135,8 @@ func _fall(from: Vector3) -> void:
 	_axis = Topple.axis(self, from)
 	_fell_from = body.basis.orthonormalized().get_rotation_quaternion()
 	if figure != null:
-		figure.fall(figure.global_basis.orthonormalized().inverse() * Topple.away(self, from))
+		# In the space the figure ends in: a lean it is in goes as it falls.
+		figure.fall(global_basis.orthonormalized().inverse() * Topple.away(self, from))
 		figure.free_arms()
 
 

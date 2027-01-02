@@ -56,8 +56,8 @@ func _init(skeleton: Skeleton3D, to_figure: Transform3D, writes: BoneWrites) -> 
 	_ahead = (back * Vector3.FORWARD).normalized()
 
 
-## [param stepping] says whether the feet are free for a step, as they are not in a walk.
-func lay(pose: BodyPose, stepping: bool = true) -> void:
+## [param stepping] is how far the feet are free for a step, from 0, as in a walk, to 1.
+func lay(pose: BodyPose, stepping: float = 1.0) -> void:
 	if pose == null or pose.share <= 0.0:
 		return
 	# A skeleton without its limbs stays as the movement has it.
@@ -79,9 +79,9 @@ func lay(pose: BodyPose, stepping: bool = true) -> void:
 			var angle: float = deg_to_rad(pose.roll * pose.share) * BACK[bone]
 			_turn(_skeleton.find_bone(bone), Basis(aside, angle))
 	var floor_at: float = _floor(ankles)
-	if stepping and pose.step != 0.0:
+	if stepping > 0.0 and pose.step != 0.0:
 		var far: float = (
-			pose.step * pose.share * _length("LeftUpperLeg", "LeftLowerLeg", "LeftFoot")
+			pose.step * pose.share * stepping * _length("LeftUpperLeg", "LeftLowerLeg", "LeftFoot")
 		)
 		ankles[0].origin += _ahead * far + _up * absf(far) * LIFTED
 	for side: int in 2:
