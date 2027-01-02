@@ -446,7 +446,8 @@ func _posed() -> void:
 	_move_arms()
 	if _slide_depth > 0.0:
 		_slide.apply(_to_figure, _slide_way, _slide_right, _slide_depth)
-	_posing.lay(pose)
+	_posing.lay(pose, not _walking)
+	_posing.jolt(_jolt[0], _jolt[1])
 	if _fall != null:
 		_fall.apply(_to_figure, _fall_way, _fallen_for, Topple.FALL)
 		_lie_on_the_floor()

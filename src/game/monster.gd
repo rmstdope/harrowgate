@@ -38,10 +38,9 @@ const RING: float = 1.3
 ## The circle of the blow being warned of, or of the one just landed.
 var mark: AttackMark = AttackMark.new()
 
-## The posture it was last shown in, and those a stop and its fall found it in.
+## The posture it was last shown in, and the one a stop found it in.
 var _shown: BodyPose = Slam.warned(WARNING)
 var _stopped_from: BodyPose
-var _dropped_from: BodyPose
 
 
 func _init(built_from: CombatantDefinition) -> void:
@@ -61,7 +60,6 @@ func stand_again() -> void:
 	super()
 	mark.clear()
 	body.position = Vector3.ZERO
-	_dropped_from = null
 	_pose(Slam.warned(WARNING))
 
 
@@ -96,17 +94,12 @@ func _strike() -> void:
 	prey.struck(hit, global_position)
 
 
-## The circle goes. The movement goes too if it is beaten, as it falls; a stopped blow's arms are
-## thrown from where they were.
+## The circle goes. A stopped blow's arms are thrown from where they were; a beaten one's fall
+## starts from the posture it is in.
 func _end_blow() -> void:
 	mark.cancel()
 	body.position = Vector3.ZERO
-	if is_beaten():
-		if _dropped_from == null:
-			_dropped_from = _shown
-		_pose(_dropped_from.faded(1.0 - _fallen_for / Topple.FALL))
-	else:
-		_stopped_from = _shown
+	_stopped_from = _shown
 
 
 ## The circle as far as it has filled, and the figure: slamming down or reeling.

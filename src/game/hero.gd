@@ -612,6 +612,12 @@ func _paint_figure(spent: bool) -> void:
 	if is_beaten():
 		figure.show_speed(0.0)
 		figure.free_arms()
+	# The whole body reels in a fumble.
+	figure.pose = (
+		Reel.fumbled(_swing.fumbled_for(), Swing.FUMBLE_HOLD)
+		if _swing.state == Swing.State.FUMBLE
+		else null
+	)
 	figure.slide(global_basis.inverse() * _hop_way, _slide_depth())
 
 
