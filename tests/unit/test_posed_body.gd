@@ -75,7 +75,8 @@ func test_taken_away_it_stands_as_before() -> void:
 
 
 func test_with_the_arms_held_the_lean_does_not_add_up_from_frame_to_frame() -> void:
-	figure.guard()
+	# Held by a shared movement: the parry's guard sets the back afresh, and could not show it.
+	figure.strike(1.0)
 	figure._process(PersonFigure.ARMS_BLEND * 2.0)
 	_lay(Slam.warned(0.0))
 	var head: Vector3 = _bone("Head")
