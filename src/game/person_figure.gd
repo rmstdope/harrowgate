@@ -240,7 +240,8 @@ func _lay_over() -> void:
 			shader.code = DEPTH_SHADER
 			_depth = ShaderMaterial.new()
 			_depth.shader = shader
-			# Every pass of a faded figure is sorted with what is seen through: this one first.
+			# Drawn before everything seen through at priority 0, not only this figure's skin, so one
+			# of those standing behind is hidden where the figure covers it: for the length of a fade.
 			_depth.render_priority = -1
 		_depth.next_pass = over
 		over = _depth
