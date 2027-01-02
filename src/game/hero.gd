@@ -92,8 +92,9 @@ var _stand_ins: Array[MeshInstance3D] = []
 ## The way of the hop under way, how far it has gone, and how far at the last copy left.
 var _hop_way: Vector3 = Vector3.ZERO
 var _hopped: float = 0.0
-## Where the last copy was left.
+## Where the last copy was left, and how many copies the hop has left.
 var _copied_at: Vector3 = Vector3.ZERO
+var _copies: int = 0
 ## Seconds until each of the words about the worn-out weapon still to come.
 var _worn_words: Array[float] = []
 var _aim: AimInput = AimInput.new()
@@ -342,6 +343,7 @@ func _defend_as_asked(walking: Vector3) -> void:
 		weapon.leave_trail()
 		_hop_way = walking.normalized() if not walking.is_zero_approx() else -facing
 		_hopped = 0.0
+		_copies = 0
 		_leave_copy()
 	if _parry_pressed and combatant.weapon.durability == 0:
 		_tell_worn()
@@ -374,8 +376,16 @@ func _hop(delta: float) -> void:
 
 func _leave_copy() -> void:
 	_copied_at = position
-	var copy: Afterimage = Afterimage.new(_body_mesh)
-	copy.position = position + Vector3.UP * HEIGHT / 2.0
+	var copy: Afterimage
+	if figure != null:
+		# A later copy of a hop towards the viewer is the nearer one, and away the farther.
+		var towards: bool = _hop_way.dot(Vector3.BACK.rotated(Vector3.UP, screen_yaw)) >= 0.0
+		var rank: int = _copies if towards else Afterimage.RANKS - 1 - _copies
+		copy = Afterimage.of_person(figure, rank)
+	else:
+		copy = Afterimage.of_shape(_body_mesh)
+		copy.position = position + Vector3.UP * HEIGHT / 2.0
+	_copies += 1
 	get_parent().add_child(copy)
 
 

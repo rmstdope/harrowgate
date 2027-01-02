@@ -228,6 +228,32 @@ func show_speed(speed: float) -> void:
 	_walking = walking
 
 
+## Its skin as posed now, standing still: a skeleton of its own with no movements and nothing in
+## the hand, to be placed at [method skeleton_transform]. The caller's to free.
+func still() -> Skeleton3D:
+	var copy: Skeleton3D = Skeleton3D.new()
+	for bone: int in _skeleton.get_bone_count():
+		copy.add_bone(_skeleton.get_bone_name(bone))
+	for bone: int in _skeleton.get_bone_count():
+		copy.set_bone_parent(bone, _skeleton.get_bone_parent(bone))
+		copy.set_bone_rest(bone, _skeleton.get_bone_rest(bone))
+		copy.set_bone_pose(bone, _skeleton.get_bone_pose(bone))
+	var from_skeleton: Transform3D = _skeleton.global_transform.affine_inverse()
+	for body: MeshInstance3D in _bodies:
+		var skin: MeshInstance3D = MeshInstance3D.new()
+		skin.mesh = body.mesh
+		skin.skin = body.skin
+		skin.transform = from_skeleton * body.global_transform
+		skin.skeleton = NodePath("..")
+		copy.add_child(skin)
+	return copy
+
+
+## Where its skeleton is in the world.
+func skeleton_transform() -> Transform3D:
+	return _skeleton.global_transform
+
+
 ## Lays [param color] over the whole figure, as far as its alpha says. None takes it off.
 func tint(color: Color) -> void:
 	if color == _tinted:
