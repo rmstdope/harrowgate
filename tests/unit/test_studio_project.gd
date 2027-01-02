@@ -42,5 +42,14 @@ func test_another_folder_holds_a_manifest_of_its_own() -> void:
 	assert_eq(StudioProject.manifest_in("res://tests/x"), "res://tests/x/manifest.json")
 
 
+func test_the_manifest_of_the_mesh_folder_may_have_any_name() -> void:
+	_write('{"meshes": {"clips": "assets/made", "manifest": "assets/made/chosen.json"}}')
+
+	var project: StudioProject = StudioProject.read(_path)
+
+	assert_eq(project.manifest_of("res://assets/made"), "res://assets/made/chosen.json")
+	assert_eq(project.manifest_of("res://tests/x"), "res://tests/x/manifest.json")
+
+
 func _write(text: String) -> void:
 	FileAccess.open(_path, FileAccess.WRITE).store_string(text)

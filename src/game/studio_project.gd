@@ -37,11 +37,16 @@ static func folder() -> String:
 	return _project().mesh_folder
 
 
-## The manifest of the meshes in [param studio_folder]: the one the project names for its mesh
-## folder, and manifest.json in any other.
+## The manifest of the meshes in [param studio_folder], as the game's own file has it.
 static func manifest_in(studio_folder: String) -> String:
-	if studio_folder == folder():
-		return _project().mesh_manifest
+	return _project().manifest_of(studio_folder)
+
+
+## The manifest of the meshes in [param studio_folder]: the one this file names for its mesh
+## folder, and manifest.json in any other.
+func manifest_of(studio_folder: String) -> String:
+	if studio_folder == mesh_folder:
+		return mesh_manifest
 	return studio_folder.path_join("manifest.json")
 
 

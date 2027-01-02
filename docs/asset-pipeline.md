@@ -49,12 +49,12 @@ Both are made in Content Studio.
 - The project file has a `narration` section and one placeholder part only because the studio's
   format requires them.
 - The opening room shows one listed prop, the barrel (`src/game/prop.gd`). It reads
-  `assets/studio/meshes/manifest.json` once, at the start: with no entry for the id a grey cube of
+  the studio's mesh manifest once, at the start: with no entry for the id a grey cube of
   the listed height stands there; with one, that file's model, scaled to the listed height and
   solid as the box around it. A model, manifest or list entry that cannot be used shows a pink
   cube and writes a warning. Only the manifest says a mesh is chosen: a GLB with no entry is not
   shown.
-- Chosen meshes go to `assets/studio/meshes/`, and the asset lock check takes the studio's mesh
+- Chosen meshes go to the studio's mesh folder (`meshes.clips`), and the asset lock check takes the studio's mesh
   lock as their record (see *The asset lock* below). How a mesh is made is under *3D pipeline*.
 - The room also has one person who takes no part in the fight (`src/game/bystander.gd`), the
   listed `placeholder_person`. They walk a small round, and show as a grey shape while no version
@@ -264,7 +264,7 @@ sheets.
 fails when:
 
 - a file under `assets/` is in no entry of either lock (Godot's `.import` and `.uid` files and the
-  studio's `assets/studio/meshes/manifest.json` need none), or in two;
+  studio's mesh manifest need none), or in two;
 - a locked file is missing, or its bytes are not the ones locked;
 - an entry lacks a field its origin needs;
 - a generated entry names no model, or a model without its `step` and `name`;
@@ -281,7 +281,7 @@ the rest of an entry is written by whoever made the asset. A Git LFS pointer ans
 file, so the check works in CI, which does not download most large files.
 
 **The studio's mesh lock** is keyed by mesh id. An entry's `mesh` records the file
-`assets/studio/meshes/<id>.glb` and its `sha`; every model of its `picture` and `mesh` is held to
+`<id>.glb` in the studio's mesh folder and its `sha`; every model of its `picture` and `mesh` is held to
 the licences above. The studio writes DINOv3's licence as `DINOv3 License`, which is accepted for
 that model. The check only reads this lock, and `seal` leaves it alone. A texture that Godot
 extracts beside a studio mesh on import is made again from the GLB each time, so `.gitignore`

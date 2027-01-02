@@ -3,7 +3,6 @@ extends GutTest
 
 ## A trial humanoid with the shared bone map, standing in for one made in the studio.
 const RIGGED := "res://assets/trial/humanoids/plain_61/rigged.glb"
-## A mesh with no skeleton.
 const SPEED: float = 1.5
 const STEP: float = 1.0 / 60.0
 const LISTED: Array[StringName] = [
@@ -78,6 +77,7 @@ func test_a_slide_takes_everyone_down_to_the_floor_and_gives_them_back() -> void
 
 func test_what_cannot_be_shown_or_cannot_move_gives_nothing() -> void:
 	assert_null(PersonFigure.create("res://assets/no_such.glb", 1.8), "not there")
+	# A mesh with no skeleton.
 	var barrel: String = StudioProject.folder().path_join("placeholder-barrel.glb")
 	assert_null(PersonFigure.create(barrel, 1.8), "no skeleton")
 
