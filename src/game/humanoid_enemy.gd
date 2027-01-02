@@ -89,7 +89,8 @@ func _color_of(material: StandardMaterial3D, built: Color) -> Color:
 	if material not in skin:
 		return built
 	match behaviour.state:
-		EnemyBehaviour.State.FUMBLE:
+		# Beaten, it is no longer fumbling, though what it was doing stays as it was.
+		EnemyBehaviour.State.FUMBLE when not is_beaten():
 			return Hero.FUMBLE_COLOR
 		EnemyBehaviour.State.WINDUP:
 			return built.lerp(Color.WHITE, PALE)
@@ -98,7 +99,7 @@ func _color_of(material: StandardMaterial3D, built: Color) -> Color:
 
 func _wash() -> Color:
 	match behaviour.state:
-		EnemyBehaviour.State.FUMBLE:
+		EnemyBehaviour.State.FUMBLE when not is_beaten():
 			return Color(Hero.FUMBLE_COLOR, Hero.FUMBLE_WASH)
 		EnemyBehaviour.State.WINDUP:
 			return Color(Color.WHITE, PALE)
