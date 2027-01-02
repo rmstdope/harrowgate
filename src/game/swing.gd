@@ -64,6 +64,11 @@ func windup_share() -> float:
 	return clampf(1.0 - _left / WINDUP, 0.0, 1.0) if state == State.WINDUP else 0.0
 
 
+## Seconds into a fumble, or 0 outside one.
+func fumbled_for() -> float:
+	return FUMBLE_HOLD - _left if state == State.FUMBLE else 0.0
+
+
 func _enter(next: State, seconds: float) -> void:
 	state = next
 	_left = seconds

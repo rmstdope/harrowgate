@@ -45,14 +45,7 @@ func test_the_weapon_lies_through_both_hands_and_out_past_them() -> void:
 func test_as_much_of_the_weapon_sticks_out_past_one_hand_as_past_the_other() -> void:
 	for shown: StringName in [PERSON, Location.HERO_MESH]:
 		if shown != PERSON:
-			hero.free()
-			hero = Hero.new(HERO, dice)
-			hero.shown_as = shown
-			hero.screen_yaw = camera.rotation.y
-			add_child_autofree(hero)
-			camera.follow(hero)
-			_point_at(hero.position + front)
-			Play.right_click(false)
+			_show(shown)
 		await _guard()
 
 		var ends: Array[Vector3] = _ends()
@@ -71,7 +64,7 @@ func test_the_weapon_slides_through_the_hand_as_the_arms_move() -> void:
 	hero.figure._process(PersonFigure.ARMS_BLEND / 2.0)
 	await _until(func() -> bool: return not hero.is_parrying())
 	var half: float = hero.weapon.blade.position.z
-	await _until(func() -> bool: return hero.figure.guard_share() == 0.0)
+	await _until(func() -> bool: return hero.figure.guard_share == 0.0)
 	await wait_physics_frames(2)
 	var down: float = hero.weapon.blade.position.z
 
@@ -126,12 +119,12 @@ func test_it_is_up_and_down_in_under_a_tenth_of_a_second() -> void:
 	Play.right_click(true)
 	await wait_physics_frames(2)
 	hero.figure._process(0.09)
-	assert_eq(hero.figure.guard_share(), 1.0, "up")
+	assert_eq(hero.figure.guard_share, 1.0, "up")
 
 	Play.right_click(false)
 	await wait_physics_frames(2)
 	hero.figure._process(0.09)
-	assert_eq(hero.figure.guard_share(), 0.0, "down")
+	assert_eq(hero.figure.guard_share, 0.0, "down")
 
 
 func test_a_blow_stopped_from_the_front_rocks_it_straight_back_and_the_feet_stay() -> void:
@@ -201,18 +194,116 @@ func test_a_weapon_worn_out_by_the_blow_still_rocks_it() -> void:
 	assert_gt((neck - _at("Neck")).dot(hero.facing), 0.1)
 
 
-func test_a_failed_parry_leaves_the_stance_still() -> void:
+func test_a_blow_through_the_parry_jolts_the_back_and_the_hands_stay() -> void:
+	# Failed, from behind, and one that cannot be parried.
+	var ways: Dictionary[String, Array] = {
+		"failed": [front, true], "behind": [behind, true], "unparried": [front, false]
+	}
 	await _guard()
 	var neck: Vector3 = _at("Neck")
-	var hand: Vector3 = _at("RightHand")
+	var hands: Array[Vector3] = [_at("LeftHand"), _at("RightHand")]
+	var chest: Vector3 = _at("RightUpperArm") - _at("LeftUpperArm")
+	var feet: Array[Vector3] = [_at("LeftFoot"), _at("RightFoot")]
+	for way: String in ways:
+		var from: Vector3 = ways[way][0]
+		hero.restore()
+		dice.load_faces(FAILS)
+		_blow(from, 2, ways[way][1])
+		await _thrown()
+
+		assert_true(hero.is_parrying(), way)
+		assert_eq(hero.recoil.amount(), 0.0, "%s: no rock" % way)
+		var went: Vector3 = _at("Neck") - neck
+		assert_gt(went.dot(-from.normalized()), 0.1, "%s: thrown the way the blow goes" % way)
+		assert_lt(_at("LeftHand").distance_to(hands[0]), 0.08, "%s: the left hand stays" % way)
+		assert_lt(_at("RightHand").distance_to(hands[1]), 0.08, "%s: the right hand stays" % way)
+		var now: Vector3 = _at("RightUpperArm") - _at("LeftUpperArm")
+		assert_lt(now.angle_to(chest), deg_to_rad(10.0), "%s: nothing turns" % way)
+		assert_lt(_at("LeftFoot").distance_to(feet[0]), 0.04, way)
+		assert_lt(_at("RightFoot").distance_to(feet[1]), 0.04, way)
+
+		await _until(func() -> bool: return hero.jolt.head() == Vector3.ZERO)
+		await wait_process_frames(2)
+		assert_almost_eq(_at("Neck"), neck, Vector3.ONE * 0.03, "%s: back" % way)
+
+
+func test_on_the_hero_the_game_shows_the_hands_stay_through_a_jolt_too() -> void:
+	_show(Location.HERO_MESH)
+	await _guard()
+	var neck: Vector3 = _at("Neck")
+	var hands: Array[Vector3] = [_at("LeftHand"), _at("RightHand")]
 	dice.load_faces(FAILS)
-	_blow(front)
+	_blow(front, 2)
+	await _thrown()
+
+	assert_gt((neck - _at("Neck")).dot(hero.facing), 0.1, "thrown back")
+	assert_lt(_at("LeftHand").distance_to(hands[0]), 0.08, "the left hand stays")
+	assert_lt(_at("RightHand").distance_to(hands[1]), 0.08, "the right hand stays")
+
+
+func test_a_blow_armour_takes_whole_leaves_the_stance_still() -> void:
+	await _guard()
+	var neck: Vector3 = _at("Neck")
+	dice.load_faces(FAILS)
+	_blow(front, 0)
 	await wait_physics_frames(4)
 	await wait_process_frames(1)
 
-	assert_true(hero.is_parrying())
 	assert_almost_eq(_at("Neck"), neck, Vector3.ONE * 0.02)
-	assert_almost_eq(_at("RightHand"), hand, Vector3.ONE * 0.02)
+
+
+func test_a_blow_through_while_rocking_takes_over_from_where_the_body_is() -> void:
+	await _guard()
+	var neck: Vector3 = _at("Neck")
+	dice.load_faces(FAILS)
+	_blow(front, 2)
+	await _thrown()
+	var alone: float = (_at("Neck") - neck).length()
+	await _until(func() -> bool: return hero.jolt.head() == Vector3.ZERO)
+	await _stopped(front)
+	var rocked: float = (_at("Neck") - neck).length()
+
+	dice.load_faces(FAILS)
+	_blow(front, 2)
+	var seen: Array[float] = await _neck_for(8, neck)
+
+	assert_eq(hero.recoil.amount(), 0.0, "the rock is gone")
+	assert_lt(seen.max(), maxf(alone, rocked) + 0.04, "not the two added together")
+	assert_gt(seen.min(), minf(alone, rocked) - 0.04, "no jump back to the stance")
+
+
+func test_a_blow_stopped_while_jolted_takes_over_from_where_the_body_is() -> void:
+	await _guard()
+	var neck: Vector3 = _at("Neck")
+	await _stopped(front)
+	var rocked: float = (_at("Neck") - neck).length()
+	await _until(func() -> bool: return hero.recoil.amount() == 0.0)
+	dice.load_faces(FAILS)
+	_blow(front, 2)
+	await _thrown()
+	var alone: float = (_at("Neck") - neck).length()
+
+	dice.load_faces(STOPS)
+	_blow(front, 2)
+	var seen: Array[float] = await _neck_for(4, neck)
+
+	assert_eq(hero.jolt.trunk(), Vector3.ZERO, "the jolt is gone")
+	assert_lt(seen.max(), maxf(alone, rocked) + 0.04, "not the two added together")
+	assert_gt(seen.min(), minf(alone, rocked) - 0.04, "no jump back to the stance")
+
+
+func test_stopped_and_got_through_at_the_same_moment_the_jolt_shows() -> void:
+	await _guard()
+	for stopped_first: bool in [true, false]:
+		await _until(func() -> bool: return hero.jolt.head() == Vector3.ZERO)
+		await wait_physics_frames(2)
+		for stops: bool in [stopped_first, not stopped_first]:
+			dice.load_faces(STOPS if stops else FAILS)
+			_blow(front, 2)
+		await wait_physics_frames(5)
+
+		assert_eq(hero.recoil.amount(), 0.0, "stopped first: %s" % stopped_first)
+		assert_gt(hero.jolt.trunk().length(), 0.4, "stopped first: %s" % stopped_first)
 
 
 func test_started_over_while_rocking_nothing_is_left_of_it() -> void:
@@ -228,7 +319,7 @@ func test_started_over_while_rocking_nothing_is_left_of_it() -> void:
 func _guard() -> void:
 	Play.right_click(true)
 	# By the figure's own clock, which runs behind the physics one after a slow frame.
-	await _until(func() -> bool: return hero.figure.guard_share() == 1.0)
+	await _until(func() -> bool: return hero.figure.guard_share == 1.0)
 	await wait_process_frames(1)
 
 
@@ -238,6 +329,34 @@ func _stopped(from: Vector3) -> void:
 	_blow(from)
 	await _until(func() -> bool: return hero.recoil.amount() > 0.99)
 	await wait_process_frames(1)
+
+
+## Stands in a hero shown as [param listed], in place of the one there.
+func _show(listed: StringName) -> void:
+	hero.free()
+	hero = Hero.new(HERO, dice)
+	hero.shown_as = listed
+	hero.screen_yaw = camera.rotation.y
+	add_child_autofree(hero)
+	camera.follow(hero)
+	_point_at(hero.position + front)
+	Play.right_click(false)
+
+
+## On until the jolt of a hit is all the way out.
+func _thrown() -> void:
+	await _until(func() -> bool: return hero.jolt.head().length() > Jolt.HEAD * 0.99)
+	await wait_process_frames(1)
+
+
+## How far the neck is from [param stance] at each of the next [param ticks].
+func _neck_for(ticks: int, stance: Vector3) -> Array[float]:
+	var seen: Array[float] = []
+	for tick: int in ticks:
+		await get_tree().physics_frame
+		await get_tree().process_frame
+		seen.append((_at("Neck") - stance).length())
+	return seen
 
 
 func _length() -> float:

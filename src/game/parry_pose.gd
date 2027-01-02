@@ -35,10 +35,19 @@ const BACK_TIP: float = 14.0
 
 ## [param depth] goes from 0, the movement's own arms, to 1, in the guard. [param rocked] goes from
 ## 0 to 1, [param away] is level and as long as the sway, and [param turn] is the radians the upper
-## body has turned. [param to_figure] is the skeleton's place in the figure.
-func apply(to_figure: Transform3D, depth: float, rocked: float, away: Vector3, turn: float) -> void:
+## body has turned. [param to_figure] is the skeleton's place in the figure. [param jolted] throws
+## the back by a hit once the hands have their places, which it leaves them in.
+func apply(
+	to_figure: Transform3D,
+	depth: float,
+	rocked: float,
+	away: Vector3,
+	turn: float,
+	jolted: Callable
+) -> void:
 	# A skeleton without its limbs stays as the movement has it.
 	if LIMBS.any(func(bone: String) -> bool: return _bone(bone) < 0):
+		jolted.call()
 		return
 	_from_figure = to_figure.affine_inverse()
 	_turn = _from_figure.basis.orthonormalized()
@@ -47,8 +56,11 @@ func apply(to_figure: Transform3D, depth: float, rocked: float, away: Vector3, t
 	_straighten(depth)
 	if rocked > 0.0:
 		_rock(away, turn)
+	# From the shoulders as they are before the jolt, so that the arms stretch when it takes them.
+	var shoulders: Vector3 = (_at("LeftUpperArm") + _at("RightUpperArm")) / 2.0
+	jolted.call()
 	if depth > 0.0:
-		_hold(to_figure, depth, rocked, turn)
+		_hold(to_figure, to_figure * shoulders, depth, rocked, turn)
 
 
 ## Metres between the wrists in the guard, by the shoulders of the skeleton at rest.
@@ -114,9 +126,9 @@ func _rock(away: Vector3, turn: float) -> void:
 
 
 ## Both hands on the weapon in front of the chest, the weapon hand lower than the free one.
-func _hold(to_figure: Transform3D, depth: float, rocked: float, turn: float) -> void:
-	var left: Vector3 = to_figure * _at("LeftUpperArm")
-	var right: Vector3 = to_figure * _at("RightUpperArm")
+func _hold(
+	to_figure: Transform3D, shoulders: Vector3, depth: float, rocked: float, turn: float
+) -> void:
 	var apart: float = hands_apart(to_figure)
 	var forearm: float = (to_figure * _at("RightHand")).distance_to(
 		to_figure * _at("RightLowerArm")
@@ -124,7 +136,7 @@ func _hold(to_figure: Transform3D, depth: float, rocked: float, turn: float) -> 
 	var yaw: Basis = Basis(Vector3.UP, turn)
 	var along: Vector3 = yaw * HeroWeapon.ACROSS.normalized()
 	var ahead: float = forearm + BODY - Recoil.PUSH * rocked
-	var goal: Vector3 = (left + right) / 2.0 + yaw * Vector3(apart / 2.0, -DROP, -ahead)
+	var goal: Vector3 = shoulders + yaw * Vector3(apart / 2.0, -DROP, -ahead)
 	_reach("Right", goal, yaw * ELBOW, depth)
 	_close(along, depth)
 	_reach(

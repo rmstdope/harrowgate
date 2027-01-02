@@ -82,3 +82,20 @@ func test_reset_it_is_still() -> void:
 	_run(0.05)
 	recoil.reset()
 	assert_eq(recoil.amount(), 0.0)
+
+
+func test_giving_way_to_a_jolt_it_goes_from_where_it_is_to_nothing_as_the_jolt_comes_out() -> void:
+	recoil.strike(90.0)
+	_run(0.05)
+
+	recoil.give_way()
+
+	assert_almost_eq(recoil.amount(), 1.0, 0.001, "no jump")
+	_run(0.02)
+	assert_almost_eq(recoil.amount(), 1.0 - sin(PI / 4.0), 0.001)
+	_run(0.02)
+	assert_eq(recoil.amount(), 0.0)
+	assert_eq(recoil.turn(), 0.0)
+	recoil.strike(0.0)
+	_run(0.05)
+	assert_almost_eq(recoil.amount(), 1.0, 0.001, "and rocks again")

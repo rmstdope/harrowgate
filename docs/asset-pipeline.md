@@ -67,14 +67,17 @@ Both are made in Content Studio.
   over. The library has no parry, so the guard is posed on the bones over whatever is playing
   (`src/game/parry_pose.gd`): the weapon across the body in both hands. A stopped hit flashes the
   weapon white and rocks the upper body back and towards the blow (`src/game/recoil.gd`), the
-  hips giving a little with the feet where they are. The weapon is in the right hand, as long as
-  the plain shape's, and its trail is unchanged. A
-  dodge is a duck and slide, which the library has no movement for, so it is posed on the bones
+  hips giving a little with the feet where they are. A hit that gets through the parry jolts the
+  back as any hit does, and the hands and the weapon stay where the guard has them. The weapon is
+  in the right hand, as long as the plain shape's, and its trail is unchanged. A dodge is a duck and slide, which the library has no movement for, so it is posed on the bones
   over whatever is playing (`src/game/slide_pose.gd`): down at once, there for as long as the
   hop, and up evenly through the spent moment, with the feet on the floor. The monster's marked
   blow is posed on the bones in the same way, as the library has no slam (`src/game/slam.gd`,
-  `src/game/posed_body.gd`). A fumble, a hit taken and a fall have no movement of their own yet: the lean and the fall are the plain
-  shape's. What the plain shape tells by its colour, the person tells by a colour laid over it:
+  `src/game/posed_body.gd`), and so are a fumble, thrown off balance, and the thin enemy's arms
+  thrown wide when a critical stops its blow (`src/game/reel.gd`). A hit taken jolts the upper
+  body away from the blow, over whatever it is doing (`src/game/jolt.gd`), and the beaten go limp
+  from the pose they are in and lie flat (`src/game/limp_pose.gd`). The plain shape still leans and
+  tips; so does the monster's person when its blow is stopped. What the plain shape tells by its colour, the person tells by a colour laid over it:
   white for a hit taken, pale for the warning, and the fumble's and the spent guard's colours.
   The copies a dodge leaves behind are the person's outline in the pose of that moment, without the
   weapon, glowing pale blue at the edges and almost clear inside (`src/game/afterimage.gd`); the

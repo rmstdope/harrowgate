@@ -10,6 +10,10 @@ const TRUNK: Dictionary[String, float] = {
 	"Hips": 0.3, "Spine": 0.25, "Chest": 0.25, "UpperChest": 0.2
 }
 const NECK: Dictionary[String, float] = {"Neck": 0.4, "Head": 0.6}
+## How the lean to a side and a hit's jolt are shared out: above the hips, which stay.
+const BACK: Dictionary[String, float] = {"Spine": 0.4, "Chest": 0.35, "UpperChest": 0.25}
+## How high a foot put forward is lifted, as a share of how far it goes.
+const LIFTED: float = 0.25
 const SIDES: Array[String] = ["Left", "Right"]
 const LIMBS: Array[String] = [
 	"LeftUpperLeg",
@@ -36,6 +40,8 @@ var _skeleton: Skeleton3D
 var _to_side: Vector3
 var _up: Vector3
 var _ahead: Vector3
+## The figure's space as the skeleton has it.
+var _from_figure: Basis
 var _writes: BoneWrites
 
 
@@ -44,12 +50,14 @@ func _init(skeleton: Skeleton3D, to_figure: Transform3D, writes: BoneWrites) -> 
 	_skeleton = skeleton
 	_writes = writes
 	var back: Basis = to_figure.basis.inverse()
+	_from_figure = back.orthonormalized()
 	_to_side = (back * Vector3.RIGHT).normalized()
 	_up = (back * Vector3.UP).normalized()
 	_ahead = (back * Vector3.FORWARD).normalized()
 
 
-func lay(pose: BodyPose) -> void:
+## [param stepping] is how far the feet are free for a step, from 0, as in a walk, to 1.
+func lay(pose: BodyPose, stepping: float = 1.0) -> void:
 	if pose == null or pose.share <= 0.0:
 		return
 	# A skeleton without its limbs stays as the movement has it.
@@ -64,11 +72,39 @@ func lay(pose: BodyPose) -> void:
 		_nod(bone, lean * TRUNK[bone])
 	for bone: String in NECK:
 		_nod(bone, deg_to_rad(pose.head * pose.share) * NECK[bone])
+	# Up goes towards the right.
+	var aside: Vector3 = _up.cross(_to_side).normalized()
+	for bone: String in BACK:
+		if pose.roll != 0.0 and _skeleton.find_bone(bone) >= 0:
+			var angle: float = deg_to_rad(pose.roll * pose.share) * BACK[bone]
+			_turn(_skeleton.find_bone(bone), Basis(aside, angle))
+	var floor_at: float = _floor(ankles)
+	if stepping > 0.0 and pose.step != 0.0:
+		var far: float = (
+			pose.step * pose.share * stepping * _length("LeftUpperLeg", "LeftLowerLeg", "LeftFoot")
+		)
+		ankles[0].origin += _ahead * far + _up * absf(far) * LIFTED
 	for side: int in 2:
 		_bend_leg(SIDES[side], ankles[side])
-	var floor_at: float = _floor(ankles)
 	for side: int in 2:
 		_move_arm(SIDES[side], pose, ankles, floor_at)
+	_turn_blade(pose)
+
+
+## Turns the upper body by a hit's jolt, over whatever it is in: [param trunk] and, beyond it,
+## [param head], each an axis times its radians in the figure's space.
+func jolt(trunk: Vector3, head: Vector3) -> void:
+	_give(BACK, trunk)
+	_give(NECK, head)
+
+
+func _give(bones: Dictionary[String, float], turn: Vector3) -> void:
+	if turn.is_zero_approx():
+		return
+	var axis: Vector3 = (_from_figure * turn).normalized()
+	for bone: String in bones:
+		if _skeleton.find_bone(bone) >= 0:
+			_turn(_skeleton.find_bone(bone), Basis(axis, turn.length() * bones[bone]))
 
 
 ## The floor under [param ankles], as a height along up.
@@ -138,8 +174,10 @@ func _move_arm(side: String, pose: BodyPose, ankles: Array[Transform3D], floor_a
 	var top: String = side + "UpperArm"
 	var fore: String = side + "LowerArm"
 	var hand: String = side + "Hand"
-	var upper: Vector3 = out * pose.upper.x + _up * pose.upper.y + _ahead * pose.upper.z
-	var lower: Vector3 = out * pose.lower.x + _up * pose.lower.y + _ahead * pose.lower.z
+	var first: Vector3 = pose.upper if side == "Left" else pose.upper_right
+	var second: Vector3 = pose.lower if side == "Left" else pose.lower_right
+	var upper: Vector3 = out * first.x + _up * first.y + _ahead * first.z
+	var lower: Vector3 = out * second.x + _up * second.y + _ahead * second.z
 	if pose.down > 0.0:
 		var shoulder: Vector3 = _at(top).origin
 		var arm: float = _length(top, fore, hand)
@@ -153,6 +191,17 @@ func _move_arm(side: String, pose: BodyPose, ankles: Array[Transform3D], floor_a
 		lower = lower.normalized().slerp((target - elbow).normalized(), pose.down)
 	_aim_part(top, fore, upper, pose.share)
 	_aim_part(fore, hand, lower, pose.share)
+
+
+## Turns the right hand until the blade it holds, along the hand's +X, points as the posture says.
+func _turn_blade(pose: BodyPose) -> void:
+	if pose.turned <= 0.0:
+		return
+	var hand: int = _skeleton.find_bone("RightHand")
+	var now: Vector3 = _skeleton.get_bone_global_pose(hand).basis.x.normalized()
+	var way: Vector3 = _to_side * pose.blade.x + _up * pose.blade.y + _ahead * pose.blade.z
+	var turn := Quaternion(now, way.normalized())
+	_turn(hand, Basis(Quaternion.IDENTITY.slerp(turn, pose.turned * pose.share)))
 
 
 ## Aims [param bone], but only [param share] of the way from where it points now.

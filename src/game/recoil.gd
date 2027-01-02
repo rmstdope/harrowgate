@@ -21,6 +21,8 @@ const PUSH: float = 0.1
 var _from: Vector4 = Vector4.ZERO
 var _to: Vector4 = Vector4.ZERO
 var _since: float = END
+## A jolt is taking the back over, and the rock goes out of it.
+var _giving_way: bool = false
 
 
 ## A blow was stopped that came from [param degrees] to the right of the front, which is -Z.
@@ -29,6 +31,15 @@ func strike(degrees: float) -> void:
 	var from: float = deg_to_rad(degrees)
 	_to = Vector4(-sin(from), cos(from), -from * TURN_SHARE, 1.0)
 	_since = 0.0
+	_giving_way = false
+
+
+## A hit got through: from where it is to nothing as the jolt comes out, so that the jolt takes
+## over and the two are never added together.
+func give_way() -> void:
+	_from = _now()
+	_since = 0.0
+	_giving_way = true
 
 
 func advance(delta: float) -> void:
@@ -37,6 +48,7 @@ func advance(delta: float) -> void:
 
 func reset() -> void:
 	_since = END
+	_giving_way = false
 	_from = Vector4.ZERO
 	_to = Vector4.ZERO
 
@@ -58,6 +70,8 @@ func turn() -> float:
 
 
 func _now() -> Vector4:
+	if _giving_way:
+		return _from * (1.0 - sin(PI / 2.0 * minf(_since / Jolt.TRUNK_OUT, 1.0)))
 	if _since >= END:
 		return Vector4.ZERO
 	if _since < RISE:

@@ -57,6 +57,8 @@ var studio_folder: String = Prop.STUDIO_FOLDER
 var list_folder: String = MeshList.FOLDER
 ## The person it is shown as, or null.
 var figure: PersonFigure
+## What a hit does to its person's upper body.
+var jolt: Jolt = Jolt.new()
 ## The hero as the rules core knows it.
 var combatant: Combatant
 ## The camera's turn around the up axis, in radians: walking is relative to the screen. Set
@@ -107,6 +109,8 @@ var _aim: AimInput = AimInput.new()
 var _cursor: Vector2 = Vector2.INF
 var _focused: bool = true
 var _flash_left: float = 0.0
+## The physics tick in which a hit last got through.
+var _jolted_in: int = -1
 ## Seconds since the blow that beat the hero, or -1 while it stands.
 var _fallen_for: float = -1.0
 ## The level axis it tips over, in its own space.
@@ -219,6 +223,13 @@ func struck(hit: Hit, from: Vector3) -> void:
 		_show_mark()
 		_drop_swing()
 		_drop_guard()
+		if figure != null:
+			figure.fall(figure.global_basis.orthonormalized().inverse() * Topple.away(self, from))
+	# A dodge, and the moment after it, go on as they are.
+	elif guard.state != Guard.State.HOP and guard.state != Guard.State.SPENT:
+		jolt.hit(Topple.away(self, from))
+		recoil.give_way()
+		_jolted_in = Engine.get_physics_frames()
 	_paint()
 
 
@@ -237,6 +248,10 @@ func start_over(at: Vector3) -> void:
 	body.basis = Basis.IDENTITY
 	_fallen_for = -1.0
 	_flash_left = 0.0
+	jolt.clear()
+	if figure != null:
+		figure.jolt(Vector3.ZERO, Vector3.ZERO)
+		figure.stand_up()
 	locked = null
 	_show_mark()
 	_face_down_the_screen()
@@ -251,13 +266,21 @@ func _physics_process(delta: float) -> void:
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	since_worn_out += delta
 	weapon.advance(delta)
-	# Also when beaten, so that a rock under way ends smoothly.
+	# Also when beaten, so that the rock of the plain shape ends smoothly.
 	recoil.advance(delta)
 	_rock()
+	jolt.advance(delta)
+	if figure != null:
+		var into: Basis = figure.global_basis.orthonormalized().inverse()
+		figure.jolt(into * jolt.trunk(), into * jolt.head())
 	if is_beaten():
 		if _fallen_for >= 0.0:
 			_fallen_for += delta
-			body.basis = Topple.tilt(_axis, _fallen_for)
+			# A person goes limp where the plain shape tips over.
+			if figure == null:
+				body.basis = Topple.tilt(_axis, _fallen_for)
+			else:
+				figure.fall_at(_fallen_for)
 		_paint()
 		return
 	# Without the window the hero stands still, also with a stick held.
@@ -408,7 +431,10 @@ func _degrees_to(from: Vector3) -> float:
 
 func _show_block(degrees: float) -> void:
 	weapon.block()
-	recoil.strike(degrees)
+	# A hit that got through at the same moment is what shows.
+	if _jolted_in != Engine.get_physics_frames():
+		jolt.give_way()
+		recoil.strike(degrees)
 	var spark: Spark = Spark.new()
 	var way: Vector3 = facing.rotated(Vector3.UP, -deg_to_rad(degrees))
 	spark.position = position + way * SPARK_OUT + Vector3.UP * SPARK_HEIGHT
@@ -585,8 +611,8 @@ func _rock() -> void:
 	if figure != null:
 		figure.rock(recoil.amount(), recoil.away(), recoil.turn())
 		# The same length past either hand in the guard, sliding there as the arms do.
-		var past: float = (HeroWeapon.HELD_LENGTH - figure.hands_apart()) / 2.0
-		weapon.draw_back(past * figure.guard_share())
+		var past: float = (HeroWeapon.HELD_LENGTH - figure.hands_apart) / 2.0
+		weapon.draw_back(past * figure.guard_share)
 		return
 	var away: Vector3 = recoil.away()
 	var tipped: Basis = Basis(Vector3.UP, recoil.turn())
@@ -621,6 +647,12 @@ func _paint_figure(spent: bool) -> void:
 	if is_beaten():
 		figure.show_speed(0.0)
 		figure.free_arms()
+	# The whole body reels in a fumble.
+	figure.pose = (
+		Reel.fumbled(_swing.fumbled_for(), Swing.FUMBLE_HOLD)
+		if _swing.state == Swing.State.FUMBLE
+		else null
+	)
 	figure.slide(global_basis.inverse() * _hop_way, _slide_depth())
 
 
