@@ -53,6 +53,9 @@ var body: Node3D
 ## The listed mesh the hero is shown as, and where the choice and the list are read. Set before it
 ## enters the tree, and decided once. With none, or none chosen, its plain shape stands in.
 var shown_as: StringName = &""
+## The listed mesh of the weapon in its hand, shown when the hero is shown as a person. With none,
+## or none chosen, the plain blade.
+var weapon_shown_as: StringName = &""
 var studio_folder: String = Prop.STUDIO_FOLDER
 var list_folder: String = MeshList.FOLDER
 ## The person it is shown as, or null.
@@ -137,7 +140,10 @@ func _ready() -> void:
 	weapon = HeroWeapon.new()
 	body.add_child(weapon)
 	if figure != null:
-		weapon.hold_in(figure.grip)
+		var made: Node3D = null
+		if weapon_shown_as != &"":
+			made = HeldWeapon.model_of(weapon_shown_as, studio_folder, list_folder)
+		weapon.hold_in(figure.grip, made)
 	mark = LockMark.new()
 	mark.top_level = true
 	mark.visible = false

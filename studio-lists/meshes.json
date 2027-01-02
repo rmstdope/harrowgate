@@ -18,6 +18,18 @@
     "height": 0.8
   },
   {
+    "id": "placeholder-hero-weapon",
+    "text": "A plain one-handed sword with a broad straight blade and a simple crossguard, standing upright on its pommel with the point straight up. Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified forms, large simple shapes, lineless, soft ambient light, no cast shadow.",
+    "kind": "prop",
+    "height": 1.1
+  },
+  {
+    "id": "placeholder-humanoid-weapon",
+    "text": "A heavy wooden club bound with iron bands, standing upright on the end of its grip with the thick end straight up. Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified forms, large simple shapes, lineless, soft ambient light, no cast shadow.",
+    "kind": "prop",
+    "height": 0.9
+  },
+  {
     "id": "placeholder-mage",
     "text": "A mage in a long dark blue robe that reaches the ankles, with wide sleeves and a rope belt, hood down, bare hands, no staff. Reference render of a hand-painted 3D game model, matte clay-like surfaces, chunky simplified forms, large simple shapes, lineless, soft ambient light, no cast shadow.",
     "kind": "humanoid",

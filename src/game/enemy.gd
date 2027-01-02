@@ -199,7 +199,8 @@ func _set_fading(fading: bool) -> void:
 		)
 
 
-## The meshes under [member body] that are solid things, and not a weapon's trail.
+## The meshes under [member body] that are plain solid things: not a weapon's trail, and not a
+## person or a weapon made in Content Studio, which are washed and faded by their own means.
 func _solids() -> Array:
 	return body.find_children("*", "MeshInstance3D", true, false).filter(
 		func(node: Node) -> bool: return (node as MeshInstance3D).mesh is PrimitiveMesh

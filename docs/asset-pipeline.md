@@ -83,6 +83,14 @@ Both are made in Content Studio.
   The copies a dodge leaves behind are the person's outline in the pose of that moment, without the
   weapon, glowing pale blue at the edges and almost clear inside (`src/game/afterimage.gd`); the
   plain shape's copies are round and filled.
+- The weapons in their hands are listed too, as props (`HERO_WEAPON_MESH` and
+  `HUMANOID_WEAPON_MESH`): `placeholder_hero_weapon`, a sword, and `placeholder_humanoid_weapon`,
+  a club. A weapon is made standing on the end that is held, and its listed height is its length.
+  In the hand it lies the way the plain blade did, held at about an eighth of its length from
+  its foot (`HeldWeapon.model_of`). It is shown only on a fighter shown as a person; until one is
+  chosen the plain blade is in the hand. A made weapon takes no colour from what its fighter
+  does: only the white of a hit the hero's parry stops, and the fading of a beaten enemy. How far a blow reaches is still the trail's to show: a
+  weapon's length changes no rule.
 - The studio writes chosen clips and manifests into the game. A Godot module reads the manifests
   and scene mixes at runtime.
 - The studio's lock files (model, seed, take, inputs) are the provenance record for its kinds of
