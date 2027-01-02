@@ -318,6 +318,9 @@ func test_a_copy_glows_within_a_centimetre_of_its_surface_and_fades() -> void:
 	var scaled: float = mesh.global_basis.get_scale().x
 	for pass_of: ShaderMaterial in [depth, glow]:
 		assert_almost_eq(pass_of.get_shader_parameter("inset") * scaled, Afterimage.INSET, 0.0001)
+	# Only the nearest side shows: the first pass writes the depth, the second does not.
+	assert_string_contains(depth.shader.code, "depth_draw_always")
+	assert_string_contains(glow.shader.code, "depth_draw_never")
 	var whole: float = glow.get_shader_parameter("solid")
 	await wait_seconds(0.15)
 	assert_lt(glow.get_shader_parameter("solid"), whole - 0.2)
