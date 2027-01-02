@@ -6,7 +6,7 @@ extends RefCounted
 ## What the manifest in [param studio_folder] holds for the listed mesh [param id]: nothing when
 ## none is chosen, `path` of the chosen file, or `error` saying what is wrong.
 static func choice(studio_folder: String, id: StringName) -> Dictionary:
-	var path: String = studio_folder.path_join("manifest.json")
+	var path: String = StudioProject.manifest_in(studio_folder)
 	if not FileAccess.file_exists(path):
 		return {}
 	# Not JSON.parse_string, which reports bad text as an engine error.

@@ -62,7 +62,7 @@ func _ready() -> void:
 ## tree, and decided once.
 func show_as(
 	listed: StringName,
-	studio_folder: String = Prop.STUDIO_FOLDER,
+	studio_folder: String = StudioProject.folder(),
 	list_folder: String = MeshList.FOLDER
 ) -> void:
 	figure = PersonFigure.chosen(listed, studio_folder, list_folder)

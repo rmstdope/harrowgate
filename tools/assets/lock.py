@@ -14,6 +14,10 @@ import pathlib
 import subprocess
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "studio"))
+
+import studio_project
+
 LOCK = "assets/lock.json"
 FOLDER = "assets/"
 # Only here may an entry be marked as a trial.
@@ -21,11 +25,8 @@ TRIAL_FOLDER = "assets/trial/"
 # Licences a model or a source may have. Changing this list is a decision, not a fix.
 # The second group holds the recorded exceptions: DINOv3-License is D83 in docs/decisions.md.
 ALLOWED_LICENCES = ("MIT", "Apache-2.0", "CC0-1.0") + ("DINOv3-License",)
-# Content Studio's record of its meshes, and where content-studio.json has it write them.
+# Content Studio's record of its meshes. content-studio.json says where the meshes themselves are.
 STUDIO_LOCK = "content-studio/meshes/lock.json"
-STUDIO_MESHES = "assets/studio/meshes/"
-# The studio's index of what is chosen. It is a record, not an asset, and has no checksum.
-STUDIO_MANIFEST = STUDIO_MESHES + "manifest.json"
 # The studio's own spelling of an allowed licence, for the one model it was allowed for [D83].
 STUDIO_SPELLINGS = (("DINOv3", "DINOv3 License"),)
 ORIGINS = ("generated", "sourced", "written")
@@ -105,6 +106,7 @@ def read_studio(root: pathlib.Path) -> tuple[list[str], list[tuple[str, dict]]]:
         return ["%s: cannot be read" % STUDIO_LOCK], []
     found: list[str] = []
     meshes: list[tuple[str, dict]] = []
+    folder = studio_project.meshes(root).folder
     for mesh_id in sorted(entries):
         name = "studio %s" % mesh_id
         entry = entries[mesh_id]
@@ -117,7 +119,7 @@ def read_studio(root: pathlib.Path) -> tuple[list[str], list[tuple[str, dict]]]:
                 continue
             found += studio_record_problems(name, entry[part])
             if part == "mesh":
-                saved = {"file": STUDIO_MESHES + mesh_id + ".glb", "sha": entry[part].get("sha")}
+                saved = {"file": "%s/%s.glb" % (folder, mesh_id), "sha": entry[part].get("sha")}
                 meshes.append((name, saved))
     return found, meshes
 
@@ -148,8 +150,10 @@ def check(root: pathlib.Path, files: list[str]) -> list[str]:
             found.append("%s: locked (%s) but not there" % (file, name))
         elif sha_of(path) != saved["sha"]:
             found.append("%s: its bytes are not the ones locked (%s)" % (file, name))
+    # The studio's index of what is chosen is a record, not an asset, and has no checksum.
+    manifest = studio_project.meshes(root).manifest
     for file in files:
-        if file in (LOCK, STUDIO_MANIFEST) or file.endswith(NOT_ASSETS) or not file.startswith(FOLDER):
+        if file in (LOCK, manifest) or file.endswith(NOT_ASSETS) or not file.startswith(FOLDER):
             continue
         if file not in owner:
             found.append("%s: no lock entry" % file)

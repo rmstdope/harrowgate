@@ -112,7 +112,7 @@ func _fallen(figure: PersonFigure, seconds: float) -> void:
 func _people() -> PackedStringArray:
 	var people: PackedStringArray = [RIGGED]
 	for id: StringName in LISTED:
-		var chosen: Dictionary = StudioModel.choice(Prop.STUDIO_FOLDER, id)
+		var chosen: Dictionary = StudioModel.choice(StudioProject.folder(), id)
 		if chosen.has("path"):
 			people.append(chosen["path"])
 	return people

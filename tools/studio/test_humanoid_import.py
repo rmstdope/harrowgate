@@ -5,7 +5,9 @@ import unittest
 
 import humanoid_import
 
-FOLDER = "assets/studio/meshes"
+# Not where the repository has them: the folder is the project file's to say.
+FOLDER = "assets/elsewhere"
+MANIFEST = "assets/elsewhere/chosen.json"
 PLAIN = '[remap]\n\nimporter="scene"\npath="res://.godot/imported/a.scn"\n\n[params]\n\n_subresources={}\n'
 
 
@@ -16,12 +18,14 @@ class HumanoidImportTest(unittest.TestCase):
         self.root = pathlib.Path(self.temp.name)
         self.folder = self.root / FOLDER
         self.folder.mkdir(parents=True)
+        project = {"meshes": {"clips": FOLDER, "manifest": MANIFEST}}
+        (self.root / "content-studio.json").write_text(json.dumps(project))
         self.imported = self.root / ".godot/imported/a.scn"
         self.imported.parent.mkdir(parents=True)
 
     def choose(self, kind: str) -> None:
         manifest = {"a-person": {"file": "a-person.glb", "kind": kind, "height": 1.8}}
-        (self.folder / "manifest.json").write_text(json.dumps(manifest))
+        (self.root / MANIFEST).write_text(json.dumps(manifest))
         (self.folder / "a-person.glb").write_bytes(b"glb")
 
     def settings(self) -> pathlib.Path:

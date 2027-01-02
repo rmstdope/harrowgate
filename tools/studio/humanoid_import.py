@@ -10,8 +10,9 @@ import json
 import pathlib
 import sys
 
+import studio_project
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-FOLDER = "assets/studio/meshes"
 BONE_MAP = "res://assets/animation/generated_humanoid_bone_map.tres"
 # What Godot needs to take these for a model's settings. It fills in the rest.
 NEW = '[remap]\n\nimporter="scene"\ntype="PackedScene"\n\n[params]\n\n_subresources={}\n'
@@ -32,9 +33,10 @@ def with_bone_map(settings: str) -> str:
 
 def prepare(root: pathlib.Path) -> list[str]:
     """Writes the settings of every chosen humanoid. Returns a line for each it could not."""
-    folder = root / FOLDER
+    project = studio_project.meshes(root)
+    folder = root / project.folder
     try:
-        manifest = json.loads((folder / "manifest.json").read_text())
+        manifest = json.loads((root / project.manifest).read_text())
         files = [e["file"] for e in manifest.values() if e.get("kind") == "humanoid"]
     except (OSError, ValueError, AttributeError, KeyError):
         # No choice, or a manifest the game itself reports.

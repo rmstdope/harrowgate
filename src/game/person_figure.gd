@@ -132,7 +132,7 @@ var _jolt: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 ## Null while none is chosen, and null with a warning when the choice cannot be shown.
 static func chosen(
 	listed: StringName,
-	studio_folder: String = Prop.STUDIO_FOLDER,
+	studio_folder: String = StudioProject.folder(),
 	list_folder: String = MeshList.FOLDER
 ) -> PersonFigure:
 	var height: float = MeshList.height_of(listed, list_folder)

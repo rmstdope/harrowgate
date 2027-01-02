@@ -77,8 +77,6 @@ func test_the_project_file_names_the_studio_s_paths() -> void:
 	assert_eq(project["refresh"]["shared"], "sh tools/studio/refresh.sh")
 	assert_true(FileAccess.file_exists("res://tools/studio/refresh.sh"))
 	assert_eq(project["meshes"]["from"]["shared"], "studio-lists/meshes.json")
-	assert_eq(project["meshes"]["clips"], "assets/studio/meshes")
-	assert_eq(project["meshes"]["manifest"], "assets/studio/meshes/manifest.json")
 
 
 func test_the_committed_mesh_list_is_what_the_game_s_data_gives() -> void:
