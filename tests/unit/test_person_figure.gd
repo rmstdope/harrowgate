@@ -54,6 +54,29 @@ func test_only_the_outside_of_the_boots_is_looked_at() -> void:
 			assert_between(figure.sole_points(side), 1, FEW, "%s: side %d" % [path, side])
 
 
+## Right down, and back: the hips low, the feet on the floor and apart, and then as it stood.
+func test_a_slide_takes_everyone_down_to_the_floor_and_gives_them_back() -> void:
+	for path: String in _people():
+		var figure: PersonFigure = _figure(path)
+		figure.player.advance(1.0)
+		var stood: float = _bone(figure, "Hips").y
+
+		figure.slide(Vector3.BACK, 1.0)
+		figure.player.advance(STEP)
+		figure.player.advance(STEP)
+
+		assert_lt(_bone(figure, "Hips").y, stood * 0.5, "%s: the hips" % path)
+		var soles: Array[float] = _soles(figure)
+		assert_almost_eq(soles[_planted(figure)], 0.0, 0.03, "%s: the planted sole" % path)
+		assert_gt(minf(soles[0], soles[1]), -0.03, "%s: the lowest either foot goes" % path)
+		var apart: float = _bone(figure, "LeftFoot").z - _bone(figure, "RightFoot").z
+		assert_gt(absf(apart), stood, "%s: one foot ahead and one behind" % path)
+
+		figure.slide(Vector3.BACK, 0.0)
+		figure.player.advance(STEP)
+		assert_almost_eq(_bone(figure, "Hips").y, stood, 0.03, "%s: standing again" % path)
+
+
 func test_what_cannot_be_shown_or_cannot_move_gives_nothing() -> void:
 	assert_null(PersonFigure.create("res://assets/no_such.glb", 1.8), "not there")
 	assert_null(PersonFigure.create(BARREL, 1.8), "no skeleton")

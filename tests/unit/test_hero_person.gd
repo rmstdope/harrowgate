@@ -73,6 +73,156 @@ func test_its_person_takes_the_spent_guard_s_colour_after_a_hop() -> void:
 	assert_null(_wash())
 
 
+func test_its_person_drops_low_at_once_and_stays_on_the_floor() -> void:
+	await wait_physics_frames(3)
+	var stood: float = _at("Hips").y
+	# The trial rig has short legs.
+	assert_gt(stood, 0.6)
+
+	Play.space(true)
+	await wait_physics_frames(5)
+	await wait_process_frames(1)
+
+	assert_eq(hero.guard.state, Guard.State.HOP)
+	assert_lt(_at("Hips").y, 0.45)
+	assert_eq(hero.body.position, Vector3.ZERO)
+	assert_eq(hero.body.scale, Vector3.ONE)
+	assert_almost_eq(minf(_at("LeftFoot").y, _at("RightFoot").y), 0.1, 0.08)
+
+	await _until(func() -> bool: return hero.guard.since_hop > 0.24)
+	await wait_process_frames(1)
+	assert_lt(_at("Hips").y, 0.45, "still down")
+
+
+func test_standing_it_reaches_back_and_goes_on_facing_its_aim() -> void:
+	var aim: Vector3 = hero.facing
+	await _slide_down()
+
+	_assert_reaching(-aim, aim)
+
+
+func test_moving_it_reaches_the_way_it_slides_to_either_side() -> void:
+	for code: Key in [KEY_A, KEY_D]:
+		Play.key(code, true)
+		await wait_physics_frames(3)
+		await _slide_down()
+		var way: Vector3 = _screen(Vector2.LEFT if code == KEY_A else Vector2.RIGHT)
+
+		_assert_reaching(way, hero.facing)
+
+		Play.key(code, false)
+		Play.space(false)
+		await _until(func() -> bool: return hero.guard.state == Guard.State.DOWN)
+
+
+func test_it_rises_without_a_stop_and_stands_as_the_dark_goes() -> void:
+	await wait_physics_frames(3)
+	var stood: float = _at("Hips").y
+	Play.space(true)
+	await _until(func() -> bool: return hero.guard.state == Guard.State.SPENT)
+	Play.space(false)
+	Play.key(KEY_D, true)
+
+	var heights: Array[float] = []
+	while hero.guard.state == Guard.State.SPENT:
+		await get_tree().process_frame
+		await get_tree().physics_frame
+		heights.append(_at("Hips").y)
+
+	assert_gt(heights.size(), 15)
+	assert_lt(heights[0], 0.5)
+	# Up to the walk's own bob, which comes in as it stands.
+	for tick: int in heights.size() - 1:
+		assert_between(heights[tick + 1] - heights[tick], -0.03, 0.09, "tick %d" % tick)
+	assert_almost_eq(heights[-1], stood, 0.1)
+
+
+func test_stopped_by_a_wall_it_stays_down() -> void:
+	var wall: StaticBody3D = StaticBody3D.new()
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(4.0, 2.0, 0.2)
+	shape.shape = box
+	wall.add_child(shape)
+	wall.position = -hero.facing * (Hero.RADIUS + 0.1) + Vector3.UP
+	wall.rotation.y = atan2(hero.facing.x, hero.facing.z)
+	add_child_autofree(wall)
+
+	await _slide_down()
+	await _until(func() -> bool: return hero.guard.since_hop > 0.25)
+	await wait_process_frames(1)
+
+	assert_lt(_at("Hips").y, 0.45)
+
+
+func test_the_gamepad_slides_it_the_same() -> void:
+	var aim: Vector3 = hero.facing
+	Play.pad_a(true)
+	await wait_physics_frames(6)
+	await wait_process_frames(1)
+	Play.pad_a(false)
+
+	assert_lt(_at("Hips").y, 0.45)
+	_assert_reaching(-aim, hero.facing)
+
+
+func test_beaten_or_started_over_nothing_is_left_of_the_slide() -> void:
+	await wait_physics_frames(3)
+	var stood: float = _at("Hips").y
+	await _slide_down()
+	_blow(front, 99)
+	await wait_physics_frames(2)
+	await wait_process_frames(2)
+	assert_true(hero.is_beaten())
+	assert_almost_eq(_in_body("Hips").y, stood, 0.05, "falls as it stands")
+
+	hero.start_over(Vector3.ZERO)
+	await wait_physics_frames(2)
+	await _slide_down()
+	hero.start_over(Vector3.ZERO)
+	await wait_physics_frames(2)
+	await wait_process_frames(2)
+	assert_almost_eq(_at("Hips").y, stood, 0.05)
+
+
+## Dodge pressed, and on until the hero is right down.
+func _slide_down() -> void:
+	Play.space(true)
+	await wait_physics_frames(6)
+	await wait_process_frames(1)
+	Play.space(false)
+
+
+## One leg reaches along [param way] and the other behind, while the chest, the head and the
+## weapon stay towards [param aim] and the free hand is near the floor.
+func _assert_reaching(way: Vector3, aim: Vector3) -> void:
+	var hips: Vector3 = _at("Hips")
+	var left: float = (_at("LeftFoot") - hips).dot(way)
+	var right: float = (_at("RightFoot") - hips).dot(way)
+	var said: String = "way %s" % way
+	assert_gt(maxf(left, right), 0.4, "%s: a leg ahead" % said)
+	assert_lt(minf(left, right), -0.5, "%s: a leg behind" % said)
+	assert_gt((_at("Neck") - hips).dot(aim), 0.2, "%s: the back leans towards the aim" % said)
+	assert_gt(_at("Head").y, _at("UpperChest").y, "%s: the head up" % said)
+	assert_lt(_at("LeftHand").y, 0.35, "%s: the free hand near the floor" % said)
+	var blade: Vector3 = -hero.weapon.blade.global_basis.z.normalized()
+	var tip: Vector3 = hero.weapon.blade.global_position + blade * 0.65
+	assert_gt(blade.dot(aim), 0.8, "%s: the weapon towards the aim" % said)
+	assert_between(tip.y, 0.05, 0.8, "%s: held low, above the floor" % said)
+
+
+## Where a bone of its person is in the world.
+func _at(bone: String) -> Vector3:
+	var skeleton: Skeleton3D = hero.figure.find_child("GeneralSkeleton", true, false)
+	var pose: Transform3D = skeleton.get_bone_global_pose(skeleton.find_bone(bone))
+	return skeleton.global_transform * pose.origin
+
+
+## Where the bone is above the hero's feet, whichever way the body has fallen.
+func _in_body(bone: String) -> Vector3:
+	return hero.body.global_transform.affine_inverse() * _at(bone)
+
+
 func _prepare_hero() -> void:
 	hero.shown_as = PERSON
 	hero.studio_folder = CHOSEN
