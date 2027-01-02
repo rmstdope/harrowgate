@@ -12,7 +12,7 @@ bones. The 0.08 s blend was only 0.2 to 0.45 of the way, so correct code failed.
 goes ahead of process time after a slow frame (loading a person).
 **Cost.** Three extra test runs and a debugging script.
 **Prevent by.** An entry in `.cerebro/traps.md`: in a test, wait for a figure's blend by its own
-value (`guard_share()`), or call `_process` with the time wanted; do not wait in seconds.
+value (`guard_share`), or call `_process` with the time wanted; do not wait in seconds.
 **Seen before.** none found.
 
 ## The tests posed another figure than the game shows
@@ -45,3 +45,14 @@ of every bead that is agreed and not yet merged, and of those merged that day, f
 or input.
 
 **Seen before.** Not in `docs/retrospectives/`.
+
+## A windowed render script lets go of held buttons when the window loses focus
+
+**What happened.** A script that held the parry and saved pictures from a real window showed the
+hero without the guard in some of them, a different row on each run.
+**Why.** The window lost focus while the script ran, and `Hero` then releases the parry action, as
+it should for a player.
+**Cost.** Two extra runs, and a check that the dropped guard was not a fault in the change.
+**Prevent by.** An entry in `.cerebro/traps.md`: a script that renders from a window presses its
+buttons again before each picture, and prints whether the state it asked for is up.
+**Seen before.** none found.

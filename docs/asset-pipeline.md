@@ -69,7 +69,8 @@ Both are made in Content Studio.
   weapon white and rocks the upper body back and towards the blow (`src/game/recoil.gd`), the
   hips giving a little with the feet where they are. A hit that gets through the parry jolts the
   back as any hit does, and the hands and the weapon stay where the guard has them. The weapon is
-  in the right hand, as long as the plain shape's, and its trail is unchanged. A dodge is a duck and slide, which the library has no movement for, so it is posed on the bones
+  in the right hand, as long as the plain shape's, and its trail is unchanged. A dodge is a duck
+  and slide, which the library has no movement for, so it is posed on the bones
   over whatever is playing (`src/game/slide_pose.gd`): down at once, there for as long as the
   hop, and up evenly through the spent moment, with the feet on the floor. The monster's marked
   blow is posed on the bones in the same way, as the library has no slam (`src/game/slam.gd`,
