@@ -41,8 +41,8 @@ static func struck(since: float) -> BodyPose:
 ## [param since] seconds after a critical stopped the blow that had come as far as [param from].
 static func stopped(from: BodyPose, since: float) -> BodyPose:
 	if since < THROWN_BY:
-		return BodyPose.between(from, _wide(), since / THROWN_BY)
-	return _wide().faded(1.0 - smoothstep(LOWERS_FROM, Monster.REEL, since))
+		return BodyPose.between(from, wide(), since / THROWN_BY)
+	return wide().faded(1.0 - smoothstep(LOWERS_FROM, Monster.REEL, since))
 
 
 static func _raised() -> BodyPose:
@@ -61,5 +61,6 @@ static func _down() -> BodyPose:
 	return BodyPose.new(66.0, -40.0, 0.52, Vector3(0.3, -0.6, 0.75), Vector3(-0.2, -0.9, 0.35), 1.0)
 
 
-static func _wide() -> BodyPose:
+## Arms thrown wide: the sign of a blow stopped by a critical.
+static func wide() -> BodyPose:
 	return BodyPose.new(-10.0, -28.0, 0.0, Vector3(1.0, 0.25, 0.0), Vector3(0.85, 0.5, 0.05))
