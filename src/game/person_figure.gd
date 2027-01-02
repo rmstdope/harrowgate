@@ -107,6 +107,12 @@ var _writes: BoneWrites
 var _slide_depth: float = 0.0
 var _slide_way: Vector3 = Vector3.FORWARD
 var _slide_right: bool = false
+## The fall under way, or null; the level way it goes in the figure's space, and its seconds.
+var _fall: LimpPose
+var _fall_way: Vector3 = Vector3.BACK
+var _fallen_for: float = 0.0
+## The outside of the whole skin, as [member _soles] has the boots'.
+var _outline: Array[Array] = []
 
 
 ## The person Content Studio has chosen for the listed mesh [param listed], at its listed height.
@@ -222,6 +228,29 @@ func slide(way: Vector3, depth: float) -> void:
 		_slide_right = way.x > 0.1
 	_slide_way = way
 	_slide_depth = clampf(depth, 0.0, 1.0)
+
+
+## Goes limp from the posture it is in, [param away], level and in the figure's space. It goes on
+## from there with [method fall_at], and lies until [method stand_up].
+func fall(away: Vector3) -> void:
+	if _fall != null:
+		return
+	_fall = LimpPose.new(_skeleton)
+	_fall_way = away
+	_fallen_for = 0.0
+
+
+## [param seconds] after the blow that beat it.
+func fall_at(seconds: float) -> void:
+	_fallen_for = seconds
+
+
+## Stands again, with nothing left of the fall.
+func stand_up() -> void:
+	if _fall == null:
+		return
+	_fall = null
+	_skeleton.reset_bone_poses()
 
 
 ## Walks or stands, by the ground it covers: [param speed] in metres a second.
@@ -410,7 +439,20 @@ func _posed() -> void:
 	if _slide_depth > 0.0:
 		_slide.apply(_to_figure, _slide_way, _slide_right, _slide_depth)
 	_posing.lay(pose)
-	_stand_on_the_floor()
+	if _fall != null:
+		_fall.apply(_to_figure, _fall_way, _fallen_for, Topple.FALL)
+		_lie_on_the_floor()
+	else:
+		_stand_on_the_floor()
+
+
+## Puts the lowest point of the whole body on the ground.
+func _lie_on_the_floor() -> void:
+	if not is_visible_in_tree():
+		return
+	var lowest: float = _lowest_of(_outline).y
+	if is_finite(lowest):
+		_holder.position.y = _rest_height - lowest
 
 
 ## Turns the bones of the arms towards where [member _arms_clip] has them, as far as the arms
@@ -493,8 +535,12 @@ func _tip_up(side: int, floor_at: float) -> void:
 ## The lowest point of the boot of [param side], in the figure's space with the model at its rest
 ## height, as posed now.
 func _lowest(side: int) -> Vector3:
+	return _lowest_of(_soles[side])
+
+
+func _lowest_of(points: Array) -> Vector3:
 	var lowest: Vector3 = Vector3(0.0, INF, 0.0)
-	for point: Array in _soles[side]:
+	for point: Array in points:
 		var at: Vector3 = Vector3.ZERO
 		for influence: Array in point:
 			var bone: int = influence[0]
@@ -507,17 +553,15 @@ func _lowest(side: int) -> Vector3:
 	return lowest
 
 
-## Keeps the points of the skin that can be the lowest of a boot. The boots are the points no
-## higher than twice the ankle at rest, whatever moves them, each on the side that moves it most.
-## It is not exact, as they are looked for in the rest pose and in a few directions: a lower point
-## left out has been seen to change the floor by a few millimetres.
+## Keeps the points of the skin that can be the lowest of a boot, and those that can be the lowest
+## of a body that lies. The boots are the points no higher than twice the ankle at rest, whatever
+## moves them, each on the side that moves it most. It is not exact, as they are looked for in the
+## rest pose and in a few directions: a lower point left out has been seen to change the floor by a
+## few millimetres.
 func _find_soles() -> void:
 	var ankle: float = _skeleton.get_bone_global_rest(_ankles[0]).origin.y
-	var downward: PackedVector3Array = _downward()
-	# For each bone that moves some points most: in each direction, how far out the furthest of
-	# them is, and that point. By bone, as one bone bends against another.
-	var furthest: Dictionary[int, PackedFloat32Array] = {}
-	var outside: Dictionary[int, Array] = {}
+	var boots: Outside = Outside.new(_downward())
+	var whole: Outside = Outside.new(_all_round())
 	for body: MeshInstance3D in _holder.find_children("*", "MeshInstance3D", true, false):
 		var skin: Skin = body.skin
 		if skin == null:
@@ -547,27 +591,16 @@ func _find_soles() -> void:
 					if weight > most:
 						most = weight
 						mover = bone
-				if at_rest.y >= ankle * 2.0:
-					continue
-				if not furthest.has(mover):
-					var none: PackedFloat32Array = []
-					none.resize(downward.size())
-					none.fill(-INF)
-					furthest[mover] = none
-					outside[mover] = []
-					outside[mover].resize(downward.size())
-				for way: int in downward.size():
-					var out: float = at_rest.dot(downward[way])
-					if out > furthest[mover][way]:
-						furthest[mover][way] = out
-						outside[mover][way] = moved_by
-	for mover: int in outside:
-		var side: int = 1 if _skeleton.get_bone_name(mover).begins_with("Right") else 0
-		var kept: Array = _soles[side]
-		for point: Array in outside[mover]:
-			# The same point is often the furthest in several directions.
-			if not kept.any(func(other: Array) -> bool: return is_same(other, point)):
-				kept.append(point)
+				whole.look(mover, at_rest, moved_by)
+				if at_rest.y < ankle * 2.0:
+					boots.look(mover, at_rest, moved_by)
+	var kept: Dictionary[int, Array] = boots.points()
+	for mover: int in kept:
+		_soles[1 if _skeleton.get_bone_name(mover).begins_with("Right") else 0].append_array(
+			kept[mover]
+		)
+	for found: Array in whole.points().values():
+		_outline.append_array(found)
 
 
 ## Straight down, and the directions tipped from it all round.
@@ -578,3 +611,56 @@ static func _downward() -> PackedVector3Array:
 		for turn: int in TURNS:
 			ways.append(tipped.rotated(Vector3.UP, TAU * turn / TURNS))
 	return ways
+
+
+## The directions to the faces, edges and corners of a cube.
+static func _all_round() -> PackedVector3Array:
+	var ways: PackedVector3Array = []
+	for x: int in [-1, 0, 1]:
+		for y: int in [-1, 0, 1]:
+			for z: int in [-1, 0, 1]:
+				if x != 0 or y != 0 or z != 0:
+					ways.append(Vector3(x, y, z).normalized())
+	return ways
+
+
+## The furthest out of the points each bone moves most, in each of a set of directions: by bone, as
+## one bone bends against another.
+class Outside:
+	var _ways: PackedVector3Array
+	var _furthest: Dictionary[int, PackedFloat32Array] = {}
+	var _found: Dictionary[int, Array] = {}
+
+	func _init(ways: PackedVector3Array) -> void:
+		_ways = ways
+
+	## Takes the point [param moved_by] that is at [param at_rest], moved most by [param mover].
+	func look(mover: int, at_rest: Vector3, moved_by: Array[Array]) -> void:
+		if not _furthest.has(mover):
+			var none: PackedFloat32Array = []
+			none.resize(_ways.size())
+			none.fill(-INF)
+			_furthest[mover] = none
+			var empty: Array = []
+			empty.resize(_ways.size())
+			_found[mover] = empty
+		for way: int in _ways.size():
+			var out: float = at_rest.dot(_ways[way])
+			if out > _furthest[mover][way]:
+				_furthest[mover][way] = out
+				_found[mover][way] = moved_by
+
+	## The points found, by the bone that moves them most, each once.
+	func points() -> Dictionary[int, Array]:
+		var kept: Dictionary[int, Array] = {}
+		for mover: int in _found:
+			var these: Array = []
+			for point: Variant in _found[mover]:
+				# The same point is often the furthest in several directions.
+				if (
+					point != null
+					and not these.any(func(other: Array) -> bool: return is_same(other, point))
+				):
+					these.append(point)
+			kept[mover] = these
+		return kept
