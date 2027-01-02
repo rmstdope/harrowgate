@@ -196,7 +196,7 @@ func _act(delta: float) -> void:
 			_face(to_prey)
 		EnemyBehaviour.State.COMING when not beaten:
 			_face(to_prey)
-			var next: Vector3 = Route.toward(position, prey.position, blocks, radius)
+			var next: Vector3 = WalkingPath.toward(position, prey.position, blocks, radius)
 			_stride((next - position).limit_length(speed * delta))
 		EnemyBehaviour.State.RETURNING:
 			_go_home(delta)
@@ -212,7 +212,7 @@ func _go_home(delta: float) -> void:
 		health_bar.visible = false
 		behaviour.arrived()
 		return
-	var way: Vector3 = Route.toward(position, home, blocks, radius) - position
+	var way: Vector3 = WalkingPath.toward(position, home, blocks, radius) - position
 	_face(way)
 	_stride(way.limit_length(speed * delta))
 
