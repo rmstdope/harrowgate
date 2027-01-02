@@ -97,6 +97,12 @@ var _arms_were_at: float = 0.0
 var _arms_over: float = 1.0
 ## For each shared movement the arms have been in, what moves them: the track of each bone.
 var _arm_tracks: Dictionary[StringName, Dictionary] = {}
+## The duck and slide: how far down it is, from 0 to 1, the level way it goes in the figure's
+## space, and which leg reaches that way.
+var _slide: SlidePose
+var _slide_depth: float = 0.0
+var _slide_way: Vector3 = Vector3.FORWARD
+var _slide_right: bool = false
 
 
 ## The person Content Studio has chosen for the listed mesh [param listed], at its listed height.
@@ -153,6 +159,7 @@ func _ready() -> void:
 	_to_figure = global_transform.affine_inverse() * _skeleton.global_transform
 	_ankles = [_skeleton.find_bone("LeftFoot"), _skeleton.find_bone("RightFoot")]
 	_find_soles()
+	_slide = SlidePose.new(_skeleton)
 	# The movements are made for another body, and point the toes into the floor or leave the
 	# shoes above it.
 	player.mixer_applied.connect(_posed)
@@ -199,6 +206,16 @@ func guard() -> void:
 ## The arms go back to standing or walking.
 func free_arms() -> void:
 	arms = &""
+
+
+## Ducks and slides along [param way], level and in the figure's space, [param depth] of the way
+## down, from 0 to 1. None ends it. The leg on the side of the way leads, and goes on leading
+## while the slide lasts, however the figure is turned.
+func slide(way: Vector3, depth: float) -> void:
+	if _slide_depth <= 0.0 and depth > 0.0:
+		_slide_right = way.x > 0.1
+	_slide_way = way
+	_slide_depth = clampf(depth, 0.0, 1.0)
 
 
 ## Walks or stands, by the ground it covers: [param speed] in metres a second.
@@ -353,9 +370,12 @@ func _add_grip() -> void:
 	hand.add_child(grip)
 
 
-## The movement has been laid on the skeleton: the arms, then the feet.
+## The movement has been laid on the skeleton: the arms, the slide, then the feet.
 func _posed() -> void:
+	_slide.restore()
 	_move_arms()
+	if _slide_depth > 0.0:
+		_slide.apply(_to_figure, _slide_way, _slide_right, _slide_depth)
 	_stand_on_the_floor()
 
 

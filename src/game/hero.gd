@@ -15,19 +15,22 @@ const FUMBLE_COLOR: Color = Color(0.9, 0.6, 0.2)
 const FUMBLE_WASH: float = 0.6
 ## Share of the speed kept while winding up or recovering, the combat prototype's [D81].
 const ATTACK_SPEED_SHARE: float = 0.35
-## The body in the moment after a hop: this far towards this colour, and this much wider and lower.
+## The body in the moment after a hop: this far towards this colour. The plain shape is also this
+## much wider and lower.
 const SPENT_COLOR: Color = Color8(28, 38, 58)
 const SPENT_SHARE: float = 0.62
 const SPENT_SCALE: Vector3 = Vector3(1.04, 0.88, 1.04)
 ## Shares of the speed kept with the parry up, and in the moment after a hop.
 const PARRY_SPEED_SHARE: float = 0.5
 const SPENT_SPEED_SHARE: float = 0.35
-## Metres of a hop, how high it lifts, and how far apart the copies it leaves are.
+## Metres of a hop, how high it lifts the plain shape, and how far apart the copies it leaves are.
 const HOP: float = 2.0
 const HOP_LIFT: float = 0.75
 const HOP_COPY_EVERY: float = 0.5
 ## A hop stops at what it runs into, unless it meets it more nearly along than this.
 const HOP_ALONG: float = 0.1
+## Seconds a person takes to drop into the slide of a hop.
+const SLIDE_DOWN_TIME: float = 0.07
 ## Degrees to either side of the front that the parry covers.
 const PARRY_HALF_ARC: float = 90.0
 ## How far from the hero's middle, and how high, the spark of a stopped hit is.
@@ -446,9 +449,10 @@ func _paint() -> void:
 	# A fallen body's basis is the topple's.
 	if is_beaten():
 		return
-	body.scale = SPENT_SCALE if spent else Vector3.ONE
+	# A person ducks and rises on its own, where the plain shape is pressed lower and hops.
+	body.scale = SPENT_SCALE if spent and figure == null else Vector3.ONE
 	var up: float = 0.0
-	if guard.state == Guard.State.HOP:
+	if guard.state == Guard.State.HOP and figure == null:
 		up = HOP_LIFT * sin(PI * minf(guard.since_hop / Guard.HOP_TIME, 1.0))
 	body.position.y = up
 
@@ -579,6 +583,18 @@ func _paint_figure(spent: bool) -> void:
 	if is_beaten():
 		figure.show_speed(0.0)
 		figure.free_arms()
+	figure.slide(global_basis.inverse() * _hop_way, _slide_depth())
+
+
+## How far down a person is in its slide: down at once, there for as long as the hop, and up
+## evenly through the moment after it.
+func _slide_depth() -> float:
+	match guard.state:
+		Guard.State.HOP:
+			return smoothstep(0.0, SLIDE_DOWN_TIME, guard.since_hop)
+		Guard.State.SPENT:
+			return clampf(1.0 - (guard.since_hop - Guard.HOP_TIME) / Guard.SPENT_TIME, 0.0, 1.0)
+	return 0.0
 
 
 func _build_body() -> void:
