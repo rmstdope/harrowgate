@@ -197,6 +197,24 @@ func test_a_beaten_enemy_fades_with_its_person() -> void:
 	assert_eq(skin.transparency, 0.0)
 
 
+func test_an_enemy_beaten_in_a_fumble_falls_in_its_own_colours() -> void:
+	var foe: HumanoidEnemy = _foe(CHOSEN)
+	var skin: MeshInstance3D = foe.figure.find_children("*", "MeshInstance3D", true, false)[0]
+	foe.behaviour.fumble()
+	foe._show()
+
+	foe.struck(Hit.new(foe.combatant, 99, false), Vector3(0.0, 0.0, 2.0))
+	# The blow that beats it flashes it white, as any blow does.
+	for tick: int in ceili(Enemy.FLASH / STEP) + 1:
+		foe._physics_process(STEP)
+
+	assert_eq(foe.color(), HumanoidEnemy.BODY_COLOR)
+	assert_null(_wash_of(skin), "while it falls")
+	for tick: int in 36:
+		foe._physics_process(STEP)
+	assert_null(_wash_of(skin), "while it fades")
+
+
 func test_an_enemy_walks_as_it_comes_and_stands_as_it_warns() -> void:
 	var hero: Hero = Hero.new(HERO, Dice.new(1))
 	add_child_autofree(hero)
@@ -282,3 +300,11 @@ func _stand_ins(body: Node3D) -> Array[MeshInstance3D]:
 			shapes.append(node)
 	assert_eq(shapes.size(), 2)
 	return shapes
+
+
+## The wash laid over [param skin], or null: under the depth while it is faded.
+func _wash_of(skin: MeshInstance3D) -> StandardMaterial3D:
+	var over: Material = skin.material_overlay
+	if over is ShaderMaterial:
+		over = over.next_pass
+	return over as StandardMaterial3D
