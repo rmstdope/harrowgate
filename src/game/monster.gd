@@ -1,8 +1,9 @@
 class_name Monster
 extends WalkingEnemy
-## A monster [D17]: a big purple figure that walks up, marks a circle round itself, rears up while
-## the circle fills and slams down as the blow lands. Whoever it covers then is hit, with no attack
-## roll, though the hero may dodge it; a parry does not help [D92].
+## A monster [D17]: a big purple figure that walks up, marks a circle round itself and slams down
+## as the circle has filled. Whoever it covers then is hit, with no attack roll, though the hero
+## may dodge it; a parry does not help [D92]. The person it is shown as makes the blow with a
+## movement of its own [Slam]; the plain shape rears up and is squeezed.
 
 ## Metres a second.
 const SPEED: float = 2.4
@@ -20,8 +21,8 @@ const WARNING: float = 0.9
 const LATE: float = 0.3
 const STILL: float = 1.3
 const REEL: float = 1.3
-## Reared up: how many times its height, and metres off the ground, reached this far into the
-## warning.
+## The plain shape reared up: how many times its height, and metres off the ground, reached this
+## far into the warning.
 const REAR: float = 1.3
 const RISE: float = 0.5
 const REARED_BY: float = 0.8
@@ -34,6 +35,11 @@ const RING: float = 1.3
 
 ## The circle of the blow being warned of, or of the one just landed.
 var mark: AttackMark = AttackMark.new()
+
+## The posture it was last shown in, and those a stop and its fall found it in.
+var _shown: BodyPose = Slam.warned(WARNING)
+var _stopped_from: BodyPose
+var _dropped_from: BodyPose
 
 
 func _init(built_from: CombatantDefinition) -> void:
@@ -53,6 +59,8 @@ func stand_again() -> void:
 	super()
 	mark.clear()
 	body.position = Vector3.ZERO
+	_dropped_from = null
+	_pose(Slam.warned(WARNING))
 
 
 func _new_behaviour() -> EnemyBehaviour:
@@ -74,24 +82,54 @@ func _strike() -> void:
 	prey.struck(hit, global_position)
 
 
+## The circle goes. The movement goes too if it is beaten, as it falls; a stopped blow's arms are
+## thrown from where they were.
 func _end_blow() -> void:
 	mark.cancel()
 	body.position = Vector3.ZERO
+	if is_beaten():
+		if _dropped_from == null:
+			_dropped_from = _shown
+		_pose(_dropped_from.faded(1.0 - _fallen_for / Topple.FALL))
+	else:
+		_stopped_from = _shown
 
 
-## The circle as far as it has filled, and the figure: rearing, slamming down or reeling.
+## The circle as far as it has filled, and the figure: slamming down or reeling.
 func _show() -> void:
+	var pose: BodyPose = Slam.warned(WARNING)
+	match behaviour.state:
+		EnemyBehaviour.State.WINDUP:
+			if not mark.filling:
+				mark.begin(global_position)
+			mark.fill(behaviour.windup_share(), behaviour.left() < LATE)
+			pose = Slam.warned(behaviour.left())
+		EnemyBehaviour.State.RECOVERY:
+			pose = Slam.struck(behaviour.since_strike)
+		EnemyBehaviour.State.REELING:
+			pose = Slam.stopped(_stopped_from, behaviour.elapsed)
+	_pose(pose)
+	body.basis = Basis(_lean_axis, _lean_now())
+	if figure == null:
+		_stretch()
+	_paint(_flash_left / FLASH, 1.0)
+
+
+func _pose(pose: BodyPose) -> void:
+	_shown = pose
+	if figure != null:
+		figure.pose = pose
+
+
+## The plain shape has no arms: it rears, rises and is squeezed.
+func _stretch() -> void:
 	var tall: float = 1.0
 	var risen: float = 0.0
 	if behaviour.state == EnemyBehaviour.State.WINDUP:
-		if not mark.filling:
-			mark.begin(global_position)
-		mark.fill(behaviour.windup_share(), behaviour.left() < LATE)
 		var reared: float = minf(behaviour.windup_share() / REARED_BY, 1.0)
 		tall = lerpf(1.0, REAR, reared)
 		risen = RISE * reared * reared
 	elif behaviour.since_strike < SQUEEZED_FOR:
 		tall = lerpf(SQUEEZE, 1.0, behaviour.since_strike / SQUEEZED_FOR)
-	body.basis = Basis(_lean_axis, _lean_now()) * Basis.from_scale(Vector3(1.0, tall, 1.0))
+	body.basis = body.basis * Basis.from_scale(Vector3(1.0, tall, 1.0))
 	body.position.y = risen
-	_paint(_flash_left / FLASH, 1.0)

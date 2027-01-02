@@ -65,8 +65,11 @@ var grip: Node3D
 ## The shared movement the arms are held in, or none, and the seconds into it.
 var arms: StringName = &""
 var arms_at: float = 0.0
+## The posture laid over the movement it is in, or null.
+var pose: BodyPose
 
 var _skeleton: Skeleton3D
+var _posing: PosedBody
 ## Metres a second the walk covers as it was made, on this body.
 var _stride: float = 0.0
 ## The model's holder, the height it was put at for the rest pose, and the skeleton in the
@@ -153,6 +156,7 @@ func _ready() -> void:
 	_to_figure = global_transform.affine_inverse() * _skeleton.global_transform
 	_ankles = [_skeleton.find_bone("LeftFoot"), _skeleton.find_bone("RightFoot")]
 	_find_soles()
+	_posing = PosedBody.new(_skeleton, _to_figure)
 	# The movements are made for another body, and point the toes into the floor or leave the
 	# shoes above it.
 	player.mixer_applied.connect(_posed)
@@ -353,9 +357,10 @@ func _add_grip() -> void:
 	hand.add_child(grip)
 
 
-## The movement has been laid on the skeleton: the arms, then the feet.
+## The movement has been laid on the skeleton: the arms, the posture, then the feet.
 func _posed() -> void:
 	_move_arms()
+	_posing.lay(pose)
 	_stand_on_the_floor()
 
 
