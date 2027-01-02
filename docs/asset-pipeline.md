@@ -69,8 +69,9 @@ Both are made in Content Studio.
   unchanged. A stopped hit still flashes it white, but it no longer turns towards the blow. A
   dodge is a duck and slide, which the library has no movement for, so it is posed on the bones
   over whatever is playing (`src/game/slide_pose.gd`): down at once, there for as long as the
-  hop, and up evenly through the spent moment, with the feet on the floor. The monster, a fumble,
-  a hit taken and a fall have no movement of their own yet: the lean and the fall are the plain
+  hop, and up evenly through the spent moment, with the feet on the floor. The monster's marked
+  blow is posed on the bones in the same way, as the library has no slam (`src/game/slam.gd`,
+  `src/game/posed_body.gd`). A fumble, a hit taken and a fall have no movement of their own yet: the lean and the fall are the plain
   shape's. What the plain shape tells by its colour, the person tells by a colour laid over it:
   white for a hit taken, pale for the warning, and the fumble's and the spent guard's colours.
   The copies a hop leaves behind are still the plain shape's.

@@ -49,26 +49,12 @@ var _skeleton: Skeleton3D
 ## The figure's space as the skeleton has it, and the turn alone.
 var _from_figure: Transform3D
 var _turn: Basis
-## For each bone written: its rotation before and as written; and the same for the hips' place.
-var _rotations: Dictionary[int, Array] = {}
-var _place: Array[Vector3] = []
+var _writes: BoneWrites
 
 
-func _init(skeleton: Skeleton3D) -> void:
+func _init(skeleton: Skeleton3D, writes: BoneWrites) -> void:
 	_skeleton = skeleton
-
-
-## Takes back what was written on a bone that no movement has written over since, so that the
-## slide is never laid over itself.
-func restore() -> void:
-	for bone: int in _rotations:
-		if _skeleton.get_bone_pose_rotation(bone).is_equal_approx(_rotations[bone][1]):
-			_skeleton.set_bone_pose_rotation(bone, _rotations[bone][0])
-	_rotations.clear()
-	var hips: int = _bone("Hips")
-	if not _place.is_empty() and _skeleton.get_bone_pose_position(hips).is_equal_approx(_place[1]):
-		_skeleton.set_bone_pose_position(hips, _place[0])
-	_place.clear()
+	_writes = writes
 
 
 ## [param depth] goes from 0, the movement's own pose, to 1, right down. [param way] is level and
@@ -232,12 +218,7 @@ func _face(bone: String, facing: Basis) -> void:
 	var under: Basis = Basis.IDENTITY
 	if parent >= 0:
 		under = _skeleton.get_bone_global_pose(parent).basis.orthonormalized()
-	var written: Quaternion = (under.inverse() * facing.orthonormalized()).get_rotation_quaternion()
-	var before: Quaternion = _skeleton.get_bone_pose_rotation(index)
-	if _rotations.has(index):
-		before = _rotations[index][0]
-	_skeleton.set_bone_pose_rotation(index, written)
-	_rotations[index] = [before, _skeleton.get_bone_pose_rotation(index)]
+	_writes.rotate(index, (under.inverse() * facing.orthonormalized()).get_rotation_quaternion())
 
 
 ## Puts the hips at [param at], in the skeleton's space.
@@ -246,9 +227,7 @@ func _lower(hips: int, at: Vector3) -> void:
 	var under: Transform3D = Transform3D.IDENTITY
 	if parent >= 0:
 		under = _skeleton.get_bone_global_pose(parent)
-	var before: Vector3 = _skeleton.get_bone_pose_position(hips)
-	_skeleton.set_bone_pose_position(hips, under.affine_inverse() * at)
-	_place = [before, _skeleton.get_bone_pose_position(hips)]
+	_writes.place(hips, under.affine_inverse() * at)
 
 
 func _at(bone: String) -> Vector3:

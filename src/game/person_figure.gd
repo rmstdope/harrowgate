@@ -65,8 +65,11 @@ var grip: Node3D
 ## The shared movement the arms are held in, or none, and the seconds into it.
 var arms: StringName = &""
 var arms_at: float = 0.0
+## The posture laid over the movement it is in, or null.
+var pose: BodyPose
 
 var _skeleton: Skeleton3D
+var _posing: PosedBody
 ## Metres a second the walk covers as it was made, on this body.
 var _stride: float = 0.0
 ## The model's holder, the height it was put at for the rest pose, and the skeleton in the
@@ -100,6 +103,7 @@ var _arm_tracks: Dictionary[StringName, Dictionary] = {}
 ## The duck and slide: how far down it is, from 0 to 1, the level way it goes in the figure's
 ## space, and which leg reaches that way.
 var _slide: SlidePose
+var _writes: BoneWrites
 var _slide_depth: float = 0.0
 var _slide_way: Vector3 = Vector3.FORWARD
 var _slide_right: bool = false
@@ -159,7 +163,9 @@ func _ready() -> void:
 	_to_figure = global_transform.affine_inverse() * _skeleton.global_transform
 	_ankles = [_skeleton.find_bone("LeftFoot"), _skeleton.find_bone("RightFoot")]
 	_find_soles()
-	_slide = SlidePose.new(_skeleton)
+	_writes = BoneWrites.new(_skeleton)
+	_slide = SlidePose.new(_skeleton, _writes)
+	_posing = PosedBody.new(_skeleton, _to_figure, _writes)
 	# The movements are made for another body, and point the toes into the floor or leave the
 	# shoes above it.
 	player.mixer_applied.connect(_posed)
@@ -370,12 +376,14 @@ func _add_grip() -> void:
 	hand.add_child(grip)
 
 
-## The movement has been laid on the skeleton: the arms, the slide, then the feet.
+## The movement has been laid on the skeleton: what was written over the last one goes back, then
+## the arms, the slide or the posture, and the feet.
 func _posed() -> void:
-	_slide.restore()
+	_writes.put_back()
 	_move_arms()
 	if _slide_depth > 0.0:
 		_slide.apply(_to_figure, _slide_way, _slide_right, _slide_depth)
+	_posing.lay(pose)
 	_stand_on_the_floor()
 
 
