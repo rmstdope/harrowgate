@@ -1,0 +1,130 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How near can the hero press in on the thin enemy? · The distance at which the hero and an enemy meet</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.rm-p,.rm-facts,.rm-note{font-family:system-ui,sans-serif}
+.rm-row{display:flex;flex-wrap:wrap;gap:12px}
+.rm-p{flex:1 1 270px;margin:0;border:1px solid #d4d4d8;border-radius:8px;overflow:hidden;background:#c9c6bd}
+.rm-p figcaption{background:#fff;padding:7px 10px;font-size:13px;color:#3f3f46;border-top:1px solid #d4d4d8}
+.rm-p svg{display:block;width:100%;height:auto}
+.rm-facts{font-size:14px;margin:12px 0 0;padding-left:18px}
+.rm-note{font-size:12px;color:#71717a;margin:10px 0 0}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">The distance at which the hero and an enemy meet</div>
+<h1 class="ux-heading">How near can the hero press in on the thin enemy?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — As now, 1.0 m<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — Fitted to the person, 0.7 m</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — As now, 1.0 m<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">The hero cannot step right up against a thin enemy.</p>
+<p class="ux-why">Recommended: It is about an arm&#39;s length, and any nearer covers more of whoever stands behind.</p>
+</div>
+<div class="ux-draw">
+<div class="rm-row">
+<figure class="rm-p"><svg viewBox="0 0 400 350" role="img" aria-label="From the side"><rect x="-50" y="270" width="500" height="120" fill="#a9a497"/><g transform="translate(150 270) scale(1 1.0)"><path d="M-15 -148 Q0 -156 13 -148 L17 -95 L23 -5 L-25 -5 L-18 -95Z" fill="#2c4470"/><path d="M-17 -93 L17 -93 L18 -87 L-18 -87Z" fill="#b08d57"/><path d="M0 -142 L30 -108 L25 -100 L-6 -126Z" fill="#3a568c"/><circle cx="2" cy="-166" r="13" fill="#d9a982"/><path d="M-12 -166 a14 14 0 0 1 26 -6 L2 -170Z" fill="#4b3426"/></g><g transform="translate(250 270) scale(-1 1.0)"><path d="M-9 -84 L-12 -4 L1 -4 L2 -60 L7 -4 L20 -4 L10 -84Z" fill="#6b4a30"/><path d="M-11 -148 Q0 -154 10 -148 L12 -78 L-12 -78Z" fill="#4d7a45"/><path d="M0 -142 L27 -112 L22 -105 L-5 -128Z" fill="#5f9156"/><circle cx="2" cy="-165" r="12" fill="#d9a982"/><path d="M-11 -165 a13 13 0 0 1 24 -6 L2 -169Z" fill="#7a5230"/></g><path d="M150.0 289V303M250.0 289V303M150.0 296H250.0" stroke="#b91c1c" stroke-width="2" fill="none"/><text x="200.0" y="320" text-anchor="middle" font-size="17" font-weight="600" fill="#b91c1c">1.0 m</text></svg><figcaption>From the side</figcaption></figure>
+<figure class="rm-p"><svg viewBox="0 0 400 350" role="img" aria-label="The game's camera, side by side"><ellipse cx="250" cy="205" rx="90" ry="69" fill="none" stroke="#f5d033" stroke-width="7" stroke-dasharray=""/><ellipse cx="150" cy="205" rx="50" ry="38" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><ellipse cx="250" cy="205" rx="50" ry="38" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(150 205) scale(1 0.64)"><path d="M-15 -148 Q0 -156 13 -148 L17 -95 L23 -5 L-25 -5 L-18 -95Z" fill="#2c4470"/><path d="M-17 -93 L17 -93 L18 -87 L-18 -87Z" fill="#b08d57"/><path d="M0 -142 L30 -108 L25 -100 L-6 -126Z" fill="#3a568c"/><circle cx="2" cy="-166" r="13" fill="#d9a982"/><path d="M-12 -166 a14 14 0 0 1 26 -6 L2 -170Z" fill="#4b3426"/></g><g transform="translate(250 205) scale(-1 0.64)"><path d="M-9 -84 L-12 -4 L1 -4 L2 -60 L7 -4 L20 -4 L10 -84Z" fill="#6b4a30"/><path d="M-11 -148 Q0 -154 10 -148 L12 -78 L-12 -78Z" fill="#4d7a45"/><path d="M0 -142 L27 -112 L22 -105 L-5 -128Z" fill="#5f9156"/><circle cx="2" cy="-165" r="12" fill="#d9a982"/><path d="M-11 -165 a13 13 0 0 1 24 -6 L2 -169Z" fill="#7a5230"/></g></svg><figcaption>The game's camera, side by side</figcaption></figure>
+<figure class="rm-p"><svg viewBox="0 0 400 350" role="img" aria-label="The game's camera, enemy in front"><ellipse cx="200" cy="224" rx="90" ry="69" fill="none" stroke="#f5d033" stroke-width="7" stroke-dasharray=""/><ellipse cx="200" cy="146" rx="50" ry="38" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><ellipse cx="200" cy="224" rx="50" ry="38" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(200 146) scale(1 0.64)"><path d="M-15 -148 Q0 -156 13 -148 L17 -95 L23 -5 L-25 -5 L-18 -95Z" fill="#2c4470"/><path d="M-17 -93 L17 -93 L18 -87 L-18 -87Z" fill="#b08d57"/><path d="M0 -142 L30 -108 L25 -100 L-6 -126Z" fill="#3a568c"/><circle cx="2" cy="-166" r="13" fill="#d9a982"/><path d="M-12 -166 a14 14 0 0 1 26 -6 L2 -170Z" fill="#4b3426"/></g><g transform="translate(200 224) scale(-1 0.64)"><path d="M-9 -84 L-12 -4 L1 -4 L2 -60 L7 -4 L20 -4 L10 -84Z" fill="#6b4a30"/><path d="M-11 -148 Q0 -154 10 -148 L12 -78 L-12 -78Z" fill="#4d7a45"/><path d="M0 -142 L27 -112 L22 -105 L-5 -128Z" fill="#5f9156"/><circle cx="2" cy="-165" r="12" fill="#d9a982"/><path d="M-11 -165 a13 13 0 0 1 24 -6 L2 -169Z" fill="#7a5230"/></g></svg><figcaption>The game's camera, enemy in front</figcaption></figure>
+</div>
+<ul class="rm-facts"><li>The same for every enemy of this size, whoever it is shown as.</li><li>Dashed: how much floor each one takes up, which the other cannot enter. Yellow: the gamepad's lock-on ring, unchanged.</li></ul>
+<p class="rm-note">Distances are to scale with the game. The people are simple figures: their widths are estimates, not the real models.</p>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — Fitted to the person, 0.7 m</h2>
+<p class="ux-cost">The two cover each other more on screen.</p>
+</div>
+<div class="ux-draw">
+<div class="rm-row">
+<figure class="rm-p"><svg viewBox="0 0 400 350" role="img" aria-label="From the side"><rect x="-50" y="270" width="500" height="120" fill="#a9a497"/><g transform="translate(165 270) scale(1 1.0)"><path d="M-15 -148 Q0 -156 13 -148 L17 -95 L23 -5 L-25 -5 L-18 -95Z" fill="#2c4470"/><path d="M-17 -93 L17 -93 L18 -87 L-18 -87Z" fill="#b08d57"/><path d="M0 -142 L30 -108 L25 -100 L-6 -126Z" fill="#3a568c"/><circle cx="2" cy="-166" r="13" fill="#d9a982"/><path d="M-12 -166 a14 14 0 0 1 26 -6 L2 -170Z" fill="#4b3426"/></g><g transform="translate(235 270) scale(-1 1.0)"><path d="M-9 -84 L-12 -4 L1 -4 L2 -60 L7 -4 L20 -4 L10 -84Z" fill="#6b4a30"/><path d="M-11 -148 Q0 -154 10 -148 L12 -78 L-12 -78Z" fill="#4d7a45"/><path d="M0 -142 L27 -112 L22 -105 L-5 -128Z" fill="#5f9156"/><circle cx="2" cy="-165" r="12" fill="#d9a982"/><path d="M-11 -165 a13 13 0 0 1 24 -6 L2 -169Z" fill="#7a5230"/></g><path d="M165.0 289V303M235.0 289V303M165.0 296H235.0" stroke="#b91c1c" stroke-width="2" fill="none"/><text x="200.0" y="320" text-anchor="middle" font-size="17" font-weight="600" fill="#b91c1c">0.7 m</text></svg><figcaption>From the side</figcaption></figure>
+<figure class="rm-p"><svg viewBox="0 0 400 350" role="img" aria-label="The game's camera, side by side"><ellipse cx="235" cy="205" rx="90" ry="69" fill="none" stroke="#f5d033" stroke-width="7" stroke-dasharray=""/><ellipse cx="165" cy="205" rx="35" ry="27" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><ellipse cx="235" cy="205" rx="35" ry="27" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(165 205) scale(1 0.64)"><path d="M-15 -148 Q0 -156 13 -148 L17 -95 L23 -5 L-25 -5 L-18 -95Z" fill="#2c4470"/><path d="M-17 -93 L17 -93 L18 -87 L-18 -87Z" fill="#b08d57"/><path d="M0 -142 L30 -108 L25 -100 L-6 -126Z" fill="#3a568c"/><circle cx="2" cy="-166" r="13" fill="#d9a982"/><path d="M-12 -166 a14 14 0 0 1 26 -6 L2 -170Z" fill="#4b3426"/></g><g transform="translate(235 205) scale(-1 0.64)"><path d="M-9 -84 L-12 -4 L1 -4 L2 -60 L7 -4 L20 -4 L10 -84Z" fill="#6b4a30"/><path d="M-11 -148 Q0 -154 10 -148 L12 -78 L-12 -78Z" fill="#4d7a45"/><path d="M0 -142 L27 -112 L22 -105 L-5 -128Z" fill="#5f9156"/><circle cx="2" cy="-165" r="12" fill="#d9a982"/><path d="M-11 -165 a13 13 0 0 1 24 -6 L2 -169Z" fill="#7a5230"/></g></svg><figcaption>The game's camera, side by side</figcaption></figure>
+<figure class="rm-p"><svg viewBox="0 0 400 350" role="img" aria-label="The game's camera, enemy in front"><ellipse cx="200" cy="212" rx="90" ry="69" fill="none" stroke="#f5d033" stroke-width="7" stroke-dasharray=""/><ellipse cx="200" cy="158" rx="35" ry="27" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><ellipse cx="200" cy="212" rx="35" ry="27" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(200 158) scale(1 0.64)"><path d="M-15 -148 Q0 -156 13 -148 L17 -95 L23 -5 L-25 -5 L-18 -95Z" fill="#2c4470"/><path d="M-17 -93 L17 -93 L18 -87 L-18 -87Z" fill="#b08d57"/><path d="M0 -142 L30 -108 L25 -100 L-6 -126Z" fill="#3a568c"/><circle cx="2" cy="-166" r="13" fill="#d9a982"/><path d="M-12 -166 a14 14 0 0 1 26 -6 L2 -170Z" fill="#4b3426"/></g><g transform="translate(200 212) scale(-1 0.64)"><path d="M-9 -84 L-12 -4 L1 -4 L2 -60 L7 -4 L20 -4 L10 -84Z" fill="#6b4a30"/><path d="M-11 -148 Q0 -154 10 -148 L12 -78 L-12 -78Z" fill="#4d7a45"/><path d="M0 -142 L27 -112 L22 -105 L-5 -128Z" fill="#5f9156"/><circle cx="2" cy="-165" r="12" fill="#d9a982"/><path d="M-11 -165 a13 13 0 0 1 24 -6 L2 -169Z" fill="#7a5230"/></g></svg><figcaption>The game's camera, enemy in front</figcaption></figure>
+</div>
+<ul class="rm-facts"><li>Each takes up only about as much floor as the person shown.</li><li>Dashed: how much floor each one takes up, which the other cannot enter. Yellow: the gamepad's lock-on ring, unchanged.</li></ul>
+<p class="rm-note">Distances are to scale with the game. The people are simple figures: their widths are estimates, not the real models.</p>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
