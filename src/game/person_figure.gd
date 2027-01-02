@@ -64,8 +64,8 @@ var _stride: float = 0.0
 var _holder: Node3D
 var _rest_height: float = 0.0
 var _to_figure: Transform3D
-## The outside of the skin of the boots, the left one's points and the right one's: for each point, what moves it,
-## as bone, weight and the place from it.
+## The outside of the skin of the boots, the left one's points and the right one's: for each
+## point, what moves it, as bone, weight and the place from it.
 var _soles: Array[Array] = [[], []]
 var _ankles: PackedInt32Array = []
 ## Its skin, the colour laid over it, and whether it is shown walking.
