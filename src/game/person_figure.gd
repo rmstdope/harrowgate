@@ -47,6 +47,16 @@ const TURNS: int = 16
 ## apart, so that one going slowly along a wall does not change at every tick.
 const WALKING_FROM: float = 0.3
 const STANDING_UNDER: float = 0.15
+## Writes how near the figure is at each pixel and colours nothing. Laid down before a faded
+## figure is coloured, it leaves only the nearest surface to show, so that a far arm or a leg
+## does not show through the body. Both sides, as the meshes are made double sided.
+const DEPTH_SHADER: String = """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_always, cull_disabled, shadows_disabled;
+void fragment() {
+	ALPHA = 0.0;
+}
+"""
 
 var player: AnimationPlayer
 ## What a weapon is held in: at the right hand, its -Z the way a blade points, and not scaled with
@@ -71,6 +81,7 @@ var _ankles: PackedInt32Array = []
 ## Its skin, the colour laid over it, and whether it is shown walking.
 var _bodies: Array[MeshInstance3D] = []
 var _wash: StandardMaterial3D
+var _depth: ShaderMaterial
 var _walking: bool = false
 ## What it was last washed with and how solid it was last shown, so that neither is set again.
 var _tinted: Color = Color(Color.WHITE, 0.0)
@@ -205,15 +216,13 @@ func tint(color: Color) -> void:
 	if color == _tinted:
 		return
 	_tinted = color
-	var shown: bool = color.a > 0.0
-	if shown:
+	if color.a > 0.0:
 		if _wash == null:
 			_wash = StandardMaterial3D.new()
 			_wash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			_wash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_wash.albedo_color = color
-	for skin: MeshInstance3D in _bodies:
-		skin.material_overlay = _wash if shown else null
+	_lay_over()
 
 
 ## Shows it [param alpha] solid, and without a shadow when it is not whole.
@@ -228,6 +237,25 @@ func fade(alpha: float) -> void:
 			if alpha >= 1.0
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		)
+	_lay_over()
+
+
+## What lies over the skin: the wash, and under it the depth while it is not whole.
+func _lay_over() -> void:
+	var over: Material = _wash if _tinted.a > 0.0 else null
+	if _solid < 1.0:
+		if _depth == null:
+			var shader: Shader = Shader.new()
+			shader.code = DEPTH_SHADER
+			_depth = ShaderMaterial.new()
+			_depth.shader = shader
+			# Drawn before everything seen through at priority 0, not only this figure's skin, so one
+			# of those standing behind is hidden where the figure covers it: for the length of a fade.
+			_depth.render_priority = -1
+		_depth.next_pass = over
+		over = _depth
+	for skin: MeshInstance3D in _bodies:
+		skin.material_overlay = over
 
 
 static func _clips() -> AnimationLibrary:
