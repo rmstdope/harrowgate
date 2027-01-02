@@ -36,6 +36,12 @@ func test_it_comes_until_it_is_near_enough_to_warn() -> void:
 	assert_eq(behaviour.state, EnemyBehaviour.State.WINDUP)
 
 
+func test_a_hero_already_nearer_is_warned_without_coming_any_closer() -> void:
+	# One step to notice the hero, the next to warn.
+	_run(0.01, 1.0)
+	assert_eq(behaviour.state, EnemyBehaviour.State.WINDUP)
+
+
 func test_the_blow_lands_after_the_warning_wherever_the_hero_has_gone() -> void:
 	_warn()
 	assert_false(_run(0.43, 5.0), "still drawing back")

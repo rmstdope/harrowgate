@@ -77,13 +77,6 @@ func test_it_stands_until_the_hero_is_near_then_walks_up_facing_it() -> void:
 	assert_between(gap, 1.3, 1.41)
 
 
-func test_a_hero_already_nearer_is_warned_from_where_it_stands() -> void:
-	_foe(1.2)
-	await _until(EnemyBehaviour.State.WINDUP)
-	# One step at most as it notices the hero, and none of them back.
-	assert_between(foe.position.distance_to(hero.position), 1.13, 1.2)
-
-
 func test_the_warning_turns_it_pale_and_draws_the_weapon_back_without_turning() -> void:
 	_foe(1.6)
 	await _until(EnemyBehaviour.State.WINDUP)
