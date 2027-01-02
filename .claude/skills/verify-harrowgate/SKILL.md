@@ -98,7 +98,7 @@ Read every picture you rely on. A test result, the source or the log is not evid
 sees it. The evidence folder is `.cerebro/state/evidence/<bead>/<short sha>/` in the main checkout,
 and it outlives your tree: **the report names each picture by its full path**.
 
-After the agreed checks, **play near what changed for 10 to 15 minutes**: the edges of the new
+After the agreed checks, **play near what changed for 5 to 10 minutes**: the edges of the new
 behaviour, doing things in the wrong order, both inputs at once, changing input halfway, walls and
 blocks. A regression this bead caused counts against it. Anything else is a proposed follow-up and
 never fails the bead: a title, the outcome for the player, one acceptance line, and why it is not a
