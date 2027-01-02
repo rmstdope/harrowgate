@@ -58,10 +58,23 @@ func test_beaten_the_person_goes_back_towards_standing_as_it_falls() -> void:
 	_foe(2.2, CHOSEN)
 	await _until(EnemyBehaviour.State.WINDUP)
 	await wait_physics_frames(33)
+	var up: float = _hand_height()
 	_strike_it(100, false)
 	await wait_physics_frames(6)
 	assert_between(foe.figure.pose.share, 0.2, 0.9, "on its way")
+	assert_lt(_hand_height(), up - 0.1, "the arms come down")
 	await wait_physics_frames(24)
+	assert_eq(foe.figure.pose.share, 0.0)
+
+
+func test_beaten_in_the_very_moment_of_the_blow_the_person_goes_back_too() -> void:
+	_foe(2.2, CHOSEN)
+	foe_dice.load_faces(FIVE)
+	await _until(EnemyBehaviour.State.WINDUP)
+	await _until_landing()
+	_strike_it(100, false)
+	await wait_physics_frames(30)
+	assert_eq(hero.combatant.hit_points, 9)
 	assert_eq(foe.figure.pose.share, 0.0)
 
 

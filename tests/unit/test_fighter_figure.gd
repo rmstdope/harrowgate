@@ -151,7 +151,7 @@ func test_the_monster_takes_a_person_too() -> void:
 	foe.show_as(PERSON, CHOSEN)
 	add_child_autofree(foe)
 
-	assert_eq(foe.figure.get_parent(), foe.body, "it rears and slams down with the body")
+	assert_eq(foe.figure.get_parent(), foe.body, "it leans and falls with the body")
 	for shape: MeshInstance3D in _stand_ins(foe.body):
 		assert_false(shape.visible)
 

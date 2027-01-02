@@ -74,6 +74,29 @@ func test_taken_away_it_stands_as_before() -> void:
 		assert_almost_eq(_bone(bones[index]), stood[index], Vector3.ONE * 0.01, bones[index])
 
 
+func test_with_the_arms_held_the_lean_does_not_add_up_from_frame_to_frame() -> void:
+	figure.guard()
+	figure._process(PersonFigure.ARMS_BLEND * 2.0)
+	_lay(Slam.warned(0.0))
+	var head: Vector3 = _bone("Head")
+
+	for frame: int in 30:
+		_lay(Slam.warned(0.0))
+
+	assert_almost_eq(_bone("Head"), head, Vector3.ONE * 0.01)
+
+
+func test_a_person_without_a_limb_stays_as_the_movement_has_it() -> void:
+	var skeleton: Skeleton3D = figure.find_child("GeneralSkeleton", true, false) as Skeleton3D
+	_lay(null)
+	var head: Vector3 = _bone("Head")
+	skeleton.set_bone_name(skeleton.find_bone("LeftLowerArm"), "SomethingElse")
+
+	_lay(Slam.warned(0.0))
+
+	assert_almost_eq(_bone("Head"), head, Vector3.ONE * 0.01)
+
+
 ## Holds the standing movement where it is, with [param pose] over it.
 func _lay(pose: BodyPose) -> void:
 	figure.pose = pose

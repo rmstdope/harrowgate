@@ -2,8 +2,7 @@ class_name PosedBody
 extends RefCounted
 ## Lays a [BodyPose] on a humanoid's skeleton over the movement it is in: the hips sink, the trunk
 ## and head turn, the legs bend so that the ankles stay where that movement has them, and the arms
-## point as the posture says, or reach for the floor. A movement need not move every bone, so what
-## was turned is put back before the next frame's posture, and nothing adds up.
+## point as the posture says, or reach for the floor.
 
 ## How the lean of the trunk is shared out, from the hips up, and the nod of the head. Leaning
 ## back, the hips stay, or the legs could not reach the feet.
@@ -12,6 +11,20 @@ const TRUNK: Dictionary[String, float] = {
 }
 const NECK: Dictionary[String, float] = {"Neck": 0.4, "Head": 0.6}
 const SIDES: Array[String] = ["Left", "Right"]
+const LIMBS: Array[String] = [
+	"LeftUpperLeg",
+	"LeftLowerLeg",
+	"LeftFoot",
+	"RightUpperLeg",
+	"RightLowerLeg",
+	"RightFoot",
+	"LeftUpperArm",
+	"LeftLowerArm",
+	"LeftHand",
+	"RightUpperArm",
+	"RightLowerArm",
+	"RightHand",
+]
 ## Where the hands reach on the floor, in lengths of an arm: forward of the ankles, and off the
 ## middle; and how far above the floor the wrist is, in lengths of a lower arm.
 const FORWARD: float = 0.92
@@ -23,15 +36,13 @@ var _skeleton: Skeleton3D
 var _to_side: Vector3
 var _up: Vector3
 var _ahead: Vector3
-## For each bone turned last time, how it was turned before and after, and the same for the place
-## of the hips.
-var _turned: Dictionary[int, Array] = {}
-var _sunk: Array[Vector3] = []
+var _writes: BoneWrites
 
 
 ## [param to_figure] takes the skeleton's space to that of the figure, which faces -Z.
-func _init(skeleton: Skeleton3D, to_figure: Transform3D) -> void:
+func _init(skeleton: Skeleton3D, to_figure: Transform3D, writes: BoneWrites) -> void:
 	_skeleton = skeleton
+	_writes = writes
 	var back: Basis = to_figure.basis.inverse()
 	_to_side = (back * Vector3.RIGHT).normalized()
 	_up = (back * Vector3.UP).normalized()
@@ -39,8 +50,10 @@ func _init(skeleton: Skeleton3D, to_figure: Transform3D) -> void:
 
 
 func lay(pose: BodyPose) -> void:
-	_put_back()
 	if pose == null or pose.share <= 0.0:
+		return
+	# A skeleton without its limbs stays as the movement has it.
+	if LIMBS.any(func(bone: String) -> bool: return _skeleton.find_bone(bone) < 0):
 		return
 	var ankles: Array[Transform3D] = [_at("LeftFoot"), _at("RightFoot")]
 	_sink(pose.drop * pose.share * _length("LeftUpperLeg", "LeftLowerLeg", "LeftFoot"))
@@ -71,23 +84,7 @@ func _sink(by: float) -> void:
 	var parent: int = _skeleton.get_bone_parent(hips)
 	if parent >= 0:
 		at = _skeleton.get_bone_global_pose(parent).affine_inverse() * at
-	var was: Vector3 = _skeleton.get_bone_pose_position(hips)
-	_skeleton.set_bone_pose_position(hips, at)
-	_sunk = [was, _skeleton.get_bone_pose_position(hips)]
-
-
-## What the posture turned and the movement has not since laid its own on goes back.
-func _put_back() -> void:
-	for index: int in _turned:
-		var was: Quaternion = _turned[index][0]
-		var wrote: Quaternion = _turned[index][1]
-		if _skeleton.get_bone_pose_rotation(index).is_equal_approx(wrote):
-			_skeleton.set_bone_pose_rotation(index, was)
-	_turned.clear()
-	var hips: int = _skeleton.find_bone("Hips")
-	if not _sunk.is_empty() and _skeleton.get_bone_pose_position(hips).is_equal_approx(_sunk[1]):
-		_skeleton.set_bone_pose_position(hips, _sunk[0])
-	_sunk = []
+	_writes.place(hips, at)
 
 
 ## Turns [param bone] and what hangs from it forward by [param angle], in radians.
@@ -110,11 +107,7 @@ func _face(index: int, basis: Basis) -> void:
 	var local: Basis = basis
 	if parent >= 0:
 		local = _skeleton.get_bone_global_pose(parent).basis.inverse() * basis
-	var was: Quaternion = _skeleton.get_bone_pose_rotation(index)
-	if _turned.has(index):
-		was = _turned[index][0]
-	_skeleton.set_bone_pose_rotation(index, local.orthonormalized().get_rotation_quaternion())
-	_turned[index] = [was, _skeleton.get_bone_pose_rotation(index)]
+	_writes.rotate(index, local.orthonormalized().get_rotation_quaternion())
 
 
 ## Turns [param bone] until [param child] lies along [param way] from it.
