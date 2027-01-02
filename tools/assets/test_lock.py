@@ -41,6 +41,11 @@ class LockCheck(unittest.TestCase):
         self.folder = tempfile.TemporaryDirectory()
         self.root = pathlib.Path(self.folder.name)
         (self.root / "assets").mkdir()
+        self.project("assets/studio/meshes", "assets/studio/meshes/manifest.json")
+
+    def project(self, folder: str, manifest: str) -> None:
+        said = {"meshes": {"clips": folder, "manifest": manifest}}
+        (self.root / "content-studio.json").write_text(json.dumps(said))
 
     def tearDown(self) -> None:
         self.folder.cleanup()
@@ -234,6 +239,14 @@ class LockCheck(unittest.TestCase):
 
     def test_the_studio_manifest_needs_no_entry(self) -> None:
         self.put("assets/studio/meshes/manifest.json")
+        self.assertEqual(self.problems({}), [])
+
+    def test_the_studio_folder_and_manifest_are_where_the_project_file_says(self) -> None:
+        self.project("assets/made", "assets/made/chosen.json")
+        saved = self.put("assets/made/oak-chest.glb")
+        self.put("assets/made/chosen.json")
+        entry = {"mesh": {"models": STUDIO_MODELS, "sha": saved["sha"]}}
+        self.studio({"oak-chest": entry})
         self.assertEqual(self.problems({}), [])
 
     def test_a_manifest_elsewhere_needs_an_entry(self) -> None:

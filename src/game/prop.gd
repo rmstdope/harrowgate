@@ -4,8 +4,6 @@ extends StaticBody3D
 ## listed height, a grey cube while none is chosen, and a pink cube when something is wrong. It is
 ## decided once, so a mesh chosen while the game runs is seen at the next start.
 
-## Where the studio writes its chosen meshes and their manifest (content-studio.json).
-const STUDIO_FOLDER := "res://assets/studio/meshes"
 const GREY := Color("#8c8c8c")
 const PINK := Color("#ff2ad4")
 ## Metres. The height of an object that is not on the list.
@@ -21,7 +19,9 @@ var footprint: Vector2:
 
 
 func _init(
-	listed: StringName, studio_folder: String = STUDIO_FOLDER, list_folder: String = MeshList.FOLDER
+	listed: StringName,
+	studio_folder: String = StudioProject.folder(),
+	list_folder: String = MeshList.FOLDER
 ) -> void:
 	id = listed
 	var height: float = MeshList.height_of(id, list_folder)

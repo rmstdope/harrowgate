@@ -14,7 +14,7 @@ func test_every_chosen_mesh_is_listed_and_stands_on_the_floor_at_its_height() ->
 	var listed: Dictionary[String, MeshDefinition] = {}
 	for mesh: MeshDefinition in MeshList.read().meshes:
 		listed[MeshDefinition.studio_id(mesh.id)] = mesh
-	var path: String = Prop.STUDIO_FOLDER.path_join("manifest.json")
+	var path: String = StudioProject.manifest_in(StudioProject.folder())
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 
 	for studio_id: String in manifest:
@@ -32,7 +32,7 @@ func test_every_chosen_mesh_is_listed_and_stands_on_the_floor_at_its_height() ->
 
 
 func test_every_chosen_humanoid_can_be_shown_and_can_move() -> void:
-	var path: String = Prop.STUDIO_FOLDER.path_join("manifest.json")
+	var path: String = StudioProject.manifest_in(StudioProject.folder())
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var people: int = 0
 
@@ -42,7 +42,7 @@ func test_every_chosen_humanoid_can_be_shown_and_can_move() -> void:
 			continue
 		people += 1
 		var figure: PersonFigure = PersonFigure.create(
-			Prop.STUDIO_FOLDER.path_join(entry["file"]), entry["height"]
+			StudioProject.folder().path_join(entry["file"]), entry["height"]
 		)
 		assert_not_null(figure, "%s: is its bone map committed?" % studio_id)
 		if figure != null:

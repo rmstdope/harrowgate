@@ -35,7 +35,10 @@ Both are made in Content Studio.
 
 - Parts are adventures. Languages are English (source) and Swedish.
 - `content-studio.json` in the repository root names the paths. The studio's own files are in
-  `content-studio/`, committed except for its cache.
+  `content-studio/`, committed except for its cache. The mesh folder and manifest are read from it
+  by the game, the asset lock check and the humanoid import. CI's LFS download, `.gitattributes`
+  and `.gitignore` must name the folder themselves, and a test fails when one does not; the folder
+  stays under `assets/`, where the lock check looks for unrecorded files.
 - A headless Godot script is the refresh command, `sh tools/studio/refresh.sh`. It writes the
   studio's lists from the game's data files into `studio-lists/`, so the game's data stays the one
   source of what content exists. The lists are committed, and a test fails when one is stale.

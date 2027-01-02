@@ -34,7 +34,7 @@ func _init(built_from: CombatantDefinition) -> void:
 
 func show_as(
 	listed: StringName,
-	studio_folder: String = Prop.STUDIO_FOLDER,
+	studio_folder: String = StudioProject.folder(),
 	list_folder: String = MeshList.FOLDER
 ) -> void:
 	super(listed, studio_folder, list_folder)

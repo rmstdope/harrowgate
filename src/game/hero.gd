@@ -56,7 +56,7 @@ var shown_as: StringName = &""
 ## The listed mesh of the weapon in its hand, shown when the hero is shown as a person. With none,
 ## or none chosen, the plain blade.
 var weapon_shown_as: StringName = &""
-var studio_folder: String = Prop.STUDIO_FOLDER
+var studio_folder: String = StudioProject.folder()
 var list_folder: String = MeshList.FOLDER
 ## The person it is shown as, or null.
 var figure: PersonFigure

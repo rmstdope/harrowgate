@@ -68,7 +68,7 @@ func _init(blade_color: Color, half_arc: float, reach: float) -> void:
 ## is held. Null while none is chosen, and null with a warning when the choice cannot be shown.
 static func model_of(
 	listed: StringName,
-	studio_folder: String = Prop.STUDIO_FOLDER,
+	studio_folder: String = StudioProject.folder(),
 	list_folder: String = MeshList.FOLDER
 ) -> Node3D:
 	var length: float = MeshList.height_of(listed, list_folder)

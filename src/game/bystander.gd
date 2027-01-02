@@ -30,7 +30,7 @@ var _walking: bool = false
 
 func _init(
 	listed: StringName,
-	studio_folder: String = Prop.STUDIO_FOLDER,
+	studio_folder: String = StudioProject.folder(),
 	list_folder: String = MeshList.FOLDER
 ) -> void:
 	id = listed
