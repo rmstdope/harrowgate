@@ -26,3 +26,22 @@ judged by eye for reading as a guard, not for symmetry.
 **Prevent by.** An entry in `.cerebro/traps.md`: a pose fitted to a skeleton is also tested on
 `Location.HERO_MESH`.
 **Seen before.** none found.
+
+## Two experiences agreed side by side say opposite things about a failed parry
+
+**What happened.** hg-rve agreed that on a failed parry "the stance stays up and does not move".
+hg-7l6.3 agreed "the hero jolts, and the weapon stays up". Their mockups were committed a minute
+apart. hg-7l6.3 merged first (#101), and `test_a_failed_parry_leaves_the_stance_still` failed when
+the review merged it into this branch.
+
+**Why.** Both change what the hero does while parrying. Why neither design session saw the other is
+not established.
+
+**Cost.** The bead went back to the UX stage after its build, two reviews and a return from
+shipping.
+
+**Prevent by.** A step in `agree-experience`: before recording the acceptance, read the acceptance
+of every bead that is agreed and not yet merged, and of those merged that day, for the same figure
+or input.
+
+**Seen before.** Not in `docs/retrospectives/`.
