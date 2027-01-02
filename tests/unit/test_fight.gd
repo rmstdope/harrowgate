@@ -96,7 +96,7 @@ func test_it_walks_round_a_block_to_the_hero() -> void:
 		if foe.behaviour.state == EnemyBehaviour.State.WINDUP:
 			break
 	assert_eq(foe.behaviour.state, EnemyBehaviour.State.WINDUP)
-	assert_lte(foe.position.distance_to(hero.position), 1.71)
+	assert_lte(foe.position.distance_to(hero.position), 1.41)
 
 
 func test_a_new_one_stands_a_second_and_a_half_after_and_the_hero_is_whole() -> void:

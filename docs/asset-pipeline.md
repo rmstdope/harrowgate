@@ -66,11 +66,20 @@ Both are made in Content Studio.
   fight's own timing says, drawn back through the warning and down in front when the sweep is
   over; the parry is an arm held out in front, the start of `Pistol_Aim_Neutral`, as the library
   has no parry. The weapon is in the right hand, as long as the plain shape's, and its trail is
-  unchanged. A stopped hit still flashes it white, but it no longer turns towards the blow. The monster, a hop, a fumble, a hit taken and a fall have no movement of their own
-  yet: the lean and the fall are the plain shape's. What the plain shape tells by its colour,
-  the person tells by a colour laid over it: white for a hit taken, pale for the warning, and
-  the fumble's and the spent guard's colours. The copies a hop leaves behind are still the plain
-  shape's.
+  unchanged. A stopped hit still flashes it white, but it no longer turns towards the blow. A
+  dodge is a duck and slide, which the library has no movement for, so it is posed on the bones
+  over whatever is playing (`src/game/slide_pose.gd`): down at once, there for as long as the
+  hop, and up evenly through the spent moment, with the feet on the floor. The monster's marked
+  blow is posed on the bones in the same way, as the library has no slam (`src/game/slam.gd`,
+  `src/game/posed_body.gd`), and so are a fumble, thrown off balance, and the thin enemy's arms
+  thrown wide when a critical stops its blow (`src/game/reel.gd`). A hit taken jolts the upper
+  body away from the blow, over whatever it is doing (`src/game/jolt.gd`), and the beaten go limp
+  from the pose they are in and lie flat (`src/game/limp_pose.gd`). The plain shape still leans and
+  tips; so does the monster's person when its blow is stopped. What the plain shape tells by its colour, the person tells by a colour laid over it:
+  white for a hit taken, pale for the warning, and the fumble's and the spent guard's colours.
+  The copies a dodge leaves behind are the person's outline in the pose of that moment, without the
+  weapon, glowing pale blue at the edges and almost clear inside (`src/game/afterimage.gd`); the
+  plain shape's copies are round and filled.
 - The weapons in their hands are listed too, as props (`HERO_WEAPON_MESH` and
   `HUMANOID_WEAPON_MESH`): `placeholder_hero_weapon`, a sword, and `placeholder_humanoid_weapon`,
   a club. A weapon is made standing on the end that is held, and its listed height is its length.

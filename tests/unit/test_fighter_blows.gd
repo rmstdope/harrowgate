@@ -146,11 +146,12 @@ func test_the_hero_draws_back_and_strikes_with_its_swing() -> void:
 	assert_eq(hero.figure.arms, PersonFigure.BLOW)
 	assert_lt(hero.figure.arms_at, PersonFigure.RAISED + 0.001, "drawing back")
 
-	await wait_seconds(Swing.WINDUP + 0.05)
+	# A wind-up begun is seen through, so one blow and no more.
 	Play.click(false)
+	await wait_physics_frames(_ticks(Swing.WINDUP))
 	assert_gt(hero.figure.arms_at, PersonFigure.RAISED, "striking")
 
-	await wait_seconds(Swing.RECOVERY + 0.1)
+	await wait_physics_frames(_ticks(Swing.RECOVERY))
 	assert_eq(hero.figure.arms, &"")
 
 
@@ -189,6 +190,10 @@ func test_an_enemy_beaten_in_its_warning_lets_its_arms_go() -> void:
 		foe._physics_process(STEP)
 
 	assert_eq(foe.figure.arms, &"")
+
+
+func _ticks(seconds: float) -> int:
+	return ceili(seconds * Engine.physics_ticks_per_second)
 
 
 func _figure() -> PersonFigure:

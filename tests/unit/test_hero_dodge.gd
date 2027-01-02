@@ -206,7 +206,7 @@ func test_a_copy_that_has_not_parted_from_the_hero_lies_wholly_inside_it() -> vo
 	await wait_physics_frames(3)
 	var copies: Array[Node] = get_children().filter(func(n: Node) -> bool: return n is Afterimage)
 	var copy: Afterimage = copies[0]
-	var shape: CapsuleMesh = copy.mesh as CapsuleMesh
+	var shape: CapsuleMesh = (copy.get_child(0) as MeshInstance3D).mesh as CapsuleMesh
 	var off: float = Vector2(copy.position.x, copy.position.z).distance_to(
 		Vector2(hero.position.x, hero.position.z)
 	)

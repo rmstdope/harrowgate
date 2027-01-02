@@ -57,6 +57,47 @@ func test_fading_makes_it_see_through_and_shadowless() -> void:
 	assert_eq(skin.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 
 
+func test_a_fading_person_lays_its_depth_down_first_so_no_inner_face_shows() -> void:
+	var figure: PersonFigure = PersonFigure.chosen(PERSON, CHOSEN)
+	add_child_autofree(figure)
+	var skins: Array[Node] = figure.find_children("*", "MeshInstance3D", true, false)
+
+	figure.fade(0.5)
+	for skin: MeshInstance3D in skins:
+		var first: ShaderMaterial = skin.material_overlay as ShaderMaterial
+		assert_not_null(first, "a pass of depth alone")
+		if first == null:
+			continue
+		assert_string_contains(first.shader.code, "depth_draw_always")
+		assert_string_contains(first.shader.code, "ALPHA = 0.0")
+		assert_lt(first.render_priority, 0, "before anything of the figure is coloured")
+
+	figure.fade(1.0)
+	for skin: MeshInstance3D in skins:
+		assert_null(skin.material_overlay, "a whole figure needs none")
+
+
+func test_a_wash_stays_on_a_figure_that_fades() -> void:
+	var figure: PersonFigure = PersonFigure.chosen(PERSON, CHOSEN)
+	add_child_autofree(figure)
+	var skin: MeshInstance3D = figure.find_children("*", "MeshInstance3D", true, false)[0]
+	var color: Color = Color(1.0, 1.0, 1.0, 0.5)
+
+	figure.tint(color)
+	figure.fade(0.5)
+	var over: StandardMaterial3D = skin.material_overlay.next_pass as StandardMaterial3D
+	assert_not_null(over, "laid after the depth")
+	if over != null:
+		assert_eq(over.albedo_color, color)
+
+	figure.tint(Color(1.0, 1.0, 1.0, 0.0))
+	assert_null(skin.material_overlay.next_pass, "taken off while faded")
+
+	figure.tint(color)
+	figure.fade(1.0)
+	assert_eq((skin.material_overlay as StandardMaterial3D).albedo_color, color)
+
+
 func test_it_walks_while_it_covers_ground_and_stands_when_it_does_not() -> void:
 	var figure: PersonFigure = PersonFigure.chosen(PERSON, CHOSEN)
 	add_child_autofree(figure)
@@ -110,7 +151,7 @@ func test_the_monster_takes_a_person_too() -> void:
 	foe.show_as(PERSON, CHOSEN)
 	add_child_autofree(foe)
 
-	assert_eq(foe.figure.get_parent(), foe.body, "it rears and slams down with the body")
+	assert_eq(foe.figure.get_parent(), foe.body, "it leans and falls with the body")
 	for shape: MeshInstance3D in _stand_ins(foe.body):
 		assert_false(shape.visible)
 

@@ -23,6 +23,8 @@ var ring_radius: float = LockMark.RADIUS
 var skin: Array[StandardMaterial3D] = []
 ## The person it is shown as, or null while its plain shape stands in.
 var figure: PersonFigure
+## What a hit does to its person's upper body.
+var jolt: Jolt = Jolt.new()
 ## The plain shape, which is hidden while a person is shown and still carries its colour.
 var stand_ins: Array[MeshInstance3D] = []
 
@@ -31,6 +33,8 @@ var _flash_left: float = 0.0
 var _fallen_for: float = -1.0
 ## The level axis it tips over, in its own space.
 var _axis: Vector3 = Vector3.RIGHT
+## How the whole of it was turned as it fell.
+var _fell_from: Quaternion = Quaternion.IDENTITY
 ## The colour of each material, as built.
 var _colors: Dictionary[StandardMaterial3D, Color] = {}
 
@@ -75,7 +79,9 @@ func is_beaten() -> bool:
 
 
 ## Takes [param hit], which was rolled against [member combatant], from a striker at [param from].
-func struck(hit: Hit, from: Vector3, _critical: bool = false) -> void:
+func struck(hit: Hit, from: Vector3, critical: bool = false) -> void:
+	# Asked before the hit changes anything.
+	var jolted: bool = _takes_jolt(critical)
 	if hit.apply() <= 0:
 		return
 	_flash_left = FLASH
@@ -84,12 +90,18 @@ func struck(hit: Hit, from: Vector3, _critical: bool = false) -> void:
 	health_bar.visible = not is_beaten()
 	if is_beaten():
 		_fall(from)
+	elif jolted:
+		jolt.hit(Topple.away(self, from), _jolt_size())
 
 
 func stand_again() -> void:
 	combatant = definition.build()
 	_fallen_for = -1.0
 	_flash_left = 0.0
+	jolt.clear()
+	if figure != null:
+		figure.jolt(Vector3.ZERO, Vector3.ZERO)
+		figure.stand_up()
 	body.basis = Basis.IDENTITY
 	visible = true
 	collision_layer = 1
@@ -102,9 +114,13 @@ func _physics_process(delta: float) -> void:
 	var flashing: bool = _flash_left > 0.0
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	var alpha: float = 1.0
+	jolt.advance(delta)
+	if figure != null:
+		var into: Basis = figure.global_basis.orthonormalized().inverse()
+		figure.jolt(into * jolt.trunk(), into * jolt.head())
 	if _fallen_for >= 0.0:
 		_fallen_for += delta
-		body.basis = Topple.tilt(_axis, _fallen_for)
+		_lie_down()
 		if _fallen_for >= FADE_FROM:
 			_set_fading(true)
 			alpha = clampf(1.0 - (_fallen_for - FADE_FROM) / (GONE - FADE_FROM), 0.0, 1.0)
@@ -116,9 +132,33 @@ func _physics_process(delta: float) -> void:
 func _fall(from: Vector3) -> void:
 	_fallen_for = 0.0
 	collision_layer = 0
-	if figure != null:
-		figure.free_arms()
 	_axis = Topple.axis(self, from)
+	_fell_from = body.basis.orthonormalized().get_rotation_quaternion()
+	if figure != null:
+		# In the space the figure ends in: a lean it is in goes as it falls.
+		figure.fall(global_basis.orthonormalized().inverse() * Topple.away(self, from))
+		figure.free_arms()
+
+
+## A person goes limp where the plain shape tips over.
+func _lie_down() -> void:
+	if figure == null:
+		body.basis = Topple.tilt(_axis, _fallen_for)
+		return
+	figure.fall_at(_fallen_for)
+	# A lean it fell out of goes as it does.
+	var share: float = minf(_fallen_for / Topple.FALL, 1.0)
+	body.basis = Basis(_fell_from.slerp(Quaternion.IDENTITY, share))
+
+
+## Whether a hit that hurts, and does not beat it, jolts its person.
+func _takes_jolt(_critical: bool) -> bool:
+	return true
+
+
+## How far a hit throws it, as a share of how far it throws a person of the hero's size.
+func _jolt_size() -> float:
+	return 1.0
 
 
 ## The colour [param material] has when nothing flashes or fades it, [param built] being its

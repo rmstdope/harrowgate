@@ -75,6 +75,17 @@ func struck(hit: Hit, from: Vector3, critical: bool = false) -> void:
 		_lean_axis = Topple.axis(self, from)
 
 
+## A blow stopped, or arms thrown wide by one, are movements a jolt would spoil.
+func _takes_jolt(critical: bool) -> bool:
+	if behaviour.state == EnemyBehaviour.State.REELING:
+		return false
+	return not (
+		critical
+		and behaviour.state == EnemyBehaviour.State.WINDUP
+		and not behaviour.blow_is_due(get_physics_process_delta_time())
+	)
+
+
 func stand_again() -> void:
 	super()
 	behaviour = _new_behaviour()

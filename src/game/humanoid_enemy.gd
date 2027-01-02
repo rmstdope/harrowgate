@@ -55,6 +55,7 @@ func stand_again() -> void:
 	super()
 	weapon.show_behaviour(behaviour)
 	_move_arms()
+	_move_body()
 
 
 ## The person's arms do what the weapon shows: the draw in the warning, and the strike.
@@ -69,6 +70,19 @@ func _move_arms() -> void:
 			figure.strike(since)
 		_:
 			figure.free_arms()
+
+
+## The person's whole body reels in a fumble and throws its arms wide at a stopped blow.
+func _move_body() -> void:
+	if figure == null:
+		return
+	match behaviour.state:
+		EnemyBehaviour.State.FUMBLE:
+			figure.pose = Reel.fumbled(behaviour.elapsed, EnemyBehaviour.FUMBLE_HOLD)
+		EnemyBehaviour.State.REELING:
+			figure.pose = Reel.stopped(behaviour.elapsed)
+		_:
+			figure.pose = null
 
 
 func _color_of(material: StandardMaterial3D, built: Color) -> Color:
@@ -117,9 +131,10 @@ func _end_blow() -> void:
 	weapon.trail.visible = false
 
 
-## The lean of a stopped blow, the colour and the weapon.
+## The lean of a stopped blow on the plain shape, the colour, the weapon and the person.
 func _show() -> void:
-	body.basis = Basis(_lean_axis, _lean_now())
+	body.basis = Basis(_lean_axis, _lean_now()) if figure == null else Basis.IDENTITY
 	_paint(_flash_left / FLASH, 1.0)
 	weapon.show_behaviour(behaviour)
 	_move_arms()
+	_move_body()

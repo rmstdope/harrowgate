@@ -15,19 +15,22 @@ const FUMBLE_COLOR: Color = Color(0.9, 0.6, 0.2)
 const FUMBLE_WASH: float = 0.6
 ## Share of the speed kept while winding up or recovering, the combat prototype's [D81].
 const ATTACK_SPEED_SHARE: float = 0.35
-## The body in the moment after a hop: this far towards this colour, and this much wider and lower.
+## The body in the moment after a hop: this far towards this colour. The plain shape is also this
+## much wider and lower.
 const SPENT_COLOR: Color = Color8(28, 38, 58)
 const SPENT_SHARE: float = 0.62
 const SPENT_SCALE: Vector3 = Vector3(1.04, 0.88, 1.04)
 ## Shares of the speed kept with the parry up, and in the moment after a hop.
 const PARRY_SPEED_SHARE: float = 0.5
 const SPENT_SPEED_SHARE: float = 0.35
-## Metres of a hop, how high it lifts, and how far apart the copies it leaves are.
+## Metres of a hop, how high it lifts the plain shape, and how far apart the copies it leaves are.
 const HOP: float = 2.0
 const HOP_LIFT: float = 0.75
 const HOP_COPY_EVERY: float = 0.5
 ## A hop stops at what it runs into, unless it meets it more nearly along than this.
 const HOP_ALONG: float = 0.1
+## Seconds a person takes to drop into the slide of a hop.
+const SLIDE_DOWN_TIME: float = 0.07
 ## Degrees to either side of the front that the parry covers.
 const PARRY_HALF_ARC: float = 90.0
 ## How far from the hero's middle, and how high, the spark of a stopped hit is.
@@ -55,6 +58,8 @@ var studio_folder: String = Prop.STUDIO_FOLDER
 var list_folder: String = MeshList.FOLDER
 ## The person it is shown as, or null.
 var figure: PersonFigure
+## What a hit does to its person's upper body.
+var jolt: Jolt = Jolt.new()
 ## The hero as the rules core knows it.
 var combatant: Combatant
 ## The camera's turn around the up axis, in radians: walking is relative to the screen. Set
@@ -92,8 +97,9 @@ var _stand_ins: Array[MeshInstance3D] = []
 ## The way of the hop under way, how far it has gone, and how far at the last copy left.
 var _hop_way: Vector3 = Vector3.ZERO
 var _hopped: float = 0.0
-## Where the last copy was left.
+## Where the last copy was left, and how many copies the hop has left.
 var _copied_at: Vector3 = Vector3.ZERO
+var _copies: int = 0
 ## Seconds until each of the words about the worn-out weapon still to come.
 var _worn_words: Array[float] = []
 var _aim: AimInput = AimInput.new()
@@ -216,6 +222,11 @@ func struck(hit: Hit, from: Vector3) -> void:
 		_show_mark()
 		_drop_swing()
 		_drop_guard()
+		if figure != null:
+			figure.fall(figure.global_basis.orthonormalized().inverse() * Topple.away(self, from))
+	# A dodge, and the moment after it, go on as they are.
+	elif guard.state != Guard.State.HOP and guard.state != Guard.State.SPENT:
+		jolt.hit(Topple.away(self, from))
 	_paint()
 
 
@@ -234,6 +245,10 @@ func start_over(at: Vector3) -> void:
 	body.basis = Basis.IDENTITY
 	_fallen_for = -1.0
 	_flash_left = 0.0
+	jolt.clear()
+	if figure != null:
+		figure.jolt(Vector3.ZERO, Vector3.ZERO)
+		figure.stand_up()
 	locked = null
 	_show_mark()
 	_face_down_the_screen()
@@ -246,10 +261,18 @@ func _physics_process(delta: float) -> void:
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	since_worn_out += delta
 	weapon.advance(delta)
+	jolt.advance(delta)
+	if figure != null:
+		var into: Basis = figure.global_basis.orthonormalized().inverse()
+		figure.jolt(into * jolt.trunk(), into * jolt.head())
 	if is_beaten():
 		if _fallen_for >= 0.0:
 			_fallen_for += delta
-			body.basis = Topple.tilt(_axis, _fallen_for)
+			# A person goes limp where the plain shape tips over.
+			if figure == null:
+				body.basis = Topple.tilt(_axis, _fallen_for)
+			else:
+				figure.fall_at(_fallen_for)
 		_paint()
 		return
 	# Without the window the hero stands still, also with a stick held.
@@ -345,6 +368,7 @@ func _defend_as_asked(walking: Vector3) -> void:
 		weapon.leave_trail()
 		_hop_way = walking.normalized() if not walking.is_zero_approx() else -facing
 		_hopped = 0.0
+		_copies = 0
 		_leave_copy()
 	if _parry_pressed and combatant.weapon.durability == 0:
 		_tell_worn()
@@ -377,8 +401,16 @@ func _hop(delta: float) -> void:
 
 func _leave_copy() -> void:
 	_copied_at = position
-	var copy: Afterimage = Afterimage.new(_body_mesh)
-	copy.position = position + Vector3.UP * HEIGHT / 2.0
+	var copy: Afterimage
+	if figure != null:
+		# A later copy of a hop towards the viewer is the nearer one, and away the farther.
+		var towards: bool = _hop_way.dot(Vector3.BACK.rotated(Vector3.UP, screen_yaw)) >= 0.0
+		var rank: int = _copies if towards else Afterimage.RANKS - 1 - _copies
+		copy = Afterimage.of_person(figure, rank)
+	else:
+		copy = Afterimage.of_shape(_body_mesh)
+		copy.position = position + Vector3.UP * HEIGHT / 2.0
+	_copies += 1
 	get_parent().add_child(copy)
 
 
@@ -452,9 +484,10 @@ func _paint() -> void:
 	# A fallen body's basis is the topple's.
 	if is_beaten():
 		return
-	body.scale = SPENT_SCALE if spent else Vector3.ONE
+	# A person ducks and rises on its own, where the plain shape is pressed lower and hops.
+	body.scale = SPENT_SCALE if spent and figure == null else Vector3.ONE
 	var up: float = 0.0
-	if guard.state == Guard.State.HOP:
+	if guard.state == Guard.State.HOP and figure == null:
 		up = HOP_LIFT * sin(PI * minf(guard.since_hop / Guard.HOP_TIME, 1.0))
 	body.position.y = up
 
@@ -585,6 +618,24 @@ func _paint_figure(spent: bool) -> void:
 	if is_beaten():
 		figure.show_speed(0.0)
 		figure.free_arms()
+	# The whole body reels in a fumble.
+	figure.pose = (
+		Reel.fumbled(_swing.fumbled_for(), Swing.FUMBLE_HOLD)
+		if _swing.state == Swing.State.FUMBLE
+		else null
+	)
+	figure.slide(global_basis.inverse() * _hop_way, _slide_depth())
+
+
+## How far down a person is in its slide: down at once, there for as long as the hop, and up
+## evenly through the moment after it.
+func _slide_depth() -> float:
+	match guard.state:
+		Guard.State.HOP:
+			return smoothstep(0.0, SLIDE_DOWN_TIME, guard.since_hop)
+		Guard.State.SPENT:
+			return clampf(1.0 - (guard.since_hop - Guard.HOP_TIME) / Guard.SPENT_TIME, 0.0, 1.0)
+	return 0.0
 
 
 func _build_body() -> void:

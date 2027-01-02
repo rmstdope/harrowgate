@@ -7,6 +7,11 @@ const RIGGED := "res://assets/trial/humanoids/plain_61/rigged.glb"
 const BARREL := "res://assets/studio/meshes/placeholder-barrel.glb"
 const SPEED: float = 1.5
 const STEP: float = 1.0 / 60.0
+const LISTED: Array[StringName] = [
+	&"placeholder_person", &"placeholder_brute", &"placeholder_mage", &"placeholder_scout"
+]
+## The most points of one boot that may be looked at every frame.
+const FEW: int = 150
 
 
 func test_it_stands_as_tall_as_asked_with_its_feet_on_the_floor() -> void:
@@ -39,6 +44,37 @@ func test_the_soles_are_on_the_floor_standing_and_walking() -> void:
 			var said: String = "%s, walking %s" % [path, walking]
 			assert_almost_eq(planted_worst, 0.0, 0.015, "%s: the planted sole" % said)
 			assert_gt(lowest, -0.015, "%s: the lowest either foot goes" % said)
+
+
+## Looking at every point of the boots every frame costs too much [hg-cr3].
+func test_only_the_outside_of_the_boots_is_looked_at() -> void:
+	for path: String in _people():
+		var figure: PersonFigure = _figure(path)
+		for side: int in 2:
+			assert_between(figure.sole_points(side), 1, FEW, "%s: side %d" % [path, side])
+
+
+## Right down, and back: the hips low, the feet on the floor and apart, and then as it stood.
+func test_a_slide_takes_everyone_down_to_the_floor_and_gives_them_back() -> void:
+	for path: String in _people():
+		var figure: PersonFigure = _figure(path)
+		figure.player.advance(1.0)
+		var stood: float = _bone(figure, "Hips").y
+
+		figure.slide(Vector3.BACK, 1.0)
+		figure.player.advance(STEP)
+		figure.player.advance(STEP)
+
+		assert_lt(_bone(figure, "Hips").y, stood * 0.5, "%s: the hips" % path)
+		var soles: Array[float] = _soles(figure)
+		assert_almost_eq(soles[_planted(figure)], 0.0, 0.03, "%s: the planted sole" % path)
+		assert_gt(minf(soles[0], soles[1]), -0.03, "%s: the lowest either foot goes" % path)
+		var apart: float = _bone(figure, "LeftFoot").z - _bone(figure, "RightFoot").z
+		assert_gt(absf(apart), stood, "%s: one foot ahead and one behind" % path)
+
+		figure.slide(Vector3.BACK, 0.0)
+		figure.player.advance(STEP)
+		assert_almost_eq(_bone(figure, "Hips").y, stood, 0.03, "%s: standing again" % path)
 
 
 func test_what_cannot_be_shown_or_cannot_move_gives_nothing() -> void:
@@ -100,6 +136,33 @@ func _assert_no_sliding(path: String) -> void:
 	assert_lt(speeds[speeds.size() / 2], SPEED * 0.15, "%s: metres a second it slides" % path)
 
 
+func test_its_still_copy_is_its_skin_posed_as_now_with_nothing_in_the_hand() -> void:
+	var figure: PersonFigure = _figure()
+	var held: MeshInstance3D = MeshInstance3D.new()
+	held.mesh = BoxMesh.new()
+	figure.grip.add_child(held)
+	figure.walk(SPEED)
+	figure.player.advance(0.4)
+	var foot: Vector3 = _bone(figure, "LeftFoot")
+
+	var still: Skeleton3D = figure.still()
+	add_child_autofree(still)
+	still.global_transform = (
+		(figure.find_child("GeneralSkeleton", true, false) as Skeleton3D).global_transform
+	)
+	figure.player.advance(0.3)
+
+	var at: Transform3D = still.get_bone_global_pose(still.find_bone("LeftFoot"))
+	assert_almost_eq(still.global_transform * at.origin, foot, Vector3.ONE * 0.0001)
+	var skins: Array[Node] = figure.find_children("*", "MeshInstance3D", true, false)
+	var copies: Array[Node] = still.find_children("*", "MeshInstance3D", true, false)
+	assert_eq(copies.size(), skins.size() - 1, "all but what is held")
+	for copy: MeshInstance3D in copies:
+		assert_not_null(copy.skin)
+		assert_ne(copy.mesh, held.mesh)
+		assert_eq(copy.get_node(copy.skeleton), still)
+
+
 ## 0 when the left foot is the planted one, 1 when the right is.
 func _planted(figure: PersonFigure) -> int:
 	return 0 if _bone(figure, "LeftFoot").y < _bone(figure, "RightFoot").y else 1
@@ -108,9 +171,11 @@ func _planted(figure: PersonFigure) -> int:
 ## The trial rig, and whoever has been chosen in Content Studio.
 func _people() -> PackedStringArray:
 	var people: PackedStringArray = [RIGGED]
-	var chosen: Dictionary = StudioModel.choice(Prop.STUDIO_FOLDER, &"placeholder_person")
-	if chosen.has("path"):
-		people.append(chosen["path"])
+	for id: StringName in LISTED:
+		var chosen: Dictionary = StudioModel.choice(Prop.STUDIO_FOLDER, id)
+		assert_false(chosen.has("error"), "%s: %s" % [id, chosen.get("error", "")])
+		if chosen.has("path"):
+			people.append(chosen["path"])
 	return people
 
 

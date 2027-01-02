@@ -1,0 +1,240 @@
+<!doctype html>
+<!--
+  The house frame of a detailed drawing (cb-buko; the agreed look is docs/ui/cb-buko-tabs.html and
+  cb-buko-states.html). scripts/ux-sheet fills the two marker lines below; nothing else writes here.
+  Every class starts with `ux-' and only `body' is styled by element, so what is drawn inside a tab
+  keeps the product's own look.
+-->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How does the hero get up again? · The hero&#39;s own body moves when it dodges</title>
+<style>
+  body{margin:0;padding:1px 8px;background:#f4f4f5}
+  .ux-page{max-width:980px;margin:14px auto 30px;background:#fff;border:1px solid #e4e4e7;border-radius:10px}
+  .ux-head,.ux-tabs,.ux-intro{font-family:system-ui,-apple-system,sans-serif;line-height:normal;text-align:left;color:#18181b}
+  .ux-head{padding:14px 16px 0}
+  .ux-work{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.04em}
+  .ux-heading{margin:2px 0 10px;font-size:19px}
+  .ux-tabrow{position:relative}
+  .ux-tabrow::before,.ux-tabrow::after{content:"";position:absolute;top:0;bottom:1px;width:44px;pointer-events:none;opacity:0}
+  .ux-tabrow::before{left:0;background:linear-gradient(to left,rgba(255,255,255,0),#fff)}
+  .ux-tabrow::after{right:0;background:linear-gradient(to right,rgba(255,255,255,0),#fff)}
+  .ux-tabrow.ux-more-left::before,.ux-tabrow.ux-more-right::after{opacity:1}
+  .ux-tabs{display:flex;gap:4px;border-bottom:1px solid #e4e4e7;padding:0 16px;overflow-x:auto}
+  .ux-tab{flex:none;border:0;border-radius:0;background:none;margin:0;font:inherit;font-size:14px;padding:8px 12px;color:#52525b;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .ux-tab[aria-selected="true"]{color:#18181b;border-bottom-color:#7c3aed;font-weight:600}
+  .ux-tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+  .ux-rec{background:#ede9fe;color:#5b21b6}
+  .ux-agreed{background:#dcfce7;color:#166534}
+  .ux-panel[hidden]{display:none!important}
+  .ux-intro{padding:12px 16px 4px}
+  .ux-name{margin:0;font-size:16px}
+  .ux-cost{margin:3px 0 0;font-size:13px;color:#52525b}
+  .ux-why{margin:3px 0 0;font-size:13px;color:#5b21b6}
+  .ux-draw{padding:12px 16px 16px}
+</style></head><body>
+
+<style>
+.ux-draw{font-family:system-ui,sans-serif;font-size:15px;color:#18181b}
+.ux-draw canvas{display:block;width:100%;border-radius:6px;background:#5d6165}
+.big canvas{aspect-ratio:4/3}.two{display:grid;grid-template-columns:3fr 2fr;gap:14px;align-items:end}
+.ux-draw figure{margin:0}.ux-draw figcaption{font-size:13px;padding:5px 0;color:#52525b}
+.what{margin:8px 0;max-width:72ch}.bar{margin:10px 0;min-height:36px}
+.bar button{font:inherit;padding:6px 12px;margin:0 6px 6px 0;border:1px solid #a1a1aa;border-radius:6px;background:#fff;color:#18181b;cursor:pointer}
+.bar button.on{background:#1971c2;color:#fff;border-color:#1971c2}.now{display:block;font-size:13px;color:#52525b}
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.strip canvas{aspect-ratio:1/1}
+.small canvas{width:300px;max-width:100%;height:190px}
+.note{font-size:13px;color:#52525b;max-width:75ch}
+@media(max-width:600px){.two{grid-template-columns:1fr}.strip{grid-template-columns:repeat(3,1fr)}}
+</style>
+<div class="ux-page">
+<header class="ux-head">
+<div class="ux-work">The hero&#39;s own body moves when it dodges</div>
+<h1 class="ux-heading">How does the hero get up again?</h1>
+</header>
+<div class="ux-tabrow"><div class="ux-tabs" role="tablist">
+<button type="button" class="ux-tab" role="tab" data-ux-tab="A" id="ux-tab-A" aria-controls="ux-panel-A" aria-selected="true" tabindex="0">A — Rises the whole time<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="B" id="ux-tab-B" aria-controls="ux-panel-B" aria-selected="false" tabindex="-1">B — Stays low, then up</button>
+<button type="button" class="ux-tab" role="tab" data-ux-tab="C" id="ux-tab-C" aria-controls="ux-panel-C" aria-selected="false" tabindex="-1">C — Up at once</button>
+</div></div>
+<section class="ux-panel" role="tabpanel" id="ux-panel-A" aria-labelledby="ux-tab-A">
+<div class="ux-intro">
+<h2 class="ux-name">A — Rises the whole time<span class="ux-tag ux-rec">Recommended</span><span class="ux-tag ux-agreed">Agreed</span></h2>
+<p class="ux-cost">how far it has risen is hard to judge, so the dark colour still has to say when the hero can act</p>
+<p class="ux-why">Recommended: one unbroken movement, and the hero stands straight just when it can act again</p>
+</div>
+<div class="ux-draw">
+<p class="what">The hero rises evenly through the spent moment, and stands as the dark goes away.</p><div class="bar"><button data-rate="1">Real speed</button><button data-rate="0.25">Four times slower</button><button data-rate="0.1">Ten times slower</button><span class="now"></span></div><div class="two big"><figure><canvas data-o='{"kind": "duck"}'></canvas><figcaption><b>This option</b></figcaption></figure><figure><canvas data-o='{"kind": "today"}'></canvas><figcaption>Today</figcaption></figure></div><p class="what">Six moments of a dodge to the side:</p><div class="strip"><figure><canvas data-o='{"kind": "duck", "span": 3.4, "mid": [0.34, 0.8899999999999999]}' data-t="0.15" data-d="1"></canvas><figcaption>0.15 s, halfway</figcaption></figure><figure><canvas data-o='{"kind": "duck", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.31" data-d="1"></canvas><figcaption>0.31 s, spent</figcaption></figure><figure><canvas data-o='{"kind": "duck", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.41" data-d="1"></canvas><figcaption>0.41 s, spent</figcaption></figure><figure><canvas data-o='{"kind": "duck", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.52" data-d="1"></canvas><figcaption>0.52 s, spent</figcaption></figure><figure><canvas data-o='{"kind": "duck", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.64" data-d="1"></canvas><figcaption>0.64 s, spent</figcaption></figure><figure><canvas data-o='{"kind": "duck", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.72" data-d="1"></canvas><figcaption>0.72 s, can act</figcaption></figure></div><p class="what">About the size it has on the screen in play:</p><div class="small"><canvas data-o='{"kind": "duck", "scale": 38}'></canvas></div><p class="note">The dodge is the duck and slide you chose. A simple drawn figure stands in for the real hero. Blue is the hero, red is an enemy standing still. The distance (two metres), the time (0.3 seconds), the dark spent moment (0.35 seconds) and the pale copies left behind are as in the game today. What the copies look like is a separate piece of work.</p>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-B" aria-labelledby="ux-tab-B" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">B — Stays low, then up</h2>
+<p class="ux-cost">the hero is still rising for about a tenth of a second after it can act, and looks stuck before that</p>
+</div>
+<div class="ux-draw">
+<p class="what">The hero stays crouched for the whole spent moment. When the dark goes away it gets up quickly.</p><div class="bar"><button data-rate="1">Real speed</button><button data-rate="0.25">Four times slower</button><button data-rate="0.1">Ten times slower</button><span class="now"></span></div><div class="two big"><figure><canvas data-o='{"kind": "stay"}'></canvas><figcaption><b>This option</b></figcaption></figure><figure><canvas data-o='{"kind": "today"}'></canvas><figcaption>Today</figcaption></figure></div><p class="what">Six moments of a dodge to the side:</p><div class="strip"><figure><canvas data-o='{"kind": "stay", "span": 3.4, "mid": [0.34, 0.8899999999999999]}' data-t="0.15" data-d="1"></canvas><figcaption>0.15 s, halfway</figcaption></figure><figure><canvas data-o='{"kind": "stay", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.31" data-d="1"></canvas><figcaption>0.31 s, spent</figcaption></figure><figure><canvas data-o='{"kind": "stay", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.41" data-d="1"></canvas><figcaption>0.41 s, spent</figcaption></figure><figure><canvas data-o='{"kind": "stay", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.52" data-d="1"></canvas><figcaption>0.52 s, spent</figcaption></figure><figure><canvas data-o='{"kind": "stay", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.64" data-d="1"></canvas><figcaption>0.64 s, spent</figcaption></figure><figure><canvas data-o='{"kind": "stay", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.72" data-d="1"></canvas><figcaption>0.72 s, can act</figcaption></figure></div><p class="what">About the size it has on the screen in play:</p><div class="small"><canvas data-o='{"kind": "stay", "scale": 38}'></canvas></div><p class="note">The dodge is the duck and slide you chose. A simple drawn figure stands in for the real hero. Blue is the hero, red is an enemy standing still. The distance (two metres), the time (0.3 seconds), the dark spent moment (0.35 seconds) and the pale copies left behind are as in the game today. What the copies look like is a separate piece of work.</p>
+</div>
+</section>
+<section class="ux-panel" role="tabpanel" id="ux-panel-C" aria-labelledby="ux-tab-C" hidden>
+<div class="ux-intro">
+<h2 class="ux-name">C — Up at once</h2>
+<p class="ux-cost">the hero looks ready while it still can&#39;t do anything; only the dark colour says so</p>
+</div>
+<div class="ux-draw">
+<p class="what">The hero is on its feet about a tenth of a second after the slide, and stands there dark until it can act.</p><div class="bar"><button data-rate="1">Real speed</button><button data-rate="0.25">Four times slower</button><button data-rate="0.1">Ten times slower</button><span class="now"></span></div><div class="two big"><figure><canvas data-o='{"kind": "up"}'></canvas><figcaption><b>This option</b></figcaption></figure><figure><canvas data-o='{"kind": "today"}'></canvas><figcaption>Today</figcaption></figure></div><p class="what">Six moments of a dodge to the side:</p><div class="strip"><figure><canvas data-o='{"kind": "up", "span": 3.4, "mid": [0.34, 0.8899999999999999]}' data-t="0.15" data-d="1"></canvas><figcaption>0.15 s, halfway</figcaption></figure><figure><canvas data-o='{"kind": "up", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.31" data-d="1"></canvas><figcaption>0.31 s, spent</figcaption></figure><figure><canvas data-o='{"kind": "up", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.41" data-d="1"></canvas><figcaption>0.41 s, spent</figcaption></figure><figure><canvas data-o='{"kind": "up", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.52" data-d="1"></canvas><figcaption>0.52 s, spent</figcaption></figure><figure><canvas data-o='{"kind": "up", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.64" data-d="1"></canvas><figcaption>0.64 s, spent</figcaption></figure><figure><canvas data-o='{"kind": "up", "span": 3.4, "mid": [0.68, 1.8299999999999998]}' data-t="0.72" data-d="1"></canvas><figcaption>0.72 s, can act</figcaption></figure></div><p class="what">About the size it has on the screen in play:</p><div class="small"><canvas data-o='{"kind": "up", "scale": 38}'></canvas></div><p class="note">The dodge is the duck and slide you chose. A simple drawn figure stands in for the real hero. Blue is the hero, red is an enemy standing still. The distance (two metres), the time (0.3 seconds), the dark spent moment (0.35 seconds) and the pale copies left behind are as in the game today. What the copies look like is a separate piece of work.</p><script>
+// A jointed figure seen from the game's camera height. Ground: u right, v towards the viewer; y up.
+const R=Math.PI/180, SP=Math.sin(50*R), CP=Math.cos(50*R);
+const mix=(a,b,t)=>a+(b-a)*t, cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), ease=t=>t*t*(3-2*t);
+const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
+const len=a=>Math.hypot(...a), norm=a=>{const l=len(a)||1;return a.map(x=>x/l)}, dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const TH=.44,SH=.44,TO=.5;
+// Poses, in degrees. hl/hr thigh forward, kl/kr knee bend, t torso forward, hd head forward,
+// al/ar arm forward from the torso, el/er elbow, sp arms out to the side, p whole body turned over,
+// ln leant towards the way of the dodge.
+const STAND={hl:4,hr:-4,kl:4,kr:4,t:3,hd:0,al:5,ar:28,el:15,er:55,sp:12,p:0,ln:0};
+const P=o=>Object.assign({},STAND,o);
+const K={
+ today:[[0,P({})],[.65,P({})]],
+ roll:[[0,P({})],[.06,P({hl:75,hr:60,kl:95,kr:80,t:60,hd:25,al:95,ar:95,el:25,er:35,p:28})],
+  [.12,P({hl:115,hr:105,kl:125,kr:120,t:62,hd:45,al:75,ar:75,el:80,er:70,p:130})],
+  [.22,P({hl:118,hr:110,kl:130,kr:125,t:62,hd:45,al:70,ar:70,el:85,er:70,p:265})],
+  [.3,P({hl:112,hr:88,kl:128,kr:118,t:45,hd:15,al:60,ar:60,el:60,er:60,p:352})],
+  [.42,P({hl:88,hr:50,kl:112,kr:92,t:38,hd:0,al:40,ar:45,el:45,er:60,p:360})],[.65,P({p:360})]],
+ leap:[[0,P({})],[.05,P({hl:55,hr:45,kl:85,kr:75,t:28,al:-25,ar:0,ln:10,sp:25})],
+  [.15,P({hl:78,hr:55,kl:105,kr:95,t:26,al:45,ar:50,el:45,er:50,sp:48,ln:14})],
+  [.25,P({hl:45,hr:25,kl:55,kr:45,t:18,al:40,ar:45,sp:50,ln:-4})],
+  [.32,P({hl:78,hr:62,kl:108,kr:95,t:40,al:25,ar:35,sp:35,ln:-6})],[.45,P({hl:62,hr:48,kl:88,kr:76,t:30,sp:22})],[.65,P({})]],
+ deep:[[0,P({h:.9,a:.05,b:-.05})],[.07,P({h:.5,a:.55,b:-.45,t:50,hd:-25,al:45,ar:50,sp:22,el:8,ln:6})],
+  [.2,P({h:.37,a:.62,b:-.72,t:62,hd:-32,al:62,ar:62,sp:12,el:4,ln:4})],
+  [.3,P({h:.4,a:.5,b:-.55,t:58,hd:-28,al:60,ar:58,sp:14,el:6,ln:-3})],
+  [.45,P({h:.6,a:.24,b:-.2,t:36,hd:-10,al:30,ar:40,sp:18})],[.65,P({h:.9,a:.05,b:-.05})]],
+ stay:[[0,P({h:.9,a:.05,b:-.05})],[.07,P({h:.62,a:.5,b:-.3,t:38,hd:-12,al:20,ar:45,sp:40,ln:12})],
+  [.2,P({h:.52,a:.5,b:-.55,t:48,hd:-15,al:15,ar:50,sp:50,ln:14})],
+  [.3,P({h:.54,a:.42,b:-.38,t:44,hd:-12,al:15,ar:45,sp:40,ln:-8})],
+  [.4,P({h:.56,a:.3,b:-.28,t:42,hd:-10,al:15,ar:45,sp:30})],[.65,P({h:.57,a:.28,b:-.26,t:41,hd:-10,al:15,ar:45,sp:30})],[.77,P({h:.9,a:.05,b:-.05})]],
+ up:[[0,P({h:.9,a:.05,b:-.05})],[.07,P({h:.62,a:.5,b:-.3,t:38,hd:-12,al:20,ar:45,sp:40,ln:12})],
+  [.2,P({h:.52,a:.5,b:-.55,t:48,hd:-15,al:15,ar:50,sp:50,ln:14})],
+  [.3,P({h:.58,a:.36,b:-.32,t:38,hd:-12,al:15,ar:45,sp:36,ln:-6})],[.42,P({h:.9,a:.05,b:-.05})],[.65,P({h:.9,a:.05,b:-.05})]],
+ duck:[[0,P({h:.9,a:.05,b:-.05,tr:0})],[.07,P({h:.62,a:.5,b:-.3,t:38,hd:-12,al:20,ar:45,sp:40,ln:12,tr:0})],
+  [.2,P({h:.52,a:.5,b:-.55,t:48,hd:-15,al:15,ar:50,sp:50,ln:14,tr:0})],
+  [.3,P({h:.54,a:.42,b:-.38,t:44,hd:-12,al:15,ar:45,sp:40,ln:-8,tr:0})],
+  [.45,P({h:.68,a:.2,b:-.16,t:28,sp:22,tr:0})],[.65,P({h:.9,a:.05,b:-.05,tr:0})]]
+};
+function poseAt(name,t){const k=K[name];if(t<=0)return k[0][1];for(let i=1;i<k.length;i++)if(t<=k[i][0]){const f=ease((t-k[i-1][0])/(k[i][0]-k[i-1][0])),a=k[i-1][1],b=k[i][1],o={};for(const q in b)o[q]=mix(a[q],b[q],name==='roll'&&q==='p'?(t-k[i-1][0])/(k[i][0]-k[i-1][0]):f);return o}return k[k.length-1][1]}
+// Joints of a pose, in the world. f: unit facing [u,v]; w: unit way of the dodge; at: place; lift: metres.
+function joints(p,f,w,at,lift){
+ const F=[f[0],0,f[1]], X=[-f[1],0,f[0]], U=[0,1,0], W=[w[0],0,w[1]];
+ const c=Math.cos(p.p*R),s=Math.sin(p.p*R);
+ const v=(x,y,z)=>{const y2=y*c-z*s,z2=z*c+y*s;return add(add(add([0,0,0],X,x),U,y2),F,z2)};
+ const dir=(a,x=0)=>{const q=Math.cos(x*R);return v(Math.sin(x*R),-Math.cos(a*R)*q,Math.sin(a*R)*q)};
+ const J={},H=[0,0,0]; J.hip=H;
+ const leg=(n,sx,h,k,off)=>{const a=add(H,v(sx,0,0));J['h'+n]=a;
+  if(p.h===undefined){J['k'+n]=add(a,dir(h),TH);J['f'+n]=add(J['k'+n],dir(h-k),SH);J['t'+n]=add(J['f'+n],dir(h-k+80),.2)}
+  else{let g=add(add([a[0],-p.h+.08,a[2]],W,off),X,sx*.6);let d=add(g,a,-1),L=Math.min(len(d),TH+SH-.005);d=norm(d);g=add(a,d,L);
+   const m=(L*L+TH*TH-SH*SH)/(2*L),b=Math.sqrt(Math.max(0,TH*TH-m*m));let o=add(F,d,-dot(F,d));o=norm(o);
+   J['k'+n]=add(add(a,d,m),o,b);J['f'+n]=g;J['t'+n]=add(g,F,.2)}};
+ leg('l',-.11,p.hl,p.kl,p.a);leg('r',.11,p.hr,p.kr,p.b);
+ J.ch=add(H,dir(180-p.t),TO);J.nk=add(J.ch,dir(180-p.t-p.hd*.5),.1);J.hd=add(J.nk,dir(180-p.t-p.hd),.15);
+ const arm=(n,sx,a,e)=>{const sh=add(J.ch,v(sx,0,0));J['s'+n]=sh;J['e'+n]=add(sh,dir(a-p.t,sx<0?-p.sp:p.sp),.28);J['w'+n]=add(J['e'+n],dir(a+e-p.t,(sx<0?-1:1)*p.sp*.4),.26)};
+ arm('l',-.2,p.al,p.el);arm('r',.2,p.ar,p.er);
+ J.tip=add(J.wr,norm(add(dir(p.ar+p.er-p.t+35,18),v(.25,0,0))),.95);
+ // Leant about the feet, then put on the floor.
+ if(p.ln){const k=Math.tan(p.ln*R);for(const n in J)J[n]=add(J[n],W,(J[n][1]+.8)*k)}
+ let low=1e9;for(const n in J)if(n!=='tip')low=Math.min(low,J[n][1]-(n==='hd'?.13:n==='ch'||n==='hip'?.14:.07));
+ const o=[at[0],lift-low,at[1]];for(const n in J)J[n]=add(J[n],o);return J}
+function seg(J,a,b,w,c){return{a:J[a],b:J[b],w,c}}
+function parts(J,c){return[
+ seg(J,'hl','kl',.17,c.leg),seg(J,'kl','fl',.13,c.leg),seg(J,'fl','tl',.12,c.boot),seg(J,'hr','kr',.17,c.leg),seg(J,'kr','fr',.13,c.leg),seg(J,'fr','tr',.12,c.boot),
+ seg(J,'hip','ch',.33,c.body),seg(J,'sl','sr',.18,c.body),seg(J,'sl','el',.12,c.arm),seg(J,'el','wl',.1,c.arm),seg(J,'sr','er',.12,c.arm),seg(J,'er','wr',.1,c.arm),
+ {a:J.hd,b:add(J.hd,[0,.001,0]),w:.27,c:c.head},{a:J.wr,b:J.tip,w:.08,c:c.blade}]}
+const HERO={leg:'#2c4a73',boot:'#20242c',body:'#3f78bd',arm:'#5a92d6',head:'#e8c49c',blade:'#e2e2b4'};
+const FOE={leg:'#5a3a35',boot:'#2a2020',body:'#96524a',arm:'#aa675d',head:'#d2aa8c',blade:'#c8c8c8'};
+const hex=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
+const dark=(c,k)=>{const a=hex(c),b=[28,38,58];return'rgb('+a.map((x,i)=>Math.round(mix(x,b[i],k))).join()+')'};
+const DIRS=[{n:'standing still: straight back',w:[-.94,.34]},{n:'moving sideways',w:[.34,.94]},{n:'moving forward, past the enemy',w:[.9,.44]}];
+const FACE=[.94,-.34], HOP=.3, END=.65, PRE=.35, CYC=1.55;
+const turn=(a,b,t)=>{const x=Math.atan2(a[1],a[0]);let d=Math.atan2(b[1],b[0])-x;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;const q=x+d*t;return[Math.cos(q),Math.sin(q)]};
+// What is shown t seconds after the press. o: {kind, face:'way'|'aim', end}
+function heroAt(o,d,t){const w=DIRS[d].w,go=2*cl(t/HOP);let f=FACE;
+ if(o.face==='way'){const back=o.back||.2;f=t<0?FACE:t<.3+.02?turn(FACE,w,ease(cl(t/.05))):turn(w,FACE,ease(cl((t-.32)/back)))}
+ const lift=(o.kind==='today'||o.kind==='leap')&&t>0&&t<HOP?.75*Math.sin(Math.PI*t/HOP):0;
+ return{at:[w[0]*go,w[1]*go],f,w,lift,pose:poseAt(o.kind,t),spent:t>=HOP&&t<END}}
+function draw(cv,o,d,t){
+ const g=cv.getContext('2d'),r=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+ if(cv.width!==Math.round(W*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
+ g.setTransform(r,0,0,r,0,0);
+ const S=o.scale?o.scale:W/(o.span||6.6),c=o.mid||[.35,.25],pr=q=>[W/2+(q[0]-c[0])*S,H*.56+((q[2]-c[1])*SP-q[1]*CP)*S];
+ g.fillStyle='#5d6165';g.fillRect(0,0,W,H);g.fillStyle='#70757a';
+ const e=Math.SQRT2;for(let i=-9;i<9;i++)for(let j=-9;j<9;j++){const u=(i+j)*e,v=(i-j)*e;if((i+j)%2!==0)continue;
+  // squares two metres wide, turned 45 degrees
+  const a=i*2,b=j*2,w=[[a,b],[a+2,b],[a+2,b+2],[a,b+2]].map(([x,z])=>pr([(x+z)/e,0,(z-x)/e]));g.beginPath();w.forEach((q,n)=>n?g.lineTo(...q):g.moveTo(...q));g.fill()}
+ const h=heroAt(o,d,t),foe=[FACE[0]*2.2,FACE[1]*2.2];
+ const sh=(at,l)=>{const q=pr([at[0]+.1,0,at[1]-.05]);g.fillStyle='rgba(0,0,0,'+(.34-.18*l)+')';g.beginPath();g.ellipse(q[0],q[1],.42*S,.3*S,0,0,7);g.fill()};
+ sh(foe,0);sh(h.at,h.lift);
+ // the pale copies, as they are today
+ if(!o.nocopies)for(let i=0;i<4;i++){const born=i*.075,age=t-born;if(age<0||age>.35)continue;const k=.42*(1-age/.35),at=[h.w[0]*i*.5,h.w[1]*i*.5],a=pr([at[0],.5,at[1]]),b=pr([at[0],1.3,at[1]]);
+  g.strokeStyle='rgba(169,202,245,'+k+')';g.lineCap='round';g.lineWidth=S*.95;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
+ const ps=(pose,f,w,at,l,col,k)=>parts(joints(pose,f,w,at,l),col).map(p=>({...p,c:k?dark(p.c,k):p.c}));
+ const all=[...ps(STAND,[-FACE[0],-FACE[1]],[1,0],foe,0,FOE,0),...ps(h.pose,h.f,h.w,h.at,h.lift,HERO,h.spent?(o.dim===undefined?.62:o.dim):0)];
+ const dep=p=>(p.a[2]+p.b[2])/2*CP+(p.a[1]+p.b[1])/2*SP;all.sort((a,b)=>dep(a)-dep(b));g.lineCap='round';
+ for(const pass of[1,0])for(const p of all){if(pass){g.strokeStyle='rgba(15,18,24,.55)';g.lineWidth=p.w*S+2.5}else{g.strokeStyle=p.c;g.lineWidth=p.w*S}
+  const a=pr(p.a),b=pr(p.b);g.beginPath();g.moveTo(...a);g.lineTo(b[0]+.01,b[1]);g.stroke()}
+}
+(function(){
+ let rate=.25,clock=0,last=0;const q=s=>[...document.querySelectorAll(s)],bs=q('[data-rate]');
+ const mark=()=>bs.forEach(b=>b.classList.toggle('on',+b.dataset.rate===rate));bs.forEach(b=>b.onclick=()=>{rate=+b.dataset.rate;mark()});mark();
+ const cvs=q('canvas').map(c=>({c,o:JSON.parse(c.dataset.o),still:c.dataset.t,d:+(c.dataset.d||0)}));
+ function tick(now){clock=(clock+Math.min(now-last,100)/1000*rate)%(CYC*3);last=now;const d=Math.floor(clock/CYC),t=clock-d*CYC-PRE;
+  for(const x of cvs)if(x.c.offsetParent)x.still!==undefined?draw(x.c,x.o,x.d,+x.still):draw(x.c,x.o,d,t);
+  q('.now').forEach(e=>e.textContent=DIRS[d].n+(t<0?'':t<HOP?' · dodging':t<END?' · spent':''));
+  requestAnimationFrame(tick)}
+ requestAnimationFrame(tick)})();
+</script>
+</div>
+</section>
+</div>
+<script>
+// Tabs: one panel on screen, the left and right arrow keys move between them, nothing persists.
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.ux-tabs > .ux-tab'));
+  if (!tabs.length) return;
+  var row = tabs[0].parentNode, wrap = row.parentNode;
+  function selected(){ return tabs.findIndex(function(t){ return t.getAttribute('aria-selected') === 'true'; }); }
+  // A faded edge on whichever side has tabs out of view.
+  function fade(){
+    wrap.classList.toggle('ux-more-left', row.scrollLeft > 1);
+    wrap.classList.toggle('ux-more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+  // Scrolls the row alone: scrollIntoView would move the page too.
+  function reveal(tab){
+    var t = tab.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (t.left < r.left) row.scrollLeft -= r.left - t.left + 16;
+    else if (t.right > r.right) row.scrollLeft += t.right - r.right + 16;
+    fade();
+  }
+  function select(i){
+    tabs.forEach(function(t, n){
+      t.setAttribute('aria-selected', n === i ? 'true' : 'false');
+      t.tabIndex = n === i ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = n !== i;
+    });
+    reveal(tabs[i]);
+  }
+  tabs.forEach(function(t, i){ t.addEventListener('click', function(){ select(i); }); });
+  document.addEventListener('keydown', function(e){
+    var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // A control a drawing carries (a field, a button, a slider) keeps its own arrows.
+    if (e.target.closest && e.target.closest('.ux-draw')) return;
+    e.preventDefault();
+    var focused = tabs.indexOf(document.activeElement) >= 0;
+    var i = (selected() + step + tabs.length) % tabs.length;
+    select(i);
+    if (focused) tabs[i].focus({preventScroll: true});
+  });
+  row.addEventListener('scroll', fade);
+  window.addEventListener('resize', fade);
+  window.addEventListener('load', function(){ reveal(tabs[selected()]); });
+  reveal(tabs[selected()]);
+})();
+</script></body></html>
