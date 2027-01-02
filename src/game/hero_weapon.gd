@@ -53,13 +53,16 @@ func leave_trail() -> void:
 
 ## Upright in front: the parry. The trail of a strike [param since] seconds ago goes on fading.
 func show_guard(since: float) -> void:
+	_fade_trail(since)
+	if grip != null:
+		_reach_out(GUARD_SIZE.y)
+		return
 	var degrees: float = _block_from if _since_block < BLOCK_TURN else 0.0
 	var turn: Basis = Basis(Vector3.UP, -deg_to_rad(degrees))
 	_blade_mesh.size = GUARD_SIZE
 	blade.transform = Transform3D(
 		turn, turn * Vector3(0.0, 0.0, -GUARD_OUT) + Vector3.UP * GUARD_HEIGHT
 	)
-	_fade_trail(since)
 
 
 func _paint_blade() -> void:
