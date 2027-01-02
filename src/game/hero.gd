@@ -11,6 +11,8 @@ const BODY_COLOR: Color = Color(0.25, 0.5, 0.8)
 const NOSE_COLOR: Color = Color(0.9, 0.9, 0.95)
 ## The body while a fumble holds the hero.
 const FUMBLE_COLOR: Color = Color(0.9, 0.6, 0.2)
+## How far a fumble turns a person towards that colour, where a plain shape takes it whole.
+const FUMBLE_WASH: float = 0.6
 ## Share of the speed kept while winding up or recovering, the combat prototype's [D81].
 const ATTACK_SPEED_SHARE: float = 0.35
 ## The body in the moment after a hop: this far towards this colour, and this much wider and lower.
@@ -43,6 +45,13 @@ const NO_DIRECTION: float = 0.1
 var definition: CombatantDefinition
 ## What falls: the meshes and the weapon hang under it, its origin at the foot.
 var body: Node3D
+## The listed mesh the hero is shown as, and where the choice and the list are read. Set before it
+## enters the tree, and decided once. With none, or none chosen, its plain shape stands in.
+var shown_as: StringName = &""
+var studio_folder: String = Prop.STUDIO_FOLDER
+var list_folder: String = MeshList.FOLDER
+## The person it is shown as, or null.
+var figure: PersonFigure
 ## The hero as the rules core knows it.
 var combatant: Combatant
 ## The camera's turn around the up axis, in radians: walking is relative to the screen. Set
@@ -75,6 +84,8 @@ var _dodge_pressed: bool = false
 var _dodge_waiting: bool = false
 var _body_material: StandardMaterial3D
 var _body_mesh: CapsuleMesh
+## The plain shape, which is hidden while a person is shown and still carries its colour.
+var _stand_ins: Array[MeshInstance3D] = []
 ## The way of the hop under way, how far it has gone, and how far at the last copy left.
 var _hop_way: Vector3 = Vector3.ZERO
 var _hopped: float = 0.0
@@ -246,6 +257,8 @@ func _physics_process(delta: float) -> void:
 		_walk(direction * SPEED * _speed_share() * delta)
 	# What was covered, not what was asked: less than full speed at a wall, or next to nothing.
 	velocity = (position - from) / delta
+	if figure != null:
+		figure.show_speed(0.0 if guard.state == Guard.State.HOP else velocity.length())
 	# Without the window the hero keeps its facing.
 	if _focused:
 		_turn(direction.normalized())
@@ -424,6 +437,8 @@ func _paint() -> void:
 	if spent:
 		base = base.lerp(SPENT_COLOR, SPENT_SHARE)
 	_body_material.albedo_color = base.lerp(Color.WHITE, _flash_left / FLASH)
+	if figure != null:
+		_paint_figure(spent)
 	# A fallen body's basis is the topple's.
 	if is_beaten():
 		return
@@ -536,6 +551,19 @@ func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 		_dodge_waiting = false
 
 
+## The person takes the colours the plain shape tells: a fumble, a spent guard and a blow taken.
+func _paint_figure(spent: bool) -> void:
+	var wash: Color = Color(Color.WHITE, 0.0)
+	if _swing.state == Swing.State.FUMBLE:
+		wash = Color(FUMBLE_COLOR, FUMBLE_WASH)
+	elif spent:
+		wash = Color(SPENT_COLOR, SPENT_SHARE)
+	var white: float = _flash_left / FLASH
+	figure.tint(Color(Color(wash, 1.0).lerp(Color.WHITE, white), lerpf(wash.a, 1.0, white)))
+	if is_beaten():
+		figure.show_speed(0.0)
+
+
 func _build_body() -> void:
 	var capsule: CapsuleMesh = CapsuleMesh.new()
 	capsule.radius = RADIUS
@@ -554,6 +582,14 @@ func _build_body() -> void:
 	collision.shape = shape
 	collision.position.y = HEIGHT / 2.0
 	add_child(collision)
+	if shown_as == &"":
+		return
+	figure = PersonFigure.chosen(shown_as, studio_folder, list_folder)
+	if figure == null:
+		return
+	body.add_child(figure)
+	for plain: MeshInstance3D in _stand_ins:
+		plain.visible = false
 
 
 func _add_mesh(mesh: PrimitiveMesh, color_of: Color, at: Vector3) -> StandardMaterial3D:
@@ -564,4 +600,5 @@ func _add_mesh(mesh: PrimitiveMesh, color_of: Color, at: Vector3) -> StandardMat
 	instance.mesh = mesh
 	instance.position = at
 	body.add_child(instance)
+	_stand_ins.append(instance)
 	return material

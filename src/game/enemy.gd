@@ -21,6 +21,10 @@ var health_bar: HealthBar
 var ring_radius: float = LockMark.RADIUS
 ## The materials of its own colour, set by the subclass.
 var skin: Array[StandardMaterial3D] = []
+## The person it is shown as, or null while its plain shape stands in.
+var figure: PersonFigure
+## The plain shape, which is hidden while a person is shown and still carries its colour.
+var stand_ins: Array[MeshInstance3D] = []
 
 var _flash_left: float = 0.0
 ## Seconds since the blow that beat it, or -1 while it stands.
@@ -47,6 +51,22 @@ func _ready() -> void:
 	for mesh: PrimitiveMesh in _solids().map(_mesh_of):
 		var material: StandardMaterial3D = mesh.material
 		_colors[material] = material.albedo_color
+
+
+## Shows it as the person Content Studio has chosen for the listed mesh [param listed], and as its
+## plain shape while none is chosen or the choice cannot be shown. Called before it enters the
+## tree, and decided once.
+func show_as(
+	listed: StringName,
+	studio_folder: String = Prop.STUDIO_FOLDER,
+	list_folder: String = MeshList.FOLDER
+) -> void:
+	figure = PersonFigure.chosen(listed, studio_folder, list_folder)
+	if figure == null:
+		return
+	body.add_child(figure)
+	for shape: MeshInstance3D in stand_ins:
+		shape.visible = false
 
 
 ## Out of the fight from the moment it falls.
@@ -105,6 +125,12 @@ func _color_of(_material: StandardMaterial3D, built: Color) -> Color:
 	return built
 
 
+## The colour laid over the person it is shown as when nothing flashes it, as far as its alpha
+## says: what [method _color_of] tells on the plain shape.
+func _wash() -> Color:
+	return Color(Color.WHITE, 0.0)
+
+
 func _paint(white: float, alpha: float) -> void:
 	for material: StandardMaterial3D in _colors:
 		var color: Color = _color_of(material, _colors[material])
@@ -112,6 +138,10 @@ func _paint(white: float, alpha: float) -> void:
 			color = color.lerp(Color.WHITE, white)
 		color.a = alpha
 		material.albedo_color = color
+	if figure != null:
+		var wash: Color = _wash()
+		figure.tint(Color(Color(wash, 1.0).lerp(Color.WHITE, white), lerpf(wash.a, 1.0, white)))
+		figure.fade(alpha)
 
 
 func _set_fading(fading: bool) -> void:

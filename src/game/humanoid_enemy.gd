@@ -45,6 +45,15 @@ func _color_of(material: StandardMaterial3D, built: Color) -> Color:
 	return built
 
 
+func _wash() -> Color:
+	match behaviour.state:
+		EnemyBehaviour.State.FUMBLE:
+			return Color(Hero.FUMBLE_COLOR, Hero.FUMBLE_WASH)
+		EnemyBehaviour.State.WINDUP:
+			return Color(Color.WHITE, PALE)
+	return super()
+
+
 ## The blow lands along the way it faced when the warning began. Outside it nothing is rolled.
 func _strike() -> void:
 	if prey.is_beaten():

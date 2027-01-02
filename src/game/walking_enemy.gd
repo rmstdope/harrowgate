@@ -83,10 +83,31 @@ func stand_again() -> void:
 	_side = 0.0
 	position = home
 	rotation.y = home_yaw
+	# Again, now that what it was doing is forgotten: a warning's colour must not stay.
+	_paint(0.0, 1.0)
 
 
 func _physics_process(delta: float) -> void:
-	super(delta)
+	var from: Vector3 = position
+	_live(delta)
+	if figure != null:
+		figure.show_speed(_walked(from, delta))
+
+
+## Metres a second it has walked of its own will since it was at [param from], [param delta]
+## seconds ago. Being pushed is not walking.
+func _walked(from: Vector3, delta: float) -> float:
+	var walks: bool = (
+		behaviour.state == EnemyBehaviour.State.COMING
+		or behaviour.state == EnemyBehaviour.State.RETURNING
+	)
+	if is_beaten() or not walks or delta <= 0.0:
+		return 0.0
+	return position.distance_to(from) / delta
+
+
+func _live(delta: float) -> void:
+	super._physics_process(delta)
 	if is_beaten() and not _last_blow:
 		_end_blow()
 		return
@@ -226,4 +247,5 @@ func _add_mesh(mesh: PrimitiveMesh, color_of: Color, at: Vector3) -> StandardMat
 	instance.mesh = mesh
 	instance.position = at
 	body.add_child(instance)
+	stand_ins.append(instance)
 	return material

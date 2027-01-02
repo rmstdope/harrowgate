@@ -37,6 +37,10 @@ const PROP_ID: StringName = &"placeholder_barrel"
 const PROP_AT: Vector2 = Vector2(-2.5, -2.5)
 ## The listed person who walks a round of their own, to the left of the barrel.
 const BYSTANDER_ID: StringName = &"placeholder_person"
+## The listed meshes the fighters are shown as, each a plain shape until one is chosen.
+const HERO_MESH: StringName = &"placeholder_mage"
+const HUMANOID_MESH: StringName = &"placeholder_scout"
+const MONSTER_MESH: StringName = &"placeholder_brute"
 ## Where the humanoid enemy and the monster stand, as x and z.
 const HUMANOID_AT: Vector2 = Vector2(9.0, -4.0)
 const MONSTER_AT: Vector2 = Vector2(-7.0, 8.0)
@@ -103,6 +107,7 @@ func _ready() -> void:
 
 	hero = Hero.new(HERO, Dice.new(randi()))
 	hero.name = "Hero"
+	hero.shown_as = HERO_MESH
 	hero.screen_yaw = camera.rotation.y
 	add_child(hero)
 	camera.follow(hero)
@@ -198,8 +203,11 @@ func _track_bystander() -> void:
 
 
 func _build_enemies() -> void:
-	_add_enemy(HumanoidEnemy.new(HUMANOID), HUMANOID_AT)
+	var humanoid: HumanoidEnemy = HumanoidEnemy.new(HUMANOID)
+	humanoid.show_as(HUMANOID_MESH)
+	_add_enemy(humanoid, HUMANOID_AT)
 	var monster: Monster = Monster.new(MONSTER)
+	monster.show_as(MONSTER_MESH)
 	monster.mark.floor_half = HALF_FLOOR
 	_add_enemy(monster, MONSTER_AT)
 

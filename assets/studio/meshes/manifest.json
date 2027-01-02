@@ -4,8 +4,28 @@
   "kind": "prop",
   "height": 0.9
  },
+ "placeholder-brute": {
+  "file": "placeholder-brute.glb",
+  "kind": "humanoid",
+  "height": 2.5
+ },
+ "placeholder-crate": {
+  "file": "placeholder-crate.glb",
+  "kind": "prop",
+  "height": 0.8
+ },
+ "placeholder-mage": {
+  "file": "placeholder-mage.glb",
+  "kind": "humanoid",
+  "height": 1.8
+ },
  "placeholder-person": {
   "file": "placeholder-person.glb",
+  "kind": "humanoid",
+  "height": 1.8
+ },
+ "placeholder-scout": {
+  "file": "placeholder-scout.glb",
   "kind": "humanoid",
   "height": 1.8
  }
