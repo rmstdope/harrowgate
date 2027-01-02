@@ -15,9 +15,9 @@ const BEHIND: float = 0.76
 const STRAIGHT: float = 0.995
 ## How far each foot is to its own side, in the same shares.
 const APART: float = 0.08
-## Degrees each bone of the back bends forward, and each of the neck and head back again.
-const BACK: Array[String] = ["Spine", "Chest", "UpperChest"]
-const BACK_BEND: float = 20.0
+## Degrees each bone of the back bends forward, most of them low down so that the whole back leans
+## about 60, and each of the neck and head back again.
+const BACK: Dictionary[String, float] = {"Spine": 44.0, "Chest": 10.0, "UpperChest": 6.0}
 const HEAD: Array[String] = ["Neck", "Head"]
 const HEAD_LIFT: float = 28.0
 const LIMBS: Array[String] = [
@@ -94,7 +94,7 @@ func apply(to_figure: Transform3D, way: Vector3, lead_right: bool, depth: float)
 	var under: Vector3 = to_figure * from
 	_lower(hips, _from_figure * under.lerp(Vector3(under.x, standing * LOW, under.z), depth))
 	for bone: String in BACK:
-		_tip(bone, -BACK_BEND * depth)
+		_tip(bone, -BACK[bone] * depth)
 	for bone: String in HEAD:
 		_tip(bone, HEAD_LIFT * depth)
 

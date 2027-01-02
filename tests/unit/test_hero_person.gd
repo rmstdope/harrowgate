@@ -120,21 +120,98 @@ func test_it_rises_without_a_stop_and_stands_as_the_dark_goes() -> void:
 	var stood: float = _at("Hips").y
 	Play.space(true)
 	await _until(func() -> bool: return hero.guard.state == Guard.State.SPENT)
+	await wait_process_frames(1)
+	Play.space(false)
+	var low: float = _at("Hips").y
+	assert_lt(low, 0.45)
+
+	# Evenly: about as far up as the moment is gone, neither staying down nor up at once.
+	var last: float = low
+	for share: float in [0.33, 0.5, 0.67, 0.85]:
+		var since: float = Guard.HOP_TIME + Guard.SPENT_TIME * share
+		await _until(func() -> bool: return hero.guard.since_hop >= since - 0.001)
+		await wait_process_frames(1)
+		var gone: float = (hero.guard.since_hop - Guard.HOP_TIME) / Guard.SPENT_TIME
+		var up: float = (_at("Hips").y - low) / (stood - low)
+		assert_almost_eq(up, gone, 0.17, "at %.2f of the moment" % gone)
+		assert_gt(_at("Hips").y, last, "still rising at %.2f" % gone)
+		last = _at("Hips").y
+
+	await _until(func() -> bool: return hero.guard.state == Guard.State.DOWN)
+	await wait_process_frames(1)
+	assert_almost_eq(_at("Hips").y, stood, 0.05)
+
+
+func test_walking_while_spent_it_rises_all_the_same() -> void:
+	await wait_physics_frames(3)
+	var stood: float = _at("Hips").y
+	Play.space(true)
+	await _until(func() -> bool: return hero.guard.state == Guard.State.SPENT)
 	Play.space(false)
 	Play.key(KEY_D, true)
+	await _until(func() -> bool: return hero.guard.state == Guard.State.DOWN)
+	await wait_process_frames(1)
 
-	var heights: Array[float] = []
-	while hero.guard.state == Guard.State.SPENT:
-		await get_tree().process_frame
-		await get_tree().physics_frame
-		heights.append(_at("Hips").y)
+	assert_eq(_movement(), PersonFigure.WALK)
+	assert_almost_eq(_at("Hips").y, stood, 0.1)
 
-	assert_gt(heights.size(), 15)
-	assert_lt(heights[0], 0.5)
-	# Up to the walk's own bob, which comes in as it stands.
-	for tick: int in heights.size() - 1:
-		assert_between(heights[tick + 1] - heights[tick], -0.03, 0.09, "tick %d" % tick)
-	assert_almost_eq(heights[-1], stood, 0.1)
+
+func test_it_slides_forwards_too() -> void:
+	Play.key(KEY_S, true)
+	await wait_physics_frames(3)
+	await _slide_down()
+
+	_assert_reaching(hero.facing, hero.facing)
+
+
+func test_the_aim_turned_during_a_slide_turns_the_hero_and_not_the_legs() -> void:
+	var aim: Vector3 = hero.facing
+	var way: Vector3 = -aim
+	await _slide_down()
+	var lead: float = (_at("LeftFoot") - _at("Hips")).dot(way)
+
+	# A quarter turn, which would put the other leg ahead were it chosen again.
+	var turned: Vector3 = aim.rotated(Vector3.UP, PI / 2.0)
+	_point_at(hero.position + turned * 3.0)
+	await wait_physics_frames(3)
+	await wait_process_frames(1)
+
+	assert_eq(hero.guard.state, Guard.State.HOP)
+	assert_gt(hero.facing.dot(turned), 0.9)
+	var blade: Vector3 = -hero.weapon.blade.global_basis.z.normalized()
+	assert_gt(blade.dot(hero.facing), 0.8, "the weapon with the aim")
+	var feet: Vector3 = _at("LeftFoot") - _at("RightFoot")
+	assert_gt(absf(feet.dot(way)), 0.6, "the legs along the way still")
+	assert_eq(signf((_at("LeftFoot") - _at("Hips")).dot(way)), signf(lead), "the same leg ahead")
+
+
+func test_a_parry_held_comes_down_for_the_slide_and_goes_up_after() -> void:
+	Play.right_click(true)
+	await wait_physics_frames(3)
+	await _slide_down()
+	assert_false(hero.is_parrying())
+	assert_lt(_at("RightHand").y, 0.8)
+
+	await _until(func() -> bool: return hero.is_parrying())
+	await wait_physics_frames(8)
+	await wait_process_frames(1)
+	assert_gt(_at("RightHand").y, 1.0)
+	Play.right_click(false)
+
+
+func test_a_dodge_pressed_during_a_sweep_slides_after_it() -> void:
+	await _strike()
+	var stood: float = _at("Hips").y
+	Play.space(true)
+	await wait_physics_frames(2)
+	Play.space(false)
+	await wait_process_frames(1)
+	assert_almost_eq(_at("Hips").y, stood, 0.1, "the sweep is finished first")
+
+	await _until(func() -> bool: return hero.guard.state == Guard.State.HOP)
+	await wait_physics_frames(6)
+	await wait_process_frames(1)
+	assert_lt(_at("Hips").y, 0.45)
 
 
 func test_stopped_by_a_wall_it_stays_down() -> void:
