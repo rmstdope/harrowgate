@@ -33,8 +33,9 @@ end of `prototypes/asset-pipeline-trial.md`. It did not answer these:
 - Whether the sheets the mesh model lays on the ground can be taken out: they leave a lip under
   a table's feet and a skirt round a chest (`prototypes/asset-pipeline-proving.md`, step 5).
 - Whether a prop still reads at 1,500 triangles [D98]: the five test props were made at 3,000.
-- Whether the free tier of the animation library is enough. It has no parry and no shield
-  animation, which the held parry needs [D82].
+- Whether the free tier of the animation library is enough. It has no shield animation; the
+  parry it also lacks is posed in code (`src/game/parry_pose.gd`), with both hands on the weapon,
+  so a hero who carries a shield will need another.
 - Which MIT background remover to use when a concept image does not come on plain white.
 
 ## Drafting work, for Henrik to edit

@@ -1,0 +1,199 @@
+extends "res://tests/unit/support/defence_test.gd"
+## The hero shown as a person, with the parry up: the weapon across the body in both hands, and
+## the upper body rocking back from a blow it stops [hg-rve].
+
+const PERSON: StringName = &"placeholder_person"
+const CHOSEN := "res://tests/unit/support/person_choice"
+
+
+func test_both_hands_are_in_front_of_the_chest_the_free_one_a_little_higher() -> void:
+	await _guard()
+
+	var chest: Vector3 = _at("UpperChest")
+	var left: Vector3 = _at("LeftHand")
+	var right: Vector3 = _at("RightHand")
+	var shoulders: float = _at("LeftUpperArm").distance_to(_at("RightUpperArm"))
+	for hand: Vector3 in [left, right]:
+		assert_gt((hand - chest).dot(hero.facing), 0.15, "in front")
+		assert_between(hand.y, _at("Hips").y + 0.1, _at("Head").y - 0.1, "at the chest")
+	assert_between(left.distance_to(right), shoulders * 0.9, shoulders * 1.4)
+	assert_between(left.y - right.y, 0.02, 0.15, "the left one slightly higher")
+	var aside: Vector3 = hero.global_basis.x
+	for side: String in ["Left", "Right"]:
+		var out: float = absf((_at(side + "LowerArm") - chest).dot(aside))
+		var shoulder: float = absf((_at(side + "UpperArm") - chest).dot(aside))
+		assert_gt(out, shoulder, "%s: the elbow out to its side" % side)
+
+
+func test_the_weapon_lies_through_both_hands_and_out_past_them() -> void:
+	var ready: float = _length()
+	await _guard()
+
+	var ends: Array[Vector3] = _ends()
+	var line: Vector3 = (ends[1] - ends[0]).normalized()
+	assert_gt(absf(line.dot(hero.global_basis.x)), 0.9, "across")
+	assert_lt(absf(line.y), 0.25, "close to level")
+	for side: String in ["Left", "Right"]:
+		var hand: Vector3 = _at(side + "Hand")
+		var along: float = (hand - ends[0]).dot(line)
+		assert_between(along, 0.15, _length() - 0.15, "%s: it sticks out past the hand" % side)
+		assert_lt(hand.distance_to(ends[0] + line * along), 0.06, "%s: on the weapon" % side)
+	assert_almost_eq(_length(), ready, 0.001, "it does not grow")
+
+
+func test_it_faces_the_way_the_hero_faces_while_the_legs_walk() -> void:
+	Play.key(KEY_D, true)
+	await _guard()
+	var feet: Vector3 = _at("LeftFoot") - _at("RightFoot")
+	await wait_physics_frames(8)
+	await wait_process_frames(1)
+
+	assert_eq(hero.figure.player.current_animation, PersonFigure.WALK)
+	assert_gt((_at("LeftFoot") - _at("RightFoot")).distance_to(feet), 0.05, "the legs walk")
+	var chest: Vector3 = _at("LeftUpperArm") - _at("RightUpperArm")
+	assert_lt(absf(chest.normalized().dot(hero.facing)), 0.1, "the chest to the front")
+	assert_gt((_at("LeftHand") - _at("UpperChest")).dot(hero.facing), 0.15, "the guard stays")
+
+
+func test_it_is_up_and_down_in_under_a_tenth_of_a_second() -> void:
+	await wait_physics_frames(3)
+	Play.right_click(true)
+	await wait_physics_frames(2)
+	hero.figure._process(0.09)
+	assert_eq(hero.figure.guard_share(), 1.0, "up")
+
+	Play.right_click(false)
+	await wait_physics_frames(2)
+	hero.figure._process(0.09)
+	assert_eq(hero.figure.guard_share(), 0.0, "down")
+
+
+func test_a_blow_stopped_from_the_front_rocks_it_straight_back_and_the_feet_stay() -> void:
+	await _guard()
+	var neck: Vector3 = _at("Neck")
+	var hand: Vector3 = _at("RightHand") - _at("UpperChest")
+	var feet: Array[Vector3] = [_at("LeftFoot"), _at("RightFoot")]
+
+	await _stopped(front)
+
+	var moved: Vector3 = _at("Neck") - neck
+	assert_between(-moved.dot(hero.facing), 0.14, 0.28, "back by about 0.2 metres")
+	assert_between(-moved.y, 0.02, 0.15, "and down a little")
+	assert_lt(absf(moved.dot(hero.global_basis.x)), 0.04, "straight")
+	var now: Vector3 = _at("RightHand") - _at("UpperChest")
+	assert_lt(now.dot(hero.facing), hand.dot(hero.facing) - 0.05, "the arms in to the chest")
+	assert_lt(_at("LeftFoot").distance_to(feet[0]), 0.04, "the left foot")
+	assert_lt(_at("RightFoot").distance_to(feet[1]), 0.04, "the right foot")
+
+	await _until(func() -> bool: return hero.recoil.amount() == 0.0)
+	await wait_physics_frames(2)
+	assert_almost_eq(_at("Neck"), neck, Vector3.ONE * 0.03, "in the stance again")
+
+
+func test_a_blow_stopped_from_the_side_sends_it_away_and_turns_it_towards_it() -> void:
+	await _guard()
+	var neck: Vector3 = _at("Neck")
+	var right: Vector3 = hero.global_basis.x
+
+	await _stopped(right * 2.0)
+
+	assert_between((_at("Neck") - neck).dot(-right), 0.12, 0.28)
+	var chest: Vector3 = _at("RightUpperArm") - _at("LeftUpperArm")
+	var turned: float = rad_to_deg(chest.normalized().signed_angle_to(right, Vector3.UP))
+	assert_between(absf(turned), 40.0, 68.0, "a little over half of the way")
+	assert_lt(chest.dot(hero.facing), 0.0, "towards the blow, not from it")
+
+
+func test_let_go_while_rocking_it_goes_smoothly_back() -> void:
+	await wait_physics_frames(3)
+	var stood: Vector3 = _at("Neck")
+	await _guard()
+	await _stopped(front)
+	Play.right_click(false)
+	var last: Vector3 = _at("Neck")
+	var longest: float = 0.0
+	for tick: int in 30:
+		await get_tree().process_frame
+		await get_tree().process_frame
+		longest = maxf(longest, _at("Neck").distance_to(last))
+		last = _at("Neck")
+	await wait_seconds(0.3)
+
+	assert_false(hero.is_parrying())
+	assert_lt(longest, 0.12, "no jump")
+	assert_almost_eq(_at("Neck"), stood, Vector3.ONE * 0.05)
+
+
+func test_a_weapon_worn_out_by_the_blow_still_rocks_it() -> void:
+	await _guard()
+	var neck: Vector3 = _at("Neck")
+	hero.combatant.weapon.durability = 1
+
+	await _stopped(front)
+
+	assert_false(hero.is_parrying())
+	assert_gt((neck - _at("Neck")).dot(hero.facing), 0.1)
+
+
+func test_a_failed_parry_leaves_the_stance_still() -> void:
+	await _guard()
+	var neck: Vector3 = _at("Neck")
+	var hand: Vector3 = _at("RightHand")
+	dice.load_faces(FAILS)
+	_blow(front)
+	await wait_physics_frames(4)
+	await wait_process_frames(1)
+
+	assert_true(hero.is_parrying())
+	assert_almost_eq(_at("Neck"), neck, Vector3.ONE * 0.02)
+	assert_almost_eq(_at("RightHand"), hand, Vector3.ONE * 0.02)
+
+
+func test_started_over_while_rocking_nothing_is_left_of_it() -> void:
+	await _guard()
+	await _stopped(front)
+	Play.right_click(false)
+	hero.start_over(Vector3.ZERO)
+	await wait_physics_frames(1)
+
+	assert_eq(hero.recoil.amount(), 0.0)
+
+
+func _guard() -> void:
+	Play.right_click(true)
+	# By the figure's own clock, which runs behind the physics one after a slow frame.
+	await _until(func() -> bool: return hero.figure.guard_share() == 1.0)
+	await wait_process_frames(1)
+
+
+## A blow from [param from] that the parry stops, and on until it is rocked right back.
+func _stopped(from: Vector3) -> void:
+	dice.load_faces(STOPS)
+	_blow(from)
+	await _until(func() -> bool: return hero.recoil.amount() > 0.99)
+	await wait_process_frames(1)
+
+
+func _length() -> float:
+	return (hero.weapon.blade.mesh as BoxMesh).size.z
+
+
+## The two ends of the weapon, in the world.
+func _ends() -> Array[Vector3]:
+	var blade: MeshInstance3D = hero.weapon.blade
+	# The hand it hangs on is moved at the end of the frame. Here, now.
+	(hero.figure.grip.get_parent() as BoneAttachment3D).on_skeleton_update()
+	var half: Vector3 = blade.global_basis.z.normalized() * _length() / 2.0
+	return [blade.global_position + half, blade.global_position - half]
+
+
+## Where a bone of its person is in the world.
+func _at(bone: String) -> Vector3:
+	var skeleton: Skeleton3D = hero.figure.find_child("GeneralSkeleton", true, false)
+	var pose: Transform3D = skeleton.get_bone_global_pose(skeleton.find_bone(bone))
+	return skeleton.global_transform * pose.origin
+
+
+func _prepare_hero() -> void:
+	hero.shown_as = PERSON
+	hero.studio_folder = CHOSEN

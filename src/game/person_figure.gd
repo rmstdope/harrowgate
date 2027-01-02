@@ -10,12 +10,10 @@ const WALK: StringName = &"Walk"
 ## The bones the game relies on, by the names the bone map gives them.
 const BONES: PackedStringArray = ["Hips", "LeftFoot", "RightFoot", "RightHand"]
 ## The shared movement of a blow, the seconds into it at which the weapon is raised and at which
-## it is down in front, and the movement whose start is the guard: an arm held out in front.
+## it is down in front.
 const BLOW: StringName = &"Sword_Attack"
 const RAISED: float = 0.33
 const DOWN: float = 0.5
-const GUARD: StringName = &"Pistol_Aim_Neutral"
-const GUARD_AT: float = 0.1
 ## The bones a blow or a guard moves: the arms, and the body above the hips. The legs go on
 ## standing or walking.
 const ARMS: PackedStringArray = [
@@ -67,6 +65,8 @@ var arms: StringName = &""
 var arms_at: float = 0.0
 ## The posture laid over the movement it is in, or null.
 var pose: BodyPose
+## The parry is held up, in the guard across the body.
+var guarding: bool = false
 
 var _skeleton: Skeleton3D
 var _posing: PosedBody
@@ -104,6 +104,13 @@ var _arm_tracks: Dictionary[StringName, Dictionary] = {}
 ## space, and which leg reaches that way.
 var _slide: SlidePose
 var _writes: BoneWrites
+## The guard, how far the arms have gone into it, and the rock of a stopped blow: how far, which
+## way in the figure's space, and the turn about the up axis.
+var _parry: ParryPose
+var _guard_share: float = 0.0
+var _rocked: float = 0.0
+var _rock_away: Vector3 = Vector3.ZERO
+var _rock_turn: float = 0.0
 var _slide_depth: float = 0.0
 var _slide_way: Vector3 = Vector3.FORWARD
 var _slide_right: bool = false
@@ -165,6 +172,7 @@ func _ready() -> void:
 	_find_soles()
 	_writes = BoneWrites.new(_skeleton)
 	_slide = SlidePose.new(_skeleton, _writes)
+	_parry = ParryPose.new(_skeleton, _writes)
 	_posing = PosedBody.new(_skeleton, _to_figure, _writes)
 	# The movements are made for another body, and point the toes into the floor or leave the
 	# shoes above it.
@@ -178,6 +186,7 @@ func _process(delta: float) -> void:
 	var towards: float = 0.0 if arms == &"" else 1.0
 	_arms_share = move_toward(_arms_share, towards, delta / ARMS_BLEND)
 	_arms_over = move_toward(_arms_over, 1.0, delta / ARMS_BLEND)
+	_guard_share = move_toward(_guard_share, 1.0 if guarding else 0.0, delta / ARMS_BLEND)
 
 
 ## How many points of the skin of the left boot (0) or the right (1) are looked at every frame.
@@ -204,14 +213,29 @@ func strike(since: float) -> void:
 	_hold_arms(BLOW, lerpf(RAISED, DOWN, clampf(since / HeldWeapon.SWEEP, 0.0, 1.0)))
 
 
-## An arm held out in front: the parry.
+## The weapon across the body in both hands: the parry.
 func guard() -> void:
-	_hold_arms(GUARD, GUARD_AT)
+	arms = &""
+	guarding = true
+
+
+## How far the arms have gone into the guard, from 0 to 1.
+func guard_share() -> float:
+	return _guard_share
+
+
+## Rocks the upper body [param amount] of the way, from 0 to 1, swayed [param away] (level, in the
+## figure's space, as long as it is swayed) and turned [param turn] radians about the up axis.
+func rock(amount: float, away: Vector3, turn: float) -> void:
+	_rocked = amount
+	_rock_away = away
+	_rock_turn = turn
 
 
 ## The arms go back to standing or walking.
 func free_arms() -> void:
 	arms = &""
+	guarding = false
 
 
 ## Ducks and slides along [param way], level and in the figure's space, [param depth] of the way
@@ -321,7 +345,7 @@ static func _clips() -> AnimationLibrary:
 	root.free()
 	if clips == null:
 		return null
-	for needed: StringName in [STAND, WALK, BLOW, GUARD]:
+	for needed: StringName in [STAND, WALK, BLOW]:
 		if not clips.has_animation(needed):
 			return null
 	return clips
@@ -385,6 +409,7 @@ func _hold_arms(clip: StringName, at: float) -> void:
 		_arms_were = _arms_clip
 		_arms_were_at = arms_at
 		_arms_over = 0.0
+	guarding = false
 	arms = clip
 	arms_at = at
 	_arms_clip = clip
@@ -403,10 +428,12 @@ func _add_grip() -> void:
 
 
 ## The movement has been laid on the skeleton: what was written over the last one goes back, then
-## the arms, the slide or the posture, and the feet.
+## the arms, the parry, the slide or the posture, and the feet.
 func _posed() -> void:
 	_writes.put_back()
 	_move_arms()
+	if _guard_share > 0.0 or _rocked > 0.0:
+		_parry.apply(_to_figure, _guard_share, _rocked, _rock_away, _rock_turn)
 	if _slide_depth > 0.0:
 		_slide.apply(_to_figure, _slide_way, _slide_right, _slide_depth)
 	_posing.lay(pose)

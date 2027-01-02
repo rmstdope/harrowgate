@@ -40,7 +40,7 @@ func test_the_strike_brings_the_hand_down_in_front() -> void:
 	assert_lt(down.z, raised.z - 0.3, "forward is -Z")
 
 
-func test_the_guard_holds_the_hand_out_in_front() -> void:
+func test_the_guard_holds_the_hand_in_front() -> void:
 	var figure: PersonFigure = _figure()
 
 	figure.guard()
@@ -116,8 +116,10 @@ func test_a_weapon_held_in_a_grip_reaches_out_from_it_as_long_as_it_is_posed() -
 	assert_eq(weapon.blade.transform, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -length / 2.0)))
 
 	weapon.show_guard(INF)
-	assert_almost_eq((weapon.blade.mesh as BoxMesh).size.z, HeroWeapon.GUARD_SIZE.y, 0.001)
+	assert_almost_eq((weapon.blade.mesh as BoxMesh).size.z, length, 0.001, "no longer in the guard")
 	assert_eq(weapon.blade.basis, Basis.IDENTITY)
+	var behind: float = weapon.blade.position.z + length / 2.0
+	assert_almost_eq(behind, HeroWeapon.GUARD_TAIL, 0.001, "out past the hand")
 
 
 func test_the_hero_s_weapon_is_in_its_person_s_hand() -> void:
@@ -131,11 +133,11 @@ func test_the_hero_guards_while_parry_is_held_and_lets_go_with_it() -> void:
 
 	Play.right_click(true)
 	await wait_physics_frames(3)
-	assert_eq(hero.figure.arms, PersonFigure.GUARD)
+	assert_true(hero.figure.guarding)
 
 	Play.right_click(false)
 	await wait_physics_frames(3)
-	assert_eq(hero.figure.arms, &"")
+	assert_false(hero.figure.guarding)
 
 
 func test_the_hero_draws_back_and_strikes_with_its_swing() -> void:

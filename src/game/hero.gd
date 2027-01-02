@@ -33,6 +33,8 @@ const HOP_ALONG: float = 0.1
 const SLIDE_DOWN_TIME: float = 0.07
 ## Degrees to either side of the front that the parry covers.
 const PARRY_HALF_ARC: float = 90.0
+## The height of the plain shape at which it sways as far as the upper body does.
+const SWAY_AT: float = 1.4
 ## How far from the hero's middle, and how high, the spark of a stopped hit is.
 const SPARK_OUT: float = 0.95
 const SPARK_HEIGHT: float = 1.25
@@ -73,6 +75,8 @@ var mark: LockMark
 var weapon: HeroWeapon
 ## The timing of the parry and the dodge.
 var guard: Guard = Guard.new()
+## The rock of the upper body after a blow the parry stopped.
+var recoil: Recoil = Recoil.new()
 ## Seconds since it was last said that the weapon is worn out, or INF.
 var since_worn_out: float = INF
 
@@ -89,6 +93,7 @@ var _body_material: StandardMaterial3D
 var _body_mesh: CapsuleMesh
 ## The plain shape, which is hidden while a person is shown and still carries its colour.
 var _stand_ins: Array[MeshInstance3D] = []
+var _stand_in_rests: Array[Transform3D] = []
 ## The way of the hop under way, how far it has gone, and how far at the last copy left.
 var _hop_way: Vector3 = Vector3.ZERO
 var _hopped: float = 0.0
@@ -237,6 +242,8 @@ func start_over(at: Vector3) -> void:
 	_face_down_the_screen()
 	_drop_swing()
 	_drop_guard()
+	recoil.reset()
+	_rock()
 	_paint()
 
 
@@ -244,6 +251,9 @@ func _physics_process(delta: float) -> void:
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	since_worn_out += delta
 	weapon.advance(delta)
+	# Also when beaten, so that a rock under way ends smoothly.
+	recoil.advance(delta)
+	_rock()
 	if is_beaten():
 		if _fallen_for >= 0.0:
 			_fallen_for += delta
@@ -316,7 +326,7 @@ func _attack(delta: float) -> void:
 	if _swing.advance(delta, held):
 		_strike()
 	if is_parrying():
-		weapon.show_guard(_swing.since_strike)
+		weapon.show_guard(_swing.since_strike, recoil)
 	else:
 		weapon.show_swing(_swing)
 	if figure != null:
@@ -397,7 +407,8 @@ func _degrees_to(from: Vector3) -> float:
 
 
 func _show_block(degrees: float) -> void:
-	weapon.block(degrees)
+	weapon.block()
+	recoil.strike(degrees)
 	var spark: Spark = Spark.new()
 	var way: Vector3 = facing.rotated(Vector3.UP, -deg_to_rad(degrees))
 	spark.position = position + way * SPARK_OUT + Vector3.UP * SPARK_HEIGHT
@@ -569,6 +580,20 @@ func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 		_dodge_waiting = false
 
 
+## The person rocks from the hips up; the plain shape tips about its foot.
+func _rock() -> void:
+	if figure != null:
+		figure.rock(recoil.amount(), recoil.away(), recoil.turn())
+		return
+	var away: Vector3 = recoil.away()
+	var tipped: Basis = Basis(Vector3.UP, recoil.turn())
+	if not away.is_zero_approx():
+		var angle: float = atan(away.length() * Recoil.SWAY / SWAY_AT)
+		tipped = Basis(Vector3.UP.cross(away).normalized(), angle) * tipped
+	for index: int in _stand_ins.size():
+		_stand_ins[index].transform = Transform3D(tipped) * _stand_in_rests[index]
+
+
 ## The person's arms do what the weapon shows: the guard, the draw and the strike.
 func _move_arms() -> void:
 	if is_parrying():
@@ -644,4 +669,5 @@ func _add_mesh(mesh: PrimitiveMesh, color_of: Color, at: Vector3) -> StandardMat
 	instance.position = at
 	body.add_child(instance)
 	_stand_ins.append(instance)
+	_stand_in_rests.append(instance.transform)
 	return material

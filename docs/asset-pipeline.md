@@ -64,9 +64,11 @@ Both are made in Content Studio.
   the arms and the body above the hips move, so the legs go on as they were
   (`src/game/person_figure.gd`): the blow is the shared `Sword_Attack`, held at the moment the
   fight's own timing says, drawn back through the warning and down in front when the sweep is
-  over; the parry is an arm held out in front, the start of `Pistol_Aim_Neutral`, as the library
-  has no parry. The weapon is in the right hand, as long as the plain shape's, and its trail is
-  unchanged. A stopped hit still flashes it white, but it no longer turns towards the blow. A
+  over. The library has no parry, so the guard is posed on the bones over whatever is playing
+  (`src/game/parry_pose.gd`): the weapon across the body in both hands. A stopped hit flashes the
+  weapon white and rocks the upper body back and towards the blow (`src/game/recoil.gd`), the
+  hips giving a little with the feet where they are. The weapon is in the right hand, as long as
+  the plain shape's, and its trail is unchanged. A
   dodge is a duck and slide, which the library has no movement for, so it is posed on the bones
   over whatever is playing (`src/game/slide_pose.gd`): down at once, there for as long as the
   hop, and up evenly through the spent moment, with the feet on the floor. The monster's marked

@@ -29,12 +29,15 @@ func test_held_on_either_input_counts() -> void:
 	assert_true(hero.is_parrying())
 
 
-func test_the_weapon_stands_upright_in_front_and_the_colour_stays() -> void:
+func test_the_weapon_lies_across_the_front_at_its_own_length_and_the_colour_stays() -> void:
+	var ready: float = (hero.weapon.blade.mesh as BoxMesh).size.z
 	await _parry(true)
 	var blade: MeshInstance3D = hero.weapon.blade
-	assert_almost_eq(blade.position, Vector3(0.0, 1.2, -0.85), NEAR)
-	var size: Vector3 = (blade.mesh as BoxMesh).size
-	assert_gt(size.y, size.x * 5.0)
+	assert_almost_eq(blade.position, Vector3(0.0, 1.3, -0.8), NEAR)
+	assert_almost_eq((blade.mesh as BoxMesh).size.z, ready, 0.001, "no longer than before")
+	var along: Vector3 = blade.basis.z.normalized()
+	assert_gt(absf(along.x), 0.95, "across")
+	assert_between(-along.y / along.x, 0.05, 0.25, "close to level, the left end higher")
 	assert_eq(hero.color(), Hero.BODY_COLOR)
 
 
@@ -54,13 +57,42 @@ func test_a_stopped_hit_takes_one_durability_and_no_hit_points_and_says_so() -> 
 	assert_true(hero.is_parrying())
 
 
-func test_the_weapon_turns_towards_where_a_stopped_blow_came_from() -> void:
+func test_a_blow_stopped_from_the_side_turns_it_partly_there_and_knocks_it_away() -> void:
+	await _parry(true)
+	var at: Vector3 = hero.position
+	dice.load_faces(STOPS)
+	_blow(hero.global_basis.x * 2.0)
+	await _until(func() -> bool: return hero.recoil.amount() > 0.99)
+	var blade: Vector3 = hero.weapon.blade.position
+	var turned: float = 90.0 * Recoil.TURN_SHARE
+	var out: Vector3 = Vector3(0.0, 0.0, -0.7).rotated(Vector3.UP, -deg_to_rad(turned))
+	assert_almost_eq(blade, out + Vector3(-0.2, 1.25, 0.0), Vector3.ONE * 0.02)
+	assert_eq(hero.position, at, "not moved on the ground")
+	await wait_seconds(0.5)
+	assert_almost_eq(hero.weapon.blade.position, Vector3(0.0, 1.3, -0.8), NEAR)
+	var capsule: MeshInstance3D = hero.body.get_child(0) as MeshInstance3D
+	assert_almost_eq(capsule.position, Vector3(0.0, Hero.HEIGHT / 2.0, 0.0), NEAR)
+
+
+func test_the_plain_shape_tips_away_from_a_stopped_blow_about_its_foot() -> void:
 	await _parry(true)
 	dice.load_faces(STOPS)
-	var side: Vector3 = hero.global_basis.x * 2.0
-	_blow(side)
-	await wait_physics_frames(1)
-	assert_almost_eq(hero.weapon.blade.position, Vector3(0.85, 1.2, 0.0), NEAR)
+	_blow(front)
+	await _until(func() -> bool: return hero.recoil.amount() > 0.99)
+	var capsule: MeshInstance3D = hero.body.get_child(0) as MeshInstance3D
+	assert_gt(capsule.position.z, 0.08, "back, the front being -Z")
+	assert_almost_eq(
+		capsule.transform.affine_inverse() * Vector3.ZERO, Vector3(0.0, -0.9, 0.0), NEAR
+	)
+
+
+func test_a_failed_parry_does_not_move_it() -> void:
+	await _parry(true)
+	for faces: Array[int] in [FAILS, STOPS]:
+		dice.load_faces(faces)
+		_blow(front if faces == FAILS else behind)
+		await wait_physics_frames(2)
+		assert_eq(hero.recoil.amount(), 0.0)
 
 
 func test_a_failed_parry_hurts_and_costs_the_weapon_nothing() -> void:
