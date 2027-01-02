@@ -93,20 +93,20 @@ func test_in_the_guard_both_hands_are_on_the_chosen_weapon_and_it_sticks_out_pas
 
 	Play.right_click(true)
 	await wait_until(func() -> bool: return figure.guard_share >= 1.0, 2.0)
+	assert_eq(figure.guard_share, 1.0, "the guard is up")
 	var skeleton: Skeleton3D = figure.find_children("*", "Skeleton3D", true, false)[0]
-	(hero.weapon.model.get_parent().get_parent() as BoneAttachment3D).on_skeleton_update()
-	var to_grip: Transform3D = figure.grip.global_transform.affine_inverse()
-	var along: Array[float] = []
-	for bone: String in ["RightHand", "LeftHand"]:
-		var at: Transform3D = skeleton.get_bone_global_pose(skeleton.find_bone(bone))
-		along.append((to_grip * (skeleton.global_transform * at.origin)).z)
+	(figure.grip.get_parent() as BoneAttachment3D).on_skeleton_update()
+	var left: Transform3D = skeleton.get_bone_global_pose(skeleton.find_bone("LeftHand"))
+	var hand: Vector3 = (
+		figure.grip.global_transform.affine_inverse() * (skeleton.global_transform * left.origin)
+	)
 	var bounds: AABB = StudioModel.bounds(hero.weapon.model)
 
 	assert_false(hero.weapon.blade.visible, "the plain blade stays hidden")
-	for z: float in along:
-		assert_between(
-			z, bounds.position.z + 0.05, bounds.end.z - 0.05, "the weapon passes the hand"
-		)
+	# The grip is the right hand, so the weapon goes out past it behind.
+	assert_gt(bounds.end.z, 0.05, "out past the weapon hand")
+	assert_lt(Vector2(hand.x, hand.y).length(), 0.06, "the free hand is on the weapon")
+	assert_between(hand.z, bounds.position.z + 0.05, -0.1, "along it, and short of its end")
 
 
 func test_a_hero_shown_as_its_plain_shape_keeps_the_plain_blade() -> void:
