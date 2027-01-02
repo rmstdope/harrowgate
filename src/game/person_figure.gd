@@ -75,8 +75,13 @@ var _solid: float = 1.0
 ## are leaving.
 var _arms_share: float = 0.0
 var _arms_clip: StringName = &""
-## For each shared movement the arms have been in, what moves them: a bone and its track.
-var _arm_tracks: Dictionary[StringName, Array] = {}
+## The movement the arms were in when they were asked into another, the seconds into it, and how
+## far they have gone over, from 0 to 1.
+var _arms_were: StringName = &""
+var _arms_were_at: float = 0.0
+var _arms_over: float = 1.0
+## For each shared movement the arms have been in, what moves them: the track of each bone.
+var _arm_tracks: Dictionary[StringName, Dictionary] = {}
 
 
 ## The person Content Studio has chosen for the listed mesh [param listed], at its listed height.
@@ -144,6 +149,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var towards: float = 0.0 if arms == &"" else 1.0
 	_arms_share = move_toward(_arms_share, towards, delta / ARMS_BLEND)
+	_arms_over = move_toward(_arms_over, 1.0, delta / ARMS_BLEND)
 
 
 func stand() -> void:
@@ -227,8 +233,11 @@ static func _clips() -> AnimationLibrary:
 	if not players.is_empty():
 		clips = (players[0] as AnimationPlayer).get_animation_library(&"")
 	root.free()
-	if clips == null or not clips.has_animation(STAND) or not clips.has_animation(WALK):
+	if clips == null:
 		return null
+	for needed: StringName in [STAND, WALK, BLOW, GUARD]:
+		if not clips.has_animation(needed):
+			return null
 	return clips
 
 
@@ -285,9 +294,11 @@ func _measure_stride() -> float:
 
 
 func _hold_arms(clip: StringName, at: float) -> void:
-	# From one movement straight into another, it starts again from standing.
-	if clip != _arms_clip:
-		_arms_share = 0.0
+	# From one movement straight into another, they go over from where they were.
+	if clip != _arms_clip and _arms_share > 0.0:
+		_arms_were = _arms_clip
+		_arms_were_at = arms_at
+		_arms_over = 0.0
 	arms = clip
 	arms_at = at
 	_arms_clip = clip
@@ -317,17 +328,25 @@ func _move_arms() -> void:
 	if _arms_share <= 0.0:
 		return
 	var clip: Animation = player.get_animation(_arms_clip)
-	for moved: Array in _tracks_of(_arms_clip, clip):
-		var bone: int = moved[0]
-		var to: Quaternion = clip.rotation_track_interpolate(moved[1], arms_at)
+	var tracks: Dictionary[int, int] = _tracks_of(_arms_clip, clip)
+	var going_over: bool = _arms_over < 1.0
+	var was: Animation = player.get_animation(_arms_were) if going_over else null
+	var was_tracks: Dictionary[int, int] = {}
+	if going_over:
+		was_tracks = _tracks_of(_arms_were, was)
+	for bone: int in tracks:
+		var to: Quaternion = clip.rotation_track_interpolate(tracks[bone], arms_at)
+		if was_tracks.has(bone):
+			var before: Quaternion = was.rotation_track_interpolate(was_tracks[bone], _arms_were_at)
+			to = before.slerp(to, _arms_over)
 		var from: Quaternion = _skeleton.get_bone_pose_rotation(bone)
 		_skeleton.set_bone_pose_rotation(bone, from.slerp(to, _arms_share))
 
 
-func _tracks_of(title: StringName, clip: Animation) -> Array:
+func _tracks_of(title: StringName, clip: Animation) -> Dictionary[int, int]:
 	if _arm_tracks.has(title):
 		return _arm_tracks[title]
-	var found: Array = []
+	var found: Dictionary[int, int] = {}
 	for track: int in clip.get_track_count():
 		if clip.track_get_type(track) != Animation.TYPE_ROTATION_3D:
 			continue
@@ -336,7 +355,7 @@ func _tracks_of(title: StringName, clip: Animation) -> Array:
 			continue
 		var bone: int = _skeleton.find_bone(path.get_subname(0))
 		if bone >= 0:
-			found.append([bone, track])
+			found[bone] = track
 	_arm_tracks[title] = found
 	return found
 

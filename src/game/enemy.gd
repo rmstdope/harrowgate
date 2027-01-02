@@ -116,6 +116,8 @@ func _physics_process(delta: float) -> void:
 func _fall(from: Vector3) -> void:
 	_fallen_for = 0.0
 	collision_layer = 0
+	if figure != null:
+		figure.free_arms()
 	_axis = Topple.axis(self, from)
 
 

@@ -69,6 +69,26 @@ func test_let_go_the_arms_go_back_to_standing_within_a_moment() -> void:
 	assert_almost_eq(_bone(figure, "RightHand"), hand, Vector3.ONE * 0.01)
 
 
+func test_from_a_blow_into_the_guard_the_arms_go_over_without_a_jump() -> void:
+	var figure: PersonFigure = _figure()
+	figure.strike(HeldWeapon.SWEEP)
+	_settle(figure)
+	var down: Vector3 = _bone(figure, "RightHand")
+
+	figure.guard()
+	figure.player.seek(0.0, true)
+	assert_almost_eq(_bone(figure, "RightHand"), down, Vector3.ONE * 0.01, "still where it was")
+
+	figure._process(PersonFigure.ARMS_BLEND / 2.0)
+	figure.player.seek(0.0, true)
+	var half: Vector3 = _bone(figure, "RightHand")
+	_settle(figure)
+	var up: Vector3 = _bone(figure, "RightHand")
+	assert_gt(half.distance_to(down), 0.05)
+	assert_gt(half.distance_to(up), 0.05)
+	assert_gt(up.y, 1.0)
+
+
 func test_the_grip_is_at_the_right_hand_and_is_not_scaled_with_the_model() -> void:
 	var figure: PersonFigure = _figure()
 	figure.draw(1.0)
@@ -153,6 +173,21 @@ func test_an_enemy_draws_back_in_its_warning_and_lets_go_after_the_blow() -> voi
 
 	foe.behaviour.since_strike = EnemyBehaviour.RECOVERY
 	foe._show()
+	assert_eq(foe.figure.arms, &"")
+
+
+func test_an_enemy_beaten_in_its_warning_lets_its_arms_go() -> void:
+	var foe: HumanoidEnemy = HumanoidEnemy.new(HUMANOID)
+	foe.show_as(PERSON, CHOSEN)
+	add_child_autofree(foe)
+	foe.behaviour.state = EnemyBehaviour.State.WINDUP
+	foe._show()
+	assert_eq(foe.figure.arms, PersonFigure.BLOW)
+
+	foe.struck(Hit.new(foe.combatant, 99, false), Vector3(0.0, 0.0, 2.0))
+	for tick: int in 5:
+		foe._physics_process(STEP)
+
 	assert_eq(foe.figure.arms, &"")
 
 
