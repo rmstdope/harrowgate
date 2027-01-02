@@ -108,6 +108,7 @@ var _writes: BoneWrites
 ## way in the figure's space, and the turn about the up axis.
 var _parry: ParryPose
 var _guard_share: float = 0.0
+var _hands_apart: float = 0.0
 var _rocked: float = 0.0
 var _rock_away: Vector3 = Vector3.ZERO
 var _rock_turn: float = 0.0
@@ -173,6 +174,7 @@ func _ready() -> void:
 	_writes = BoneWrites.new(_skeleton)
 	_slide = SlidePose.new(_skeleton, _writes)
 	_parry = ParryPose.new(_skeleton, _writes)
+	_hands_apart = _parry.hands_apart(_to_figure)
 	_posing = PosedBody.new(_skeleton, _to_figure, _writes)
 	# The movements are made for another body, and point the toes into the floor or leave the
 	# shoes above it.
@@ -217,6 +219,11 @@ func strike(since: float) -> void:
 func guard() -> void:
 	arms = &""
 	guarding = true
+
+
+## Metres between the wrists in the guard.
+func hands_apart() -> float:
+	return _hands_apart
 
 
 ## How far the arms have gone into the guard, from 0 to 1.

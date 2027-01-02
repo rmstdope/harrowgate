@@ -11,10 +11,8 @@ const RETURN: float = 0.12
 const BLADE_COLOR: Color = Color(0.87, 0.87, 0.67)
 ## The length of the weapon while ready, which the parry keeps.
 const HELD_LENGTH: float = 1.3
-## The parry, across the body: which way the blade points, up towards the free hand on the left,
-## and how far of it sticks out past the weapon hand.
+## The parry, across the body: which way the blade points, up towards the free hand on the left.
 const ACROSS: Vector3 = Vector3(-1.0, 0.14, 0.0)
-const GUARD_TAIL: float = 0.32
 ## Beside the plain shape: metres in front of it and over the floor, of the middle of the weapon.
 const GUARD_OUT: float = 0.8
 const GUARD_HEIGHT: float = 1.3
@@ -23,6 +21,8 @@ const BLOCK_FLASH: float = 0.15
 
 ## Seconds since the last stopped hit, or INF.
 var _since_block: float = INF
+## Metres of the blade that stick out behind the weapon hand.
+var _tail: float = 0.0
 
 
 func _init() -> void:
@@ -32,6 +32,14 @@ func _init() -> void:
 ## A hit was stopped.
 func block() -> void:
 	_since_block = 0.0
+
+
+## In a hand, slides the blade back through it until [param tail] metres stick out behind, as far
+## as the guard across the body has it. Every pose keeps it so.
+func draw_back(tail: float) -> void:
+	_tail = tail
+	if grip != null:
+		_reach_out(_blade_mesh.size.z)
 
 
 ## Forgets the last stopped hit.
@@ -58,7 +66,6 @@ func show_guard(since: float, recoil: Recoil = null) -> void:
 	_fade_trail(since)
 	if grip != null:
 		_reach_out(HELD_LENGTH)
-		blade.position.z += GUARD_TAIL
 		return
 	var rocked: float = 0.0 if recoil == null else recoil.amount()
 	var turn: Basis = Basis(Vector3.UP, 0.0 if recoil == null else recoil.turn())
@@ -68,6 +75,11 @@ func show_guard(since: float, recoil: Recoil = null) -> void:
 		at += recoil.away() * Recoil.SWAY
 	_blade_mesh.size = Vector3(THICKNESS, THICKNESS, HELD_LENGTH)
 	blade.transform = Transform3D(turn * Basis.looking_at(ACROSS.normalized()), at)
+
+
+func _reach_out(length: float) -> void:
+	super(length)
+	blade.position.z += _tail
 
 
 func _paint_blade() -> void:

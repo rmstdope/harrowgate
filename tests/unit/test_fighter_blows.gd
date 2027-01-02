@@ -115,11 +115,12 @@ func test_a_weapon_held_in_a_grip_reaches_out_from_it_as_long_as_it_is_posed() -
 	assert_almost_eq(length, 1.3, 0.001)
 	assert_eq(weapon.blade.transform, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -length / 2.0)))
 
+	weapon.draw_back(0.4)
 	weapon.show_guard(INF)
 	assert_almost_eq((weapon.blade.mesh as BoxMesh).size.z, length, 0.001, "no longer in the guard")
 	assert_eq(weapon.blade.basis, Basis.IDENTITY)
 	var behind: float = weapon.blade.position.z + length / 2.0
-	assert_almost_eq(behind, HeroWeapon.GUARD_TAIL, 0.001, "out past the hand")
+	assert_almost_eq(behind, 0.4, 0.001, "out behind the hand")
 
 
 func test_the_hero_s_weapon_is_in_its_person_s_hand() -> void:

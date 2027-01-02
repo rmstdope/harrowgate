@@ -51,6 +51,16 @@ func apply(to_figure: Transform3D, depth: float, rocked: float, away: Vector3, t
 		_hold(to_figure, depth, rocked, turn)
 
 
+## Metres between the wrists in the guard, by the shoulders of the skeleton at rest.
+func hands_apart(to_figure: Transform3D) -> float:
+	var left: int = _bone("LeftUpperArm")
+	var right: int = _bone("RightUpperArm")
+	if left < 0 or right < 0:
+		return 0.0
+	var from: Vector3 = to_figure * _skeleton.get_bone_global_rest(left).origin
+	return from.distance_to(to_figure * _skeleton.get_bone_global_rest(right).origin) * APART
+
+
 ## The hips go back and down, and the legs bend so that the feet stay where they are.
 func _give(to_figure: Transform3D, rocked: float, away: Vector3) -> void:
 	var feet: Dictionary[String, Array] = {}
@@ -107,7 +117,7 @@ func _rock(away: Vector3, turn: float) -> void:
 func _hold(to_figure: Transform3D, depth: float, rocked: float, turn: float) -> void:
 	var left: Vector3 = to_figure * _at("LeftUpperArm")
 	var right: Vector3 = to_figure * _at("RightUpperArm")
-	var apart: float = left.distance_to(right) * APART
+	var apart: float = hands_apart(to_figure)
 	var forearm: float = (to_figure * _at("RightHand")).distance_to(
 		to_figure * _at("RightLowerArm")
 	)

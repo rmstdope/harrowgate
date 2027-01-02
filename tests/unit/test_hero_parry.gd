@@ -88,6 +88,9 @@ func test_the_plain_shape_tips_away_from_a_stopped_blow_about_its_foot() -> void
 
 func test_a_failed_parry_does_not_move_it() -> void:
 	await _parry(true)
+	_blow(front, 1, false)
+	await wait_physics_frames(2)
+	assert_eq(hero.recoil.amount(), 0.0, "a critical")
 	for faces: Array[int] in [FAILS, STOPS]:
 		dice.load_faces(faces)
 		_blow(front if faces == FAILS else behind)

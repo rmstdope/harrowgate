@@ -41,6 +41,72 @@ func test_the_weapon_lies_through_both_hands_and_out_past_them() -> void:
 	assert_almost_eq(_length(), ready, 0.001, "it does not grow")
 
 
+## The trial rig and the hero the game shows are built unlike each other.
+func test_as_much_of_the_weapon_sticks_out_past_one_hand_as_past_the_other() -> void:
+	for shown: StringName in [PERSON, Location.HERO_MESH]:
+		if shown != PERSON:
+			hero.free()
+			hero = Hero.new(HERO, dice)
+			hero.shown_as = shown
+			hero.screen_yaw = camera.rotation.y
+			add_child_autofree(hero)
+			camera.follow(hero)
+			_point_at(hero.position + front)
+			Play.right_click(false)
+		await _guard()
+
+		var ends: Array[Vector3] = _ends()
+		var line: Vector3 = (ends[1] - ends[0]).normalized()
+		var past_right: float = (_at("RightHand") - ends[0]).dot(line)
+		var past_left: float = (ends[1] - _at("LeftHand")).dot(line)
+		assert_almost_eq(past_left, past_right, 0.08, "%s" % shown)
+		assert_gt(past_right, 0.2, "%s" % shown)
+
+
+func test_the_weapon_slides_through_the_hand_as_the_arms_move() -> void:
+	await _guard()
+	var across: float = hero.weapon.blade.position.z
+	Play.right_click(false)
+	await wait_physics_frames(1)
+	hero.figure._process(PersonFigure.ARMS_BLEND / 2.0)
+	await _until(func() -> bool: return not hero.is_parrying())
+	var half: float = hero.weapon.blade.position.z
+	await _until(func() -> bool: return hero.figure.guard_share() == 0.0)
+	await wait_physics_frames(2)
+	var down: float = hero.weapon.blade.position.z
+
+	assert_between(half, down + 0.02, across + 0.001, "not there at once")
+	assert_almost_eq(down, -HeroWeapon.HELD_LENGTH / 2.0, 0.001)
+
+
+func test_dodge_pressed_while_rocking_it_goes_smoothly_on_into_the_slide() -> void:
+	await _guard()
+	await _stopped(front)
+	Play.space(true)
+	var last: Vector3 = _at("Neck") - hero.position
+	var longest: float = 0.0
+	for tick: int in 12:
+		await get_tree().physics_frame
+		await get_tree().process_frame
+		var now: Vector3 = _at("Neck") - hero.position
+		longest = maxf(longest, now.distance_to(last))
+		last = now
+	Play.space(false)
+
+	assert_false(hero.is_parrying())
+	assert_lt(longest, 0.35, "no jump")
+
+
+func test_beaten_while_rocking_the_rock_is_finished() -> void:
+	await _guard()
+	await _stopped(front)
+	_blow(behind, 99)
+	await wait_seconds(0.5)
+
+	assert_true(hero.is_beaten())
+	assert_eq(hero.recoil.amount(), 0.0)
+
+
 func test_it_faces_the_way_the_hero_faces_while_the_legs_walk() -> void:
 	Play.key(KEY_D, true)
 	await _guard()

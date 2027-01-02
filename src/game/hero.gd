@@ -584,6 +584,9 @@ func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 func _rock() -> void:
 	if figure != null:
 		figure.rock(recoil.amount(), recoil.away(), recoil.turn())
+		# The same length past either hand in the guard, sliding there as the arms do.
+		var past: float = (HeroWeapon.HELD_LENGTH - figure.hands_apart()) / 2.0
+		weapon.draw_back(past * figure.guard_share())
 		return
 	var away: Vector3 = recoil.away()
 	var tipped: Basis = Basis(Vector3.UP, recoil.turn())
