@@ -74,3 +74,22 @@ func test_it_can_be_forgotten() -> void:
 	assert_eq(jolt.trunk(), Vector3.ZERO)
 	jolt.advance(STEP)
 	assert_eq(jolt.trunk(), Vector3.ZERO)
+
+
+func test_giving_way_to_a_rock_it_goes_from_where_it_is_to_nothing_as_the_rock_comes_in() -> void:
+	var jolt: Jolt = Jolt.new()
+	jolt.hit(BACKWARDS)
+	jolt.advance(0.1)
+	var out: Vector3 = jolt.trunk()
+
+	jolt.give_way()
+
+	assert_eq(jolt.trunk(), out, "no jump")
+	jolt.advance(Recoil.RISE / 2.0)
+	assert_almost_eq(jolt.trunk(), out / 2.0, Vector3.ONE * 0.001)
+	jolt.advance(Recoil.RISE / 2.0)
+	assert_almost_eq(jolt.trunk(), Vector3.ZERO, Vector3.ONE * 0.001)
+	assert_almost_eq(jolt.head(), Vector3.ZERO, Vector3.ONE * 0.001)
+	jolt.hit(BACKWARDS)
+	jolt.advance(0.1)
+	assert_eq(jolt.trunk(), out, "and jolts again")

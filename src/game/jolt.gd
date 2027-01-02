@@ -19,6 +19,8 @@ var _since: float = OVER
 ## Where the trunk and the head were as it struck, and where it throws them.
 var _from: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _to: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+## A rock of the parry is taking the back over, and the jolt goes out of it.
+var _giving_way: bool = false
 
 
 ## A blow that goes [param way], level, throws it [param size] times as far as a person's.
@@ -27,6 +29,15 @@ func hit(way: Vector3, size: float = 1.0) -> void:
 	var axis: Vector3 = Vector3.UP.cross(way).normalized() * size
 	_to = [axis * TRUNK, axis * HEAD]
 	_since = 0.0
+	_giving_way = false
+
+
+## From where it is to nothing in the seconds a rock takes to come in, so that the rock takes over
+## and the two are never added together [hg-rve].
+func give_way() -> void:
+	_from = [trunk(), head()]
+	_since = 0.0
+	_giving_way = true
 
 
 func advance(delta: float) -> void:
@@ -43,11 +54,14 @@ func head() -> Vector3:
 
 func clear() -> void:
 	_since = OVER
+	_giving_way = false
 	_from = [Vector3.ZERO, Vector3.ZERO]
 	_to = [Vector3.ZERO, Vector3.ZERO]
 
 
 func _turn(part: int, out_by: float) -> Vector3:
+	if _giving_way:
+		return _from[part] * maxf(1.0 - _since / Recoil.RISE, 0.0)
 	if _since >= OVER:
 		return Vector3.ZERO
 	if _since < out_by:
