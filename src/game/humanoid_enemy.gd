@@ -29,9 +29,34 @@ func _init(built_from: CombatantDefinition) -> void:
 	body.add_child(weapon)
 
 
+func show_as(
+	listed: StringName,
+	studio_folder: String = Prop.STUDIO_FOLDER,
+	list_folder: String = MeshList.FOLDER
+) -> void:
+	super(listed, studio_folder, list_folder)
+	if figure != null:
+		weapon.hold_in(figure.grip)
+
+
 func stand_again() -> void:
 	super()
 	weapon.show_behaviour(behaviour)
+	_move_arms()
+
+
+## The person's arms do what the weapon shows: the draw in the warning, and the strike.
+func _move_arms() -> void:
+	if figure == null:
+		return
+	var since: float = behaviour.since_strike
+	match behaviour.state:
+		EnemyBehaviour.State.WINDUP:
+			figure.draw(behaviour.elapsed / EnemyBehaviour.WINDUP * EnemyWeapon.DRAW_PACE)
+		EnemyBehaviour.State.RECOVERY when since < EnemyWeapon.RETURN_FROM + EnemyWeapon.RETURN:
+			figure.strike(since)
+		_:
+			figure.free_arms()
 
 
 func _color_of(material: StandardMaterial3D, built: Color) -> Color:
@@ -85,3 +110,4 @@ func _show() -> void:
 	body.basis = Basis(_lean_axis, _lean_now())
 	_paint(_flash_left / FLASH, 1.0)
 	weapon.show_behaviour(behaviour)
+	_move_arms()

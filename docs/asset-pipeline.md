@@ -60,11 +60,17 @@ Both are made in Content Studio.
   `src/game/location.gd`): the hero is `placeholder_mage`, the enemy that rolls to hit
   `placeholder_scout`, and the monster `placeholder_brute`. Each is its plain round shape until a
   person is chosen, and also when the choice cannot be shown, which writes a warning. A chosen
-  person stands and walks with the shared `Idle` and `Walk`, and has no movement for a blow, a
-  parry or a hop yet: the weapon, the lean and the fall are those of the plain shape. What the
-  plain shape tells by its colour, the person tells by a colour laid over it: white for a hit
-  taken, pale for the warning, and the fumble's and the spent guard's colours. The copies a hop
-  leaves behind are still the plain shape's.
+  person stands and walks with the shared `Idle` and `Walk`. For a blow and for the parry only
+  the arms and the body above the hips move, so the legs go on as they were
+  (`src/game/person_figure.gd`): the blow is the shared `Sword_Attack`, held at the moment the
+  fight's own timing says, drawn back through the warning and down in front when the sweep is
+  over; the parry is an arm held out in front, the start of `Pistol_Aim_Neutral`, as the library
+  has no parry. The weapon is in the right hand, as long as the plain shape's, and its trail is
+  unchanged. A stopped hit still flashes it white, but it no longer turns towards the blow. The monster, a hop, a fumble, a hit taken and a fall have no movement of their own
+  yet: the lean and the fall are the plain shape's. What the plain shape tells by its colour,
+  the person tells by a colour laid over it: white for a hit taken, pale for the warning, and
+  the fumble's and the spent guard's colours. The copies a hop leaves behind are still the plain
+  shape's.
 - The studio writes chosen clips and manifests into the game. A Godot module reads the manifests
   and scene mixes at runtime.
 - The studio's lock files (model, seed, take, inputs) are the provenance record for its kinds of

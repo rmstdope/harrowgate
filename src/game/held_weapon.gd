@@ -20,6 +20,8 @@ const _STEPS: int = 16
 
 var blade: MeshInstance3D
 var trail: MeshInstance3D
+## The hand the blade is held in, or null while it hangs beside the fighter's plain shape.
+var grip: Node3D
 
 var _blade_mesh: BoxMesh = BoxMesh.new()
 var _trail_mesh: ImmediateMesh = ImmediateMesh.new()
@@ -52,12 +54,30 @@ func _init(blade_color: Color, half_arc: float, reach: float) -> void:
 	_pose(HELD, 1.3, 0.85)
 
 
+## Puts the blade in [param hand], whose -Z is the way a blade points. From then on the hand says
+## where it is, and a pose only how long.
+func hold_in(hand: Node3D) -> void:
+	grip = hand
+	blade.get_parent().remove_child(blade)
+	grip.add_child(blade)
+	_reach_out(_blade_mesh.size.z)
+
+
 func _pose(degrees: float, length: float, height: float) -> void:
+	if grip != null:
+		_reach_out(length)
+		return
 	var turn: Basis = Basis(Vector3.UP, -deg_to_rad(degrees))
 	_blade_mesh.size = Vector3(THICKNESS, THICKNESS, length)
 	blade.transform = Transform3D(
 		turn, turn * Vector3(0.0, 0.0, -(HAND + length / 2.0)) + Vector3.UP * height
 	)
+
+
+## The blade in the hand, [param length] metres out from it.
+func _reach_out(length: float) -> void:
+	_blade_mesh.size = Vector3(THICKNESS, THICKNESS, length)
+	blade.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -length / 2.0))
 
 
 ## The sector the weapon has swept so far, from the right side across.

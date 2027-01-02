@@ -8,7 +8,33 @@ const LIBRARY := "res://assets/animation/ual1_standard.glb"
 const STAND: StringName = &"Idle"
 const WALK: StringName = &"Walk"
 ## The bones the game relies on, by the names the bone map gives them.
-const BONES: PackedStringArray = ["Hips", "LeftFoot", "RightFoot"]
+const BONES: PackedStringArray = ["Hips", "LeftFoot", "RightFoot", "RightHand"]
+## The shared movement of a blow, the seconds into it at which the weapon is raised and at which
+## it is down in front, and the movement whose start is the guard: an arm held out in front.
+const BLOW: StringName = &"Sword_Attack"
+const RAISED: float = 0.33
+const DOWN: float = 0.5
+const GUARD: StringName = &"Pistol_Aim_Neutral"
+const GUARD_AT: float = 0.1
+## The bones a blow or a guard moves: the arms, and the body above the hips. The legs go on
+## standing or walking.
+const ARMS: PackedStringArray = [
+	"Spine",
+	"Chest",
+	"UpperChest",
+	"Neck",
+	"Head",
+	"LeftShoulder",
+	"LeftUpperArm",
+	"LeftLowerArm",
+	"LeftHand",
+	"RightShoulder",
+	"RightUpperArm",
+	"RightLowerArm",
+	"RightHand",
+]
+## Seconds the arms take into a blow or a guard, and out of it.
+const ARMS_BLEND: float = 0.08
 ## Seconds one movement fades into the other.
 const BLEND: float = 0.2
 ## How often the walk is looked at to measure the ground it covers.
@@ -19,6 +45,12 @@ const WALKING_FROM: float = 0.3
 const STANDING_UNDER: float = 0.15
 
 var player: AnimationPlayer
+## What a weapon is held in: at the right hand, its -Z the way a blade points, and not scaled with
+## the model.
+var grip: Node3D
+## The shared movement the arms are held in, or none, and the seconds into it.
+var arms: StringName = &""
+var arms_at: float = 0.0
 
 var _skeleton: Skeleton3D
 ## Metres a second the walk covers as it was made, on this body.
@@ -39,6 +71,17 @@ var _walking: bool = false
 ## What it was last washed with and how solid it was last shown, so that neither is set again.
 var _tinted: Color = Color(Color.WHITE, 0.0)
 var _solid: float = 1.0
+## How far the arms have gone into [member arms], from 0 to 1, and the movement they are in or
+## are leaving.
+var _arms_share: float = 0.0
+var _arms_clip: StringName = &""
+## The movement the arms were in when they were asked into another, the seconds into it, and how
+## far they have gone over, from 0 to 1.
+var _arms_were: StringName = &""
+var _arms_were_at: float = 0.0
+var _arms_over: float = 1.0
+## For each shared movement the arms have been in, what moves them: the track of each bone.
+var _arm_tracks: Dictionary[StringName, Dictionary] = {}
 
 
 ## The person Content Studio has chosen for the listed mesh [param listed], at its listed height.
@@ -86,6 +129,7 @@ static func create(path: String, height: float) -> PersonFigure:
 	figure.player = AnimationPlayer.new()
 	figure.player.add_animation_library(&"", clips)
 	model.add_child(figure.player)
+	figure._add_grip()
 	return figure
 
 
@@ -96,8 +140,16 @@ func _ready() -> void:
 	_find_soles()
 	# The movements are made for another body, and point the toes into the floor or leave the
 	# shoes above it.
-	player.mixer_applied.connect(_stand_on_the_floor)
+	player.mixer_applied.connect(_posed)
+	var hand: Node3D = grip.get_parent()
+	grip.scale = Vector3.ONE / (global_basis.inverse() * hand.global_basis).get_scale().x
 	stand()
+
+
+func _process(delta: float) -> void:
+	var towards: float = 0.0 if arms == &"" else 1.0
+	_arms_share = move_toward(_arms_share, towards, delta / ARMS_BLEND)
+	_arms_over = move_toward(_arms_over, 1.0, delta / ARMS_BLEND)
 
 
 func stand() -> void:
@@ -107,6 +159,26 @@ func stand() -> void:
 ## Walks, the legs going as fast as the ground passes at [param speed], in metres a second.
 func walk(speed: float) -> void:
 	player.play(WALK, BLEND, speed / _stride if _stride > 0.0 else 1.0)
+
+
+## The arms drawn back for a blow, [param share] of the way, from 0 to 1.
+func draw(share: float) -> void:
+	_hold_arms(BLOW, RAISED * clampf(share, 0.0, 1.0))
+
+
+## The arms [param since] seconds after the strike: down in front when the sweep is over.
+func strike(since: float) -> void:
+	_hold_arms(BLOW, lerpf(RAISED, DOWN, clampf(since / HeldWeapon.SWEEP, 0.0, 1.0)))
+
+
+## An arm held out in front: the parry.
+func guard() -> void:
+	_hold_arms(GUARD, GUARD_AT)
+
+
+## The arms go back to standing or walking.
+func free_arms() -> void:
+	arms = &""
 
 
 ## Walks or stands, by the ground it covers: [param speed] in metres a second.
@@ -161,8 +233,11 @@ static func _clips() -> AnimationLibrary:
 	if not players.is_empty():
 		clips = (players[0] as AnimationPlayer).get_animation_library(&"")
 	root.free()
-	if clips == null or not clips.has_animation(STAND) or not clips.has_animation(WALK):
+	if clips == null:
 		return null
+	for needed: StringName in [STAND, WALK, BLOW, GUARD]:
+		if not clips.has_animation(needed):
+			return null
 	return clips
 
 
@@ -216,6 +291,73 @@ func _measure_stride() -> float:
 			speeds.append(back * SAMPLES / length)
 	speeds.sort()
 	return speeds[speeds.size() / 2] if not speeds.is_empty() else 0.0
+
+
+func _hold_arms(clip: StringName, at: float) -> void:
+	# From one movement straight into another, they go over from where they were.
+	if clip != _arms_clip and _arms_share > 0.0:
+		_arms_were = _arms_clip
+		_arms_were_at = arms_at
+		_arms_over = 0.0
+	arms = clip
+	arms_at = at
+	_arms_clip = clip
+
+
+## The hand a weapon is held in, its -Z along the closed hand's +X, where a blade points.
+func _add_grip() -> void:
+	var hand: BoneAttachment3D = BoneAttachment3D.new()
+	hand.name = "Hand"
+	_skeleton.add_child(hand)
+	hand.bone_name = "RightHand"
+	grip = Node3D.new()
+	grip.name = "Grip"
+	grip.basis = Basis.looking_at(Vector3.RIGHT, Vector3.UP)
+	hand.add_child(grip)
+
+
+## The movement has been laid on the skeleton: the arms, then the feet.
+func _posed() -> void:
+	_move_arms()
+	_stand_on_the_floor()
+
+
+## Turns the bones of the arms towards where [member _arms_clip] has them, as far as the arms
+## have gone into it. The movement laid on the skeleton is what they are turned from.
+func _move_arms() -> void:
+	if _arms_share <= 0.0:
+		return
+	var clip: Animation = player.get_animation(_arms_clip)
+	var tracks: Dictionary[int, int] = _tracks_of(_arms_clip, clip)
+	var going_over: bool = _arms_over < 1.0
+	var was: Animation = player.get_animation(_arms_were) if going_over else null
+	var was_tracks: Dictionary[int, int] = {}
+	if going_over:
+		was_tracks = _tracks_of(_arms_were, was)
+	for bone: int in tracks:
+		var to: Quaternion = clip.rotation_track_interpolate(tracks[bone], arms_at)
+		if was_tracks.has(bone):
+			var before: Quaternion = was.rotation_track_interpolate(was_tracks[bone], _arms_were_at)
+			to = before.slerp(to, _arms_over)
+		var from: Quaternion = _skeleton.get_bone_pose_rotation(bone)
+		_skeleton.set_bone_pose_rotation(bone, from.slerp(to, _arms_share))
+
+
+func _tracks_of(title: StringName, clip: Animation) -> Dictionary[int, int]:
+	if _arm_tracks.has(title):
+		return _arm_tracks[title]
+	var found: Dictionary[int, int] = {}
+	for track: int in clip.get_track_count():
+		if clip.track_get_type(track) != Animation.TYPE_ROTATION_3D:
+			continue
+		var path: NodePath = clip.track_get_path(track)
+		if path.get_subname_count() == 0 or not path.get_subname(0) in ARMS:
+			continue
+		var bone: int = _skeleton.find_bone(path.get_subname(0))
+		if bone >= 0:
+			found[bone] = track
+	_arm_tracks[title] = found
+	return found
 
 
 ## Puts the sole of the planted foot, the one with the lower ankle, on the ground, and tips the

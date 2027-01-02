@@ -123,6 +123,8 @@ func _ready() -> void:
 	_build_body()
 	weapon = HeroWeapon.new()
 	body.add_child(weapon)
+	if figure != null:
+		weapon.hold_in(figure.grip)
 	mark = LockMark.new()
 	mark.top_level = true
 	mark.visible = false
@@ -313,6 +315,8 @@ func _attack(delta: float) -> void:
 		weapon.show_guard(_swing.since_strike)
 	else:
 		weapon.show_swing(_swing)
+	if figure != null:
+		_move_arms()
 	_paint()
 
 
@@ -551,6 +555,18 @@ func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 		_dodge_waiting = false
 
 
+## The person's arms do what the weapon shows: the guard, the draw and the strike.
+func _move_arms() -> void:
+	if is_parrying():
+		figure.guard()
+	elif _swing.state == Swing.State.WINDUP:
+		figure.draw(_swing.windup_share())
+	elif _swing.state == Swing.State.RECOVERY:
+		figure.strike(_swing.since_strike)
+	else:
+		figure.free_arms()
+
+
 ## The person takes the colours the plain shape tells: a fumble, a spent guard and a blow taken.
 func _paint_figure(spent: bool) -> void:
 	var wash: Color = Color(Color.WHITE, 0.0)
@@ -562,6 +578,7 @@ func _paint_figure(spent: bool) -> void:
 	figure.tint(Color(Color(wash, 1.0).lerp(Color.WHITE, white), lerpf(wash.a, 1.0, white)))
 	if is_beaten():
 		figure.show_speed(0.0)
+		figure.free_arms()
 
 
 func _build_body() -> void:
